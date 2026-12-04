@@ -2,10 +2,6 @@ use coldforge::prelude::*;
 
 use crate::GITHUB;
 
-pub fn metadata() -> Metadata {
-    Metadata::new().title("Roadmap · Coldforge")
-}
-
 /// Id, name, status, summary.
 const MILESTONES: [(&str, &str, Status, &str); 9] = [
     ("M0", "Decisions and skeleton", Status::Done, "Workspace, CI on Linux, Windows and macOS, the view! syntax."),

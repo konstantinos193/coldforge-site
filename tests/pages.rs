@@ -37,7 +37,13 @@ async fn every_page_renders_without_scripts() {
         let (status, html) = get(&route.href()).await;
         assert_eq!(status, StatusCode::OK, "{route}");
         assert!(html.contains(heading), "{route} lacks {heading}");
-        assert!(!html.contains("<script"), "{route} ships a script");
+        // The one script is structured data for search engines, which never runs.
+        assert_eq!(
+            html.matches("<script").count(),
+            html.matches(r#"<script type="application/ld+json">"#)
+                .count(),
+            "{route} ships a script"
+        );
         assert!(
             html.contains(r#"<link rel="stylesheet" href="/styles.css">"#),
             "{route}"

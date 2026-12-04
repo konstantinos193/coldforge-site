@@ -1,0 +1,11 @@
+[package]
+name = "og"
+description = "Renders the site's social cards (public/og/) and PNG icons."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+resvg = "0.50"
+site = { path = "../.." }

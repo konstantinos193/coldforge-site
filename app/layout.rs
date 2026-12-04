@@ -1,14 +1,11 @@
 use coldforge::axum::http::Uri;
 use coldforge::prelude::*;
 
-use crate::{GITHUB, Route};
+use crate::{GITHUB, Route, seo};
 
-pub fn metadata() -> Metadata {
-    Metadata::new()
-        .title("Coldforge: server-first web apps in one Rust binary")
-        .description("File-based routing, one Rust binary, no Node in production.")
-        .open_graph("type", "website")
-        .open_graph("title", "Coldforge")
+/// Every page's title, description, canonical URL and social card, from [`seo::PAGES`].
+pub fn metadata(uri: Uri) -> Metadata {
+    seo::metadata(uri.path())
 }
 
 #[layout]
@@ -16,6 +13,7 @@ async fn layout(children: Children, uri: Uri) -> View {
     let path = uri.path();
     let docs = if path.starts_with("/docs") { "active" } else { "" };
     let roadmap = if path == Route::Roadmap.href() { "active" } else { "" };
+    let structured_data = seo::json_ld(path);
     view! {
         <!DOCTYPE html>
         <html lang="en">
@@ -24,7 +22,10 @@ async fn layout(children: Children, uri: Uri) -> View {
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
                 <meta name="theme-color" content="#000000" />
                 <Head />
+                {structured_data}
+                <link rel="icon" href="/favicon.ico" sizes="48x48" />
                 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+                <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
                 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />

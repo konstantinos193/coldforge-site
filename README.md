@@ -21,6 +21,23 @@ cargo test            # renders every page and checks the links
 cargo clippy --all-targets
 ```
 
+## Search and link previews
+
+Every page has a row in `src/seo.rs`: its `<title>`, description and docs group. From that one
+table the site serves the canonical URL, Open Graph and X card tags, JSON-LD (the site, the
+software, the page and its breadcrumbs), `/sitemap.xml` with each page's last git commit date,
+and `/llms.txt`.
+
+Each page also has a 1200x630 card in `public/og/`, drawn in Rust from the site's own mark and
+fonts:
+
+```sh
+cargo run -p og   # after adding or renaming a page; commit the images
+```
+
+`tests/seo.rs` crawls the site from `/` and fails when a linked page is missing from the table
+or has no card.
+
 ## Deploy
 
 `deploy/deploy.sh` builds a static musl binary on your machine, uploads it, and swaps it in

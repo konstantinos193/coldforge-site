@@ -3,10 +3,6 @@ use coldforge::prelude::*;
 
 use crate::Route;
 
-pub fn metadata() -> Metadata {
-    Metadata::new().title("Docs · Coldforge")
-}
-
 const GROUPS: [(&str, &[(Route, &str)]); 5] = [
     ("Getting started", &[(Route::Docs, "Installation")]),
     (
