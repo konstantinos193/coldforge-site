@@ -52,7 +52,7 @@ const MILESTONES: [Milestone; 9] = [
             change, and the way HTML is written inside Rust.",
         done: &[
             "Tests, formatting and lint checks run on Linux, Windows and macOS for every change.",
-            "Works with Rust 1.85 and newer.",
+            "Works with Rust 1.86 and newer.",
             "HTML is written with a view! macro that looks like JSX.",
             "Licensed MIT or Apache-2.0, at your option.",
         ],
@@ -94,15 +94,22 @@ const MILESTONES: [Milestone; 9] = [
     Milestone {
         id: "M3",
         name: "Islands",
-        status: Status::Planned,
+        status: Status::InProgress,
         summary: "Small interactive parts of a page, like a counter or a menu, that run in the \
-            browser while the rest of the page stays plain HTML. Up next.",
-        done: &[],
-        left: &[
+            browser while the rest of the page stays plain HTML. A counter island works today.",
+        done: &[
             "Signals: values that update the page when they change.",
-            "#[island] components, rendered on the server and brought to life in the browser.",
+            "#[island] components, rendered on the server and brought to life in the browser \
+             without rendering again.",
+            "Only pages with an island load its script. The counter is 37.5 KB compressed, \
+             under the 60 KB budget.",
+            "coldforge dev rebuilds islands and reloads the page when you save.",
+        ],
+        left: &[
             "Load each island when it scrolls into view, when the browser is idle, or on first use.",
-            "A simple island under 60 KB, compressed.",
+            "Parts of an island that appear, disappear or repeat as a list.",
+            "Call a server action from an island.",
+            "coldforge new with islands set up.",
         ],
     },
     Milestone {
@@ -115,6 +122,7 @@ const MILESTONES: [Milestone; 9] = [
             "coldforge new, dev, build and start.",
             "The browser reloads after each save. Compile errors show over the page.",
             "A failed build keeps the last working version running.",
+            "A badge on the page shows when a build runs, how long it took, and its errors.",
         ],
         left: &[
             "Edits to HTML show without recompiling.",
@@ -169,16 +177,24 @@ const MILESTONES: [Milestone; 9] = [
         done: &[
             "Early crates on crates.io (0.0.1), and cargo install coldforge-cli works.",
             "This website, built with Coldforge.",
+            "Every file embedded in the app binary, and a ready-made Dockerfile from coldforge new.",
         ],
-        left: &[
-            "Every file embedded in the app binary, and a ready-made Dockerfile.",
-            "Release 0.1.",
-        ],
+        left: &["Release 0.1."],
     },
 ];
 
 /// Shipped work, newest first: date, what it is, a link to read more.
-const SHIPPED: [(&str, &str, &str); 8] = [
+const SHIPPED: [(&str, &str, &str); 10] = [
+    (
+        "5 Dec",
+        "Islands: a counter that runs in the browser",
+        "https://github.com/konstantinos193/coldforge/pull/28",
+    ),
+    (
+        "5 Dec",
+        "A config file, a health check and a Dockerfile",
+        "https://github.com/konstantinos193/coldforge/pull/28",
+    ),
     (
         "5 Dec",
         "Hardening from real attack traffic",
@@ -210,11 +226,10 @@ const SHIPPED: [(&str, &str, &str); 8] = [
 ];
 
 /// What a real app still needs, outside the milestones.
-const BEFORE_FIRST_APP: [&str; 5] = [
+const BEFORE_FIRST_APP: [&str; 4] = [
     "A database starter: coldforge new with SQLite, sqlx and migrations.",
     "Tailwind CSS without Node.",
-    "A config file, a health check endpoint and a Dockerfile from coldforge new.",
-    "Rate limits you can set per app.",
+    "Rate limits you can set per app in coldforge.toml.",
     "Sessions you can revoke from the server, and certificates that reload without a restart.",
 ];
 
@@ -267,10 +282,11 @@ fn page() -> View {
             <p>
                 "A server-rendered website or app in Rust, shipped as one binary: pages and "
                 "layouts from folders, forms that work without JavaScript, sign-in with "
-                "sessions, file uploads, error pages and HTTPS. Pages send no JavaScript at all."
+                "sessions, file uploads, error pages and HTTPS, with a config file and a "
+                "Dockerfile to deploy it. Pages send no JavaScript unless they use an island."
             </p>
             <p>
-                "Not there yet: interactive parts in the browser (islands), streaming, caching, "
+                "Not there yet: islands that load on demand or call actions, streaming, caching, "
                 "a database starter and a stable API. "
                 <a href={Route::Docs}>"Start with the docs"</a> "."
             </p>
@@ -316,7 +332,7 @@ fn page() -> View {
             </ul>
 
             <h2 id="first-app">"Before the first real app"</h2>
-            <p>"Work outside the milestones that a production app needs, being done ahead of islands:"</p>
+            <p>"Work outside the milestones that a production app needs, being done alongside islands:"</p>
             <ul class="checks">
                 {BEFORE_FIRST_APP.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
             </ul>
