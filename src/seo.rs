@@ -210,15 +210,8 @@ pub fn page(path: &str) -> Option<&'static Page> {
 
 /// Head tags for the page at `path`: title, description, canonical URL, Open Graph and X cards.
 pub fn metadata(path: &str) -> Metadata {
-    let base = Metadata::new()
-        .meta(
-            "robots",
-            "index, follow, max-image-preview:large, max-snippet:-1",
-        )
-        .open_graph("site_name", "Coldforge")
-        .open_graph("locale", "en_US");
     let Some(page) = page(path) else {
-        return base.title("Coldforge");
+        return base();
     };
     let url = page.url();
     let image = page.card_url();
@@ -228,7 +221,8 @@ pub fn metadata(path: &str) -> Metadata {
     } else {
         format!("{} · Coldforge", page.heading)
     };
-    base.title(page.document_title())
+    base()
+        .title(page.document_title())
         .description(page.description)
         .canonical(url.clone())
         .open_graph("type", if page.is_doc() { "article" } else { "website" })
@@ -245,6 +239,19 @@ pub fn metadata(path: &str) -> Metadata {
         .meta("twitter:description", page.description)
         .meta("twitter:image", image)
         .meta("twitter:image:alt", alt)
+}
+
+/// The tags every page shares, and all a page outside [`PAGES`] gets: no canonical URL, card or
+/// description to claim it is another page.
+pub fn base() -> Metadata {
+    Metadata::new()
+        .title("Coldforge")
+        .meta(
+            "robots",
+            "index, follow, max-image-preview:large, max-snippet:-1",
+        )
+        .open_graph("site_name", "Coldforge")
+        .open_graph("locale", "en_US")
 }
 
 /// Schema.org structured data for the page at `path`, as one `@graph`: the site, the software,
