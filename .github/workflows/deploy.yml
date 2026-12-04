@@ -1,0 +1,164 @@
+name: Deploy
+
+# Ships main to https://coldforge.app once CI has passed on it.
+#
+#   build   on a GitHub runner: the static musl binary, the distroless image
+#           around it, pushed to ghcr.io/konstantinos193/coldforge-site:<commit>
+#   deploy  SSH to the server with a key that can run deploy/ci-entry.sh and
+#           nothing else; it pulls that image and remote.sh swaps it in
+#           blue/green behind Traefik, then this job checks the live site
+#
+# Why a locked key and not a self-hosted runner on the server (the HotelPoint
+# way): this repository is public, and a runner there would run workflows from
+# anyone's fork pull request on a box shared with other live apps. Nothing in
+# this file runs for pull requests: workflow_run fires from main's copy of this
+# file only, after main's own CI.
+#
+# Freeze: `echo reason > /etc/coldforge/DEPLOY_FREEZE` on the server stops CI
+# deploys (ci-entry.sh refuses) without touching GitHub. Rollback stays manual:
+# deploy/deploy.sh rollback.
+#
+# Settings (repository Settings > Secrets and variables > Actions):
+#   secret   DEPLOY_SSH_KEY      private half of the key installed with
+#                                deploy/deploy.sh install-ci
+#   variable DEPLOY_HOST         ssh destination, root@<server>
+#   variable DEPLOY_KNOWN_HOSTS  the server's host keys (ssh-keyscan output,
+#                                checked by hand), so the job never trusts a
+#                                key on first sight
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time, queued, never cancelled: a cancel can land between
+# starting the new colour and moving Traefik to it.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build image
+    # A push to main whose CI passed, or a manual run on main.
+    if: >-
+      (github.event_name == 'workflow_run'
+        && github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.event == 'push')
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      commit: ${{ steps.commit.outputs.short }}
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      IMAGE: ghcr.io/konstantinos193/coldforge-site
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Commit
+        id: commit
+        run: |
+          short=$(git rev-parse --short=7 HEAD)
+          echo "short=$short" >> "$GITHUB_OUTPUT"
+          git log -1 --format='Deploying %h %s'
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - uses: Swatinem/rust-cache@v2
+
+      # The same build as deploy/deploy.sh and CI's release job.
+      - name: Build the static binary
+        env:
+          RUSTFLAGS: -C linker=rust-lld -C target-feature=+crt-static
+        run: cargo build --locked --release -p site --target x86_64-unknown-linux-musl
+
+      - name: Build and push the image
+        env:
+          COMMIT: ${{ steps.commit.outputs.short }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          context=$(mktemp -d)
+          cp target/x86_64-unknown-linux-musl/release/site deploy/Dockerfile "$context/"
+          docker build --quiet \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=$SHA" \
+            -t "$IMAGE:$COMMIT" "$context"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for attempt in 1 2 3; do
+            docker push --quiet "$IMAGE:$COMMIT" && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "push failed (attempt $attempt/3), retrying"
+            sleep $((attempt * 10))
+          done
+          echo "pushed $IMAGE:$COMMIT"
+
+  deploy:
+    name: Deploy to coldforge.app
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+      url: https://coldforge.app
+    permissions:
+      contents: read
+      # Read only: this token goes to the server, over SSH stdin, to pull the
+      # image, and dies with the job.
+      packages: read
+    env:
+      COMMIT: ${{ needs.build.outputs.commit }}
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+    steps:
+      - name: Prepare SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$DEPLOY_SSH_KEY" ] || [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_KNOWN_HOSTS" ]; then
+            echo "::error::Set the DEPLOY_SSH_KEY secret and the DEPLOY_HOST and DEPLOY_KNOWN_HOSTS variables (see the top of this file)."
+            exit 1
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy ~/.ssh/known_hosts
+
+      - name: Deploy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s\n' "$GH_TOKEN" | ssh -i ~/.ssh/deploy \
+            -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+            "$DEPLOY_HOST" "deploy $COMMIT"
+
+      - name: Check the live site
+        run: |
+          status=$(ssh -i ~/.ssh/deploy -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$DEPLOY_HOST" status)
+          echo "$status"
+          echo "$status" | grep -E "coldforge-site:$COMMIT +Up" > /dev/null || {
+            echo "::error::$COMMIT is not the running release"
+            exit 1
+          }
+          for path in / /roadmap /docs; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "https://coldforge.app$path")
+            echo "https://coldforge.app$path -> $code"
+            [ "$code" = 200 ] || exit 1
+          done
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "https://coldforge.app/no-such-page")
+          echo "https://coldforge.app/no-such-page -> $code"
+          [ "$code" = 404 ] || exit 1
+
+      - name: Forget the key
+        if: always()
+        run: rm -f ~/.ssh/deploy

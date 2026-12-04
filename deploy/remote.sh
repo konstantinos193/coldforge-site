@@ -2,10 +2,13 @@
 # Blue/green swap for the coldforge.app container. deploy.sh copies this to the
 # server and runs it there.
 #
-#   remote.sh deploy <commit>  build releases/<commit> into an image, start it in
-#                              the idle colour, move Traefik to it
-#   remote.sh rollback         start the previous colour again, move Traefik back
-#   remote.sh status           show what is live
+#   remote.sh deploy <commit>        build releases/<commit> into an image, start
+#                                    it in the idle colour, move Traefik to it
+#   remote.sh deploy-image <commit>  the same with coldforge-site:<commit> already
+#                                    pulled (GitHub Actions, through ci-entry.sh)
+#   remote.sh rollback               start the previous colour again, move
+#                                    Traefik back
+#   remote.sh status                 show what is live
 #
 # Two containers, coldforge-site-blue and coldforge-site-green, sit on Traefik's
 # Docker network. One is live; the other is the previous release, stopped and
@@ -214,14 +217,18 @@ in_list() {
     return 1
 }
 
-# Keeps the images both colours use plus the newest KEEP_RELEASES uploads.
+# Keeps the images both colours use (live and rollback) plus the newest
+# KEEP_RELEASES uploads from deploy.sh. An image from CI has no release folder,
+# so it goes once neither colour runs it.
 prune() {
-    local used keep dir tag
+    local used keep=() dir tag
     # shellcheck disable=SC2207
     used=($(docker ps -a --filter "name=^$APP-(blue|green)\$" --format '{{.Image}}' | sed "s|^$APP:||"))
     # Release folders are named by commit, so plain ls is safe here.
-    # shellcheck disable=SC2207,SC2012
-    keep=($(ls -1t "$DEPLOY_DIR/releases" | head -n "$KEEP_RELEASES"))
+    if [ -d "$DEPLOY_DIR/releases" ]; then
+        # shellcheck disable=SC2207,SC2012
+        keep=($(ls -1t "$DEPLOY_DIR/releases" | head -n "$KEEP_RELEASES"))
+    fi
     for dir in "$DEPLOY_DIR"/releases/*/; do
         tag=$(basename "$dir")
         in_list "$tag" "${used[@]}" "${keep[@]}" || rm -rf "$dir"
@@ -234,16 +241,38 @@ prune() {
     return 0
 }
 
+check_commit() {
+    [[ $1 =~ ^[0-9a-f]{7,40}$ ]] || fail "not a commit: $1"
+}
+
+# From deploy.sh: build the image here from the uploaded binary, then swap.
 deploy() {
-    local commit=$1 release="$DEPLOY_DIR/releases/$1" live old new
-    [[ $commit =~ ^[0-9a-f]{7,40}$ ]] || fail "not a commit: $commit"
+    local commit=$1 release="$DEPLOY_DIR/releases/$1"
+    check_commit "$commit"
     [ -f "$release/site" ] && [ -f "$release/Dockerfile" ] || fail "$release has no site binary and Dockerfile"
     take_lock
     wait_for_memory
 
     docker build --quiet -t "$APP:$commit" "$release" > /dev/null
     say "image $APP:$commit built"
+    swap "$commit" deploy
+}
 
+# From ci-entry.sh: the image was built by GitHub Actions and is already pulled
+# and tagged $APP:<commit>.
+deploy_image() {
+    local commit=$1
+    check_commit "$commit"
+    docker image inspect "$APP:$commit" > /dev/null 2>&1 || fail "no image $APP:$commit on this server"
+    take_lock
+    wait_for_memory
+    swap "$commit" ci-deploy
+}
+
+# Starts $APP:<commit> in the idle colour, moves Traefik to it, stops the old
+# one. Each step leaves the live release serving if it fails.
+swap() {
+    local commit=$1 how=$2 live old new
     live=$(live_colour)
     case "$live" in
         blue | green) old=$APP-$live new=$APP-$(other "$live") ;;
@@ -282,7 +311,7 @@ deploy() {
         say "renamed $APP to $APP-green"
     fi
 
-    record deploy "$commit" "$new"
+    record "$how" "$commit" "$new"
     prune
     say "done: $DOMAIN serves $commit from $new"
 }
@@ -320,7 +349,8 @@ status() {
 
 case "${1:-}" in
     deploy) deploy "${2:?usage: remote.sh deploy <commit>}" ;;
+    deploy-image) deploy_image "${2:?usage: remote.sh deploy-image <commit>}" ;;
     rollback) rollback ;;
     status) status ;;
-    *) fail "usage: remote.sh deploy <commit> | rollback | status" ;;
+    *) fail "usage: remote.sh deploy <commit> | deploy-image <commit> | rollback | status" ;;
 esac

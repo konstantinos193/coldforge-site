@@ -4,6 +4,14 @@
 #   deploy/deploy.sh [REF]     build REF (default origin/main) and ship it
 #   deploy/deploy.sh rollback  go back to the previous release
 #   deploy/deploy.sh status    show what is live
+#   deploy/deploy.sh install-ci PUBKEY
+#                              let GitHub Actions deploy (.github/workflows/
+#                              deploy.yml): install ci-entry.sh and remote.sh,
+#                              and allow PUBKEY to run ci-entry.sh and nothing
+#                              else. Run again after changing either script.
+#
+# Normally main deploys itself once CI passes; this script is for a given
+# commit, for rollback, and for when GitHub Actions is down.
 #
 # The binary is built on this machine as a static musl executable, never on the
 # server: that server has one CPU and runs other live apps. The build happens in
@@ -95,11 +103,47 @@ ship() {
     local release="$DEPLOY_DIR/releases/$COMMIT"
     step "Upload to $DEPLOY_HOST:$release"
     on_server "mkdir -p '$release'"
-    scp -q "${SSH_OPTS[@]}" "$BINARY" "$HERE/Dockerfile" "$HERE/remote.sh" "$DEPLOY_HOST:$release/"
-    on_server "install -m 0755 '$release/remote.sh' '$DEPLOY_DIR/remote.sh'"
+    scp -q "${SSH_OPTS[@]}" "$BINARY" "$HERE/Dockerfile" "$HERE/remote.sh" "$HERE/ci-entry.sh" "$DEPLOY_HOST:$release/"
+    on_server "install -m 0755 '$release/remote.sh' '$DEPLOY_DIR/remote.sh' &&
+        install -m 0755 '$release/ci-entry.sh' '$DEPLOY_DIR/ci-entry.sh'"
 
     step "Swap on the server"
     on_server "bash '$DEPLOY_DIR/remote.sh' deploy '$COMMIT'"
+}
+
+# The CI key's line in root's authorized_keys: restrict turns off forwarding
+# and the pty, command= replaces whatever the client asks for with ci-entry.sh.
+# Any earlier line for the same key comment is replaced, so this can be rerun
+# to rotate the key.
+install_ci() {
+    local pubkey=$1 key
+    [ -f "$pubkey" ] || {
+        echo "error: no public key at $pubkey" >&2
+        exit 1
+    }
+    key=$(head -n 1 "$pubkey")
+    case "$key" in
+        ssh-ed25519\ *) ;;
+        *)
+            echo "error: $pubkey is not an ssh-ed25519 public key" >&2
+            exit 1
+            ;;
+    esac
+    key="$(echo "$key" | cut -d' ' -f1,2) coldforge-site-ci"
+
+    step "Install ci-entry.sh and remote.sh in $DEPLOY_DIR"
+    on_server "mkdir -p '$DEPLOY_DIR'"
+    scp -q "${SSH_OPTS[@]}" "$HERE/remote.sh" "$HERE/ci-entry.sh" "$DEPLOY_HOST:$DEPLOY_DIR/"
+    on_server "chmod 0755 '$DEPLOY_DIR/remote.sh' '$DEPLOY_DIR/ci-entry.sh'"
+
+    step "Allow the CI key to run ci-entry.sh only"
+    on_server "set -e
+        f=/root/.ssh/authorized_keys
+        touch \"\$f\" && chmod 600 \"\$f\"
+        grep -v ' coldforge-site-ci\$' \"\$f\" > \"\$f.new\" || true
+        echo 'restrict,command=\"$DEPLOY_DIR/ci-entry.sh\" $key' >> \"\$f.new\"
+        chmod 600 \"\$f.new\" && mv \"\$f.new\" \"\$f\"
+        grep -c ' coldforge-site-ci\$' \"\$f\" | sed 's/^/  CI key lines: /'"
 }
 
 check_public() {
@@ -115,8 +159,11 @@ case "${1:-origin/main}" in
         on_server "bash '$DEPLOY_DIR/remote.sh' rollback"
         check_public
         ;;
+    install-ci)
+        install_ci "${2:?usage: deploy/deploy.sh install-ci <public key file>}"
+        ;;
     -h | --help)
-        sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+        sed -n '2,30p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
         ;;
     *)
         build "${1:-origin/main}"
