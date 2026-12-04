@@ -1,19 +1,27 @@
+use coldforge::axum::Extension;
 use coldforge::axum::http::Uri;
 use coldforge::prelude::*;
 
 use crate::{GITHUB, Route, seo};
 
+// `error` is set while `not_found.rs` or `error.rs` shows. The framework renders `not_found.rs`
+// at its folder's URL (`/`), so going by `uri` would give a missing page the home page's
+// canonical URL, social card and structured data.
+
 /// Every page's title, description, canonical URL and social card, from [`seo::PAGES`].
-pub fn metadata(uri: Uri) -> Metadata {
-    seo::metadata(uri.path())
+pub fn metadata(uri: Uri, error: Option<Extension<PageError>>) -> Metadata {
+    match error {
+        Some(_) => seo::base(),
+        None => seo::metadata(uri.path()),
+    }
 }
 
 #[layout]
-async fn layout(children: Children, uri: Uri) -> View {
+async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>>) -> View {
     let path = uri.path();
     let docs = if path.starts_with("/docs") { "active" } else { "" };
     let roadmap = if path == Route::Roadmap.href() { "active" } else { "" };
-    let structured_data = seo::json_ld(path);
+    let structured_data = error.is_none().then(|| seo::json_ld(path)).flatten();
     view! {
         <!DOCTYPE html>
         <html lang="en">

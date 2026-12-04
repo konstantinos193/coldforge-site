@@ -88,6 +88,24 @@ async fn docs_pages_chain_from_installation_to_the_roadmap() {
 }
 
 #[tokio::test]
+async fn unknown_urls_show_the_not_found_page() {
+    for path in ["/no-such-page", "/docs/no-such-page", "/docs/routing/extra"] {
+        let (status, html) = get(path).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
+        assert!(html.contains("<h1>Page not found</h1>"), "{path}: {html}");
+        assert!(html.contains(r#"class="site-header""#), "{path}: no layout");
+        assert!(
+            html.contains(r#"<meta name="robots" content="noindex, follow">"#),
+            "{path}"
+        );
+        // The page renders at `/`, but must not claim to be the home page.
+        assert!(!html.contains(r#"rel="canonical""#), "{path}");
+        assert!(!html.contains("og:url"), "{path}");
+        assert!(!html.contains("<script"), "{path}");
+    }
+}
+
+#[tokio::test]
 async fn assets_are_served() {
     for path in ["/styles.css", "/logo.svg", "/favicon.svg", "/mark.svg"] {
         let (status, _) = get(path).await;
