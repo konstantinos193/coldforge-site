@@ -1,19 +1,12 @@
+//! The roadmap, for people who use Coldforge or are deciding whether to: what works today, what
+//! is being built and what comes next, in plain words. The full checklist is ROADMAP.md.
+
 use coldforge::prelude::*;
 
-use crate::GITHUB;
+use crate::{GITHUB, Route};
 
-/// Id, name, status, summary.
-const MILESTONES: [(&str, &str, Status, &str); 9] = [
-    ("M0", "Decisions and skeleton", Status::Done, "Workspace, CI on Linux, Windows and macOS, the view! syntax."),
-    ("M1", "Routing and SSR", Status::Done, "Routes from app/, nested layouts, typed Route, metadata, public files, middleware."),
-    ("M2", "Actions", Status::Done, "#[action], ActionForm, CSRF, validation errors, typed redirects."),
-    ("M3", "Islands", Status::Planned, "Signals and hydration for the parts of a page that need to run in the browser."),
-    ("M4", "Dev loop", Status::InProgress, "coldforge new, dev, build and start with live reload are in. Markup hot reload is next."),
-    ("M5", "Streaming and errors", Status::InProgress, "error.rs and not_found.rs are in. Out-of-order streaming, loading.rs and <Await> are next."),
-    ("M6", "npm bridge", Status::Planned, "npm components as islands, bundled at build time."),
-    ("M7", "Caching and static", Status::Planned, "Page and data caching with tags, revalidation, prerendered pages."),
-    ("M8", "Ship v0.1", Status::Planned, "One binary with every asset embedded, published crates, this docs site."),
-];
+/// When this page last matched ROADMAP.md on `main`.
+const UPDATED: &str = "5 December 2026";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Status {
@@ -40,35 +33,317 @@ impl Status {
     }
 }
 
+struct Milestone {
+    id: &'static str,
+    name: &'static str,
+    status: Status,
+    /// What it means for someone building an app, in one or two sentences.
+    summary: &'static str,
+    done: &'static [&'static str],
+    left: &'static [&'static str],
+}
+
+const MILESTONES: [Milestone; 9] = [
+    Milestone {
+        id: "M0",
+        name: "Foundations",
+        status: Status::Done,
+        summary: "The ground rules: one repository, tests on Linux, Windows and macOS for every \
+            change, and the way HTML is written inside Rust.",
+        done: &[
+            "Tests, formatting and lint checks run on Linux, Windows and macOS for every change.",
+            "Works with Rust 1.85 and newer.",
+            "HTML is written with a view! macro that looks like JSX.",
+            "Licensed MIT or Apache-2.0, at your option.",
+        ],
+        left: &[],
+    },
+    Milestone {
+        id: "M1",
+        name: "Pages and routing",
+        status: Status::Done,
+        summary: "Folders in app/ become URLs, layouts wrap pages, and links are checked by the \
+            compiler: a typo in a link fails the build instead of reaching your visitors.",
+        done: &[
+            "Static, dynamic ([id]) and catch-all URLs, route groups and private folders.",
+            "Nested layouts. A page and all its layouts load at the same time, not one after another.",
+            "Typed links: Route::RoomsId { id: 7 } instead of a string.",
+            "Page titles, descriptions and social preview tags, set per page.",
+            "Files from public/, with compression and browser caching.",
+            "Middleware that runs before every request.",
+        ],
+        left: &[],
+    },
+    Milestone {
+        id: "M2",
+        name: "Forms and actions",
+        status: Status::Done,
+        summary: "Forms post to plain Rust functions and work with JavaScript turned off. \
+            Protection against forged requests is always on. Bad input shows the form again \
+            with messages and what the visitor typed.",
+        done: &[
+            "#[action] functions with typed input.",
+            "Forgery (CSRF) protection on every form, with no switch to turn it off.",
+            "Field errors and the visitor's input kept when a form is sent back.",
+            "Typed redirects after a form, which cannot send visitors to another site by accident.",
+        ],
+        left: &[
+            "Clearer compiler messages for a few mistakes (issues #19 and #20).",
+        ],
+    },
+    Milestone {
+        id: "M3",
+        name: "Islands",
+        status: Status::Planned,
+        summary: "Small interactive parts of a page, like a counter or a menu, that run in the \
+            browser while the rest of the page stays plain HTML. Up next.",
+        done: &[],
+        left: &[
+            "Signals: values that update the page when they change.",
+            "#[island] components, rendered on the server and brought to life in the browser.",
+            "Load each island when it scrolls into view, when the browser is idle, or on first use.",
+            "A simple island under 60 KB, compressed.",
+        ],
+    },
+    Milestone {
+        id: "M4",
+        name: "Dev loop",
+        status: Status::InProgress,
+        summary: "The coldforge command: start a project, run it, and see your changes in the \
+            browser as you save.",
+        done: &[
+            "coldforge new, dev, build and start.",
+            "The browser reloads after each save. Compile errors show over the page.",
+            "A failed build keeps the last working version running.",
+        ],
+        left: &[
+            "Edits to HTML show without recompiling.",
+            "Targets: an HTML edit visible in under 0.3 s, a code edit in under 3 s.",
+        ],
+    },
+    Milestone {
+        id: "M5",
+        name: "Errors and streaming",
+        status: Status::InProgress,
+        summary: "Friendly error and not-found pages, then pages that show what is ready first \
+            and fill in slow parts as they arrive.",
+        done: &[
+            "error.rs and not_found.rs pages, each for its folder and everything below it.",
+            "A server error never shows its cause to visitors.",
+        ],
+        left: &[
+            "loading.rs and streaming: send the page at once, slow parts when they are ready.",
+            "Let a not-found page see the address that was asked for.",
+        ],
+    },
+    Milestone {
+        id: "M6",
+        name: "Components from npm",
+        status: Status::Planned,
+        summary: "Use JavaScript components from npm, like charts, as islands. Node is needed \
+            only while building, never on your server.",
+        done: &[],
+        left: &[
+            "Choose the bundler and React or Preact as the default.",
+            "A chart from npm on a Coldforge page.",
+        ],
+    },
+    Milestone {
+        id: "M7",
+        name: "Caching and static pages",
+        status: Status::Planned,
+        summary: "Cache pages and data, refresh them when something changes, and build pages \
+            that never change ahead of time.",
+        done: &[],
+        left: &[
+            "Cache a page or a piece of data for a set time, or until you say it changed.",
+            "Pages built once at compile time.",
+        ],
+    },
+    Milestone {
+        id: "M8",
+        name: "Version 0.1",
+        status: Status::Planned,
+        summary: "The first release meant for real use: one file to deploy with everything \
+            inside, full docs, and an API that stops changing every week.",
+        done: &[
+            "Early crates on crates.io (0.0.1), and cargo install coldforge-cli works.",
+            "This website, built with Coldforge.",
+        ],
+        left: &[
+            "Every file embedded in the app binary, and a ready-made Dockerfile.",
+            "Release 0.1.",
+        ],
+    },
+];
+
+/// Shipped work, newest first: date, what it is, a link to read more.
+const SHIPPED: [(&str, &str, &str); 8] = [
+    (
+        "5 Dec",
+        "Hardening from real attack traffic",
+        "https://github.com/konstantinos193/coldforge/pull/26",
+    ),
+    (
+        "4 Dec",
+        "Version 0.0.1 on crates.io",
+        "https://crates.io/crates/coldforge",
+    ),
+    ("4 Dec", "HTTPS with post-quantum key exchange", "/docs/encryption"),
+    (
+        "2 Dec",
+        "Stylesheets with long-lived caching",
+        "https://github.com/konstantinos193/coldforge/pull/14",
+    ),
+    (
+        "2 Dec",
+        "File uploads",
+        "https://github.com/konstantinos193/coldforge/pull/13",
+    ),
+    ("2 Dec", "Encrypted sessions and flash messages", "/docs/sessions"),
+    (
+        "2 Dec",
+        "Error and not-found pages",
+        "https://github.com/konstantinos193/coldforge/pull/10",
+    ),
+    ("2 Dec", "The coldforge command and live reload", "/docs/cli"),
+];
+
+/// What a real app still needs, outside the milestones.
+const BEFORE_FIRST_APP: [&str; 5] = [
+    "A database starter: coldforge new with SQLite, sqlx and migrations.",
+    "Tailwind CSS without Node.",
+    "A config file, a health check endpoint and a Dockerfile from coldforge new.",
+    "Rate limits you can set per app.",
+    "Sessions you can revoke from the server, and certificates that reload without a restart.",
+];
+
+/// Open issues for newcomers: number, title, label.
+const HELP_WANTED: [(u32, &str, &str); 6] = [
+    (17, "List error and not-found pages in coldforge routes", "Good first issue"),
+    (18, "Make the 10 MB upload limit configurable", "Good first issue"),
+    (19, "A clear error for a form action written as a string", "Good first issue"),
+    (20, "An action outside app/ compiles but answers 404", "Help wanted"),
+    (21, "coldforge new with SQLite and sqlx", "Help wanted"),
+    (22, "Tailwind through the standalone CLI, no Node", "Help wanted"),
+];
+
+/// Out of scope for 0.1, so nobody waits for them.
+const NOT_PLANNED: [&str; 6] = [
+    "Image optimisation",
+    "Routing by language (i18n)",
+    "Edge or serverless runtimes",
+    "React Server Components",
+    "Server rendering of npm components",
+    "A hosting platform",
+];
+
 #[page]
 fn page() -> View {
-    let done = MILESTONES.iter().filter(|(_, _, status, _)| *status == Status::Done).count();
+    let done = MILESTONES.iter().filter(|m| m.status == Status::Done).count();
+    let active = MILESTONES.iter().filter(|m| m.status == Status::InProgress).count();
+    let percent = done * 100 / MILESTONES.len();
     view! {
         <main class="roadmap">
             <p class="crumbs">"Project"</p>
             <h1>"Roadmap"</h1>
             <p class="lede">
-                "Coldforge is built in milestones, each with a clear \"done when\". "
-                {done} " of " {MILESTONES.len()} " are done. The full checklist is in "
-                <a href={format!("{GITHUB}/blob/main/ROADMAP.md")}>"ROADMAP.md"</a> "."
+                "What works today, what is being built and what comes next. Coldforge is "
+                "pre-alpha: you can build with it, but expect breaking changes before 0.1."
             </p>
-            <div class="progress"><span style={format!("width: {}%", done * 100 / MILESTONES.len())}></span></div>
+            <p class="updated">
+                "Updated " {UPDATED} ". The detailed checklist is "
+                <a href={format!("{GITHUB}/blob/main/ROADMAP.md")}>"ROADMAP.md"</a> " on GitHub."
+            </p>
+
+            <div class="stats">
+                <div><strong>"0.0.1"</strong><span>"on crates.io"</span></div>
+                <div><strong>{done} " of " {MILESTONES.len()}</strong><span>"milestones done"</span></div>
+                <div><strong>{active}</strong><span>"in progress"</span></div>
+            </div>
+            <div class="progress"><span style={format!("width: {percent}%")}></span></div>
+
+            <h2 id="today">"What you can build today"</h2>
+            <p>
+                "A server-rendered website or app in Rust, shipped as one binary: pages and "
+                "layouts from folders, forms that work without JavaScript, sign-in with "
+                "sessions, file uploads, error pages and HTTPS. Pages send no JavaScript at all."
+            </p>
+            <p>
+                "Not there yet: interactive parts in the browser (islands), streaming, caching, "
+                "a database starter and a stable API. "
+                <a href={Route::Docs}>"Start with the docs"</a> "."
+            </p>
+
+            <h2 id="milestones">"Milestones"</h2>
             <ol class="milestones">
-                {MILESTONES.iter().map(|(id, name, status, summary)| {
-                    let class = status.class();
+                {MILESTONES.iter().map(|m| {
+                    let class = m.status.class();
                     view! {
                         <li class={class}>
                             <span class="milestone-dot"></span>
                             <div class="milestone-body">
-                                <p class="milestone-id">{*id}</p>
-                                <h2>{*name}</h2>
-                                <p>{*summary}</p>
+                                <p class="milestone-id">{m.id}</p>
+                                <h3>{m.name}</h3>
+                                <p>{m.summary}</p>
+                                <details class="milestone-more">
+                                    <summary>"What is done and what is left"</summary>
+                                    {(!m.done.is_empty()).then(|| view! {
+                                        <p class="list-title">"Done"</p>
+                                        <ul class="checks done">
+                                            {m.done.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
+                                        </ul>
+                                    })}
+                                    {(!m.left.is_empty()).then(|| view! {
+                                        <p class="list-title">"Left"</p>
+                                        <ul class="checks">
+                                            {m.left.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
+                                        </ul>
+                                    })}
+                                </details>
                             </div>
-                            <span class="milestone-status">{status.label()}</span>
+                            <span class="milestone-status">{m.status.label()}</span>
                         </li>
                     }
                 }).collect::<Vec<_>>()}
             </ol>
+
+            <h2 id="shipped">"Recently shipped"</h2>
+            <ul class="shipped">
+                {SHIPPED.iter().map(|(date, what, link)| view! {
+                    <li><time>{*date}</time><a href={*link}>{*what}</a></li>
+                }).collect::<Vec<_>>()}
+            </ul>
+
+            <h2 id="first-app">"Before the first real app"</h2>
+            <p>"Work outside the milestones that a production app needs, being done ahead of islands:"</p>
+            <ul class="checks">
+                {BEFORE_FIRST_APP.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
+            </ul>
+
+            <h2 id="help">"Help wanted"</h2>
+            <p>
+                "These are open on GitHub and a good way in. Read "
+                <a href={format!("{GITHUB}/blob/main/CONTRIBUTING.md")}>"CONTRIBUTING.md"</a>
+                " first."
+            </p>
+            <ul class="issues">
+                {HELP_WANTED.iter().map(|(number, title, label)| view! {
+                    <li>
+                        <a href={format!("{GITHUB}/issues/{number}")}>
+                            <span class="issue-number">"#" {*number}</span>
+                            <span>{*title}</span>
+                        </a>
+                        <span class="tag">{*label}</span>
+                    </li>
+                }).collect::<Vec<_>>()}
+            </ul>
+
+            <h2 id="not-planned">"Not planned for 0.1"</h2>
+            <p>"So nobody waits for them:"</p>
+            <ul class="not-planned">
+                {NOT_PLANNED.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
+            </ul>
         </main>
     }
 }

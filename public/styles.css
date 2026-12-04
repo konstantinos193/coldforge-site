@@ -496,27 +496,35 @@ td:first-child { white-space: nowrap; }
 .roadmap { max-width: 820px; margin: 0 auto; padding: 56px 24px 0; }
 .roadmap h1 { font-size: 42px; letter-spacing: -0.045em; }
 .roadmap .lede { color: var(--muted); font-size: 18px; margin: 18px 0 0; }
-.roadmap .lede a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dim); }
+.roadmap a:not(.button) { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dim); }
+.roadmap a:not(.button):hover { text-decoration-color: var(--text); }
+.roadmap .updated { margin: 12px 0 0; color: var(--dim); font-size: 14px; }
+.roadmap .updated a { color: var(--muted); }
+.roadmap > h2 { margin: 72px 0 0; font-size: 26px; letter-spacing: -0.035em; }
+.roadmap > p { color: var(--body); }
+.roadmap > h2 + p { margin-top: 12px; }
 
-/* 404 */
-.not-found { max-width: 640px; margin: 0 auto; padding: 140px 24px 120px; text-align: center; }
-.not-found .crumbs { font-family: var(--mono); color: var(--accent); }
-.not-found h1 { font-size: 42px; letter-spacing: -0.045em; }
-.not-found .lede { color: var(--muted); font-size: 18px; margin: 18px 0 0; }
-.not-found .hero-actions { margin-top: 32px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 40px; }
+.stats div { padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-1); }
+.stats strong { display: block; font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
+.stats span { color: var(--muted); font-size: 14px; }
 
-.progress { height: 6px; margin-top: 32px; border-radius: 999px; background: var(--bg-2); overflow: hidden; }
+.progress { height: 6px; margin-top: 16px; border-radius: 999px; background: var(--bg-2); overflow: hidden; }
 .progress span { display: block; height: 100%; background: var(--accent); }
 
-.milestones { position: relative; list-style: none; margin: 40px 0 0; padding: 0; }
+.milestones { position: relative; list-style: none; margin: 16px 0 0; padding: 0; }
 .milestones::before { content: ""; position: absolute; left: 5px; top: 12px; bottom: 12px; width: 1px; background: var(--border-2); }
 
 .milestone { position: relative; display: grid; grid-template-columns: 11px 1fr auto; gap: 24px; padding: 18px 0; }
 .milestone-dot { margin-top: 8px; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--dim); background: var(--bg); }
 .milestone.done .milestone-dot { border-color: var(--accent); background: var(--accent); }
 .milestone-id { margin: 0; color: var(--dim); font: 500 12.5px var(--mono); }
-.milestone h2 { margin-top: 2px; font-size: 18px; letter-spacing: -0.02em; }
-.milestone-body p:last-child { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.milestone h3 { margin-top: 2px; font-size: 18px; letter-spacing: -0.02em; }
+.milestone-body > p:not(.milestone-id) { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.milestone-more { margin-top: 10px; font-size: 14.5px; }
+.milestone-more summary { cursor: pointer; color: var(--dim); font-size: 13.5px; width: fit-content; }
+.milestone-more summary:hover, .milestone-more[open] summary { color: var(--text); }
+.milestone-more .list-title { margin: 14px 0 0; color: var(--dim); font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
 .milestone-status {
   align-self: start;
   margin-top: 4px;
@@ -529,6 +537,32 @@ td:first-child { white-space: nowrap; }
 .milestone.done .milestone-status { border-color: rgba(255, 122, 61, 0.5); color: var(--accent); }
 .milestone.active .milestone-dot { border-color: var(--accent); background: linear-gradient(90deg, var(--accent) 50%, var(--bg) 50%); }
 .milestone.active .milestone-status { border-color: var(--accent); background: var(--accent); color: #000; font-weight: 500; }
+
+.checks { list-style: none; margin: 8px 0 0; padding: 0; }
+.checks li { position: relative; padding: 4px 0 4px 26px; color: var(--body); }
+.checks li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 10px; height: 10px; border: 1.5px solid var(--dim); border-radius: 3px; }
+.checks.done li::before { border-color: var(--accent); background: var(--accent); }
+.roadmap > .checks { margin-top: 16px; }
+
+.shipped, .issues { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--border); }
+.shipped li, .issues li { display: flex; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.shipped time { flex: none; width: 52px; color: var(--dim); font: 13px var(--mono); }
+.issues a { display: flex; gap: 12px; flex: 1; }
+.roadmap .issues a { text-decoration: none; }
+.roadmap .issues a:hover span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+.issue-number { flex: none; color: var(--dim); font: 13px var(--mono); padding-top: 2px; }
+.tag { flex: none; padding: 1px 9px; border: 1px solid var(--border-2); border-radius: 999px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+.not-planned { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 16px 0 0; padding: 0; }
+.not-planned li { padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 14px; }
+
+/* 404 */
+
+.not-found { max-width: 640px; margin: 0 auto; padding: 140px 24px 120px; text-align: center; }
+.not-found .crumbs { font-family: var(--mono); color: var(--accent); }
+.not-found h1 { font-size: 42px; letter-spacing: -0.045em; }
+.not-found .lede { color: var(--muted); font-size: 18px; margin: 18px 0 0; }
+.not-found .hero-actions { margin-top: 32px; }
 
 /* Footer */
 
@@ -663,4 +697,10 @@ td:first-child { white-space: nowrap; }
   .pager .next { grid-column: 1; }
   .milestone { grid-template-columns: 11px 1fr; }
   .milestone-status { display: none; }
+  .stats { gap: 8px; }
+  .stats div { padding: 12px; }
+  .stats strong { font-size: 20px; }
+  .stats span { font-size: 12.5px; }
+  .issues li { flex-wrap: wrap; gap: 6px 12px; }
+  .issues .tag { margin-left: 38px; }
 }
