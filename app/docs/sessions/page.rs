@@ -3,10 +3,6 @@ use coldforge::prelude::*;
 use crate::Route;
 use crate::_components::ui::*;
 
-pub fn metadata() -> Metadata {
-    Metadata::new().title("Sessions · Coldforge")
-}
-
 const TOC: &[(&str, &str)] = &[
     ("values", "Store values"),
     ("flash", "Flash messages"),

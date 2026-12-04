@@ -4,10 +4,6 @@ use crate::Route;
 use crate::_components::ui::*;
 use crate::highlight::Lang;
 
-pub fn metadata() -> Metadata {
-    Metadata::new().title("Deploying · Coldforge")
-}
-
 const TOC: &[(&str, &str)] = &[
     ("build", "Build a release"),
     ("run", "Run it"),

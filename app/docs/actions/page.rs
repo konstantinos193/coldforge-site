@@ -3,10 +3,6 @@ use coldforge::prelude::*;
 use crate::Route;
 use crate::_components::ui::*;
 
-pub fn metadata() -> Metadata {
-    Metadata::new().title("Actions and forms · Coldforge")
-}
-
 const TOC: &[(&str, &str)] = &[
     ("define", "Define an action"),
     ("action-form", "Post with ActionForm"),

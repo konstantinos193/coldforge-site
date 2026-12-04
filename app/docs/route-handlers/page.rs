@@ -4,10 +4,6 @@ use crate::Route;
 use crate::_components::ui::*;
 use crate::highlight::Lang;
 
-pub fn metadata() -> Metadata {
-    Metadata::new().title("Route handlers · Coldforge")
-}
-
 const TOC: &[(&str, &str)] = &[
     ("handlers", "Writing a handler"),
     ("methods", "HTTP methods"),

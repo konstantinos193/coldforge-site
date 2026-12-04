@@ -4,10 +4,6 @@ use crate::Route;
 use crate::_components::ui::*;
 use crate::highlight::Lang;
 
-pub fn metadata() -> Metadata {
-    Metadata::new().title("Installation · Coldforge")
-}
-
 const TOC: &[(&str, &str)] = &[
     ("requirements", "Requirements"),
     ("install", "Install the CLI"),

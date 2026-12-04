@@ -3,10 +3,6 @@ use coldforge::prelude::*;
 use crate::Route;
 use crate::_components::ui::*;
 
-pub fn metadata() -> Metadata {
-    Metadata::new().title("Components · Coldforge")
-}
-
 const TOC: &[(&str, &str)] = &[
     ("markup", "Markup with view!"),
     ("components", "Components and props"),

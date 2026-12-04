@@ -3,10 +3,6 @@ use coldforge::prelude::*;
 use crate::Route;
 use crate::_components::ui::*;
 
-pub fn metadata() -> Metadata {
-    Metadata::new().title("Routing · Coldforge")
-}
-
 const TOC: &[(&str, &str)] = &[
     ("creating-a-page", "Creating a page"),
     ("dynamic-segments", "Dynamic segments"),
