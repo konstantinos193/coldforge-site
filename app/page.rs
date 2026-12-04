@@ -1,6 +1,7 @@
 use coldforge::prelude::*;
 
 use crate::_components::ui::*;
+use crate::highlight::Lang;
 use crate::{GITHUB, Route};
 
 const PAGE: &str = r#"use coldforge::prelude::*;
@@ -27,6 +28,12 @@ const ROUTING_TREE: &[TreeRow] = &[
     (2, "[id]", true, false),
     (3, "page.rs", false, true),
 ];
+
+/// This site's own handshake, as OpenSSL 3.5 reports it.
+const HANDSHAKE: &str = "openssl s_client -connect coldforge.app:443 \\
+  -groups X25519MLKEM768 </dev/null | grep -E 'group|Cipher is'
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256";
 
 /// Smaller features: title, one line, and where to read more.
 fn features() -> [(&'static str, &'static str, String); 5] {
@@ -171,6 +178,24 @@ fn page() -> View {
                     <a class="text-link" href={Route::DocsRouting}>"Learn about routing"</a>
                 </div>
                 <Code file="app/rooms/[id]/page.rs" code={PAGE} />
+            </section>
+
+            <section class="section split">
+                <div class="split-text">
+                    <h2 class="section-title">"Post-quantum HTTPS," <br /> "built in"</h2>
+                    <p>
+                        "Traffic recorded today can be decrypted once quantum computers are big "
+                        "enough. Coldforge serves HTTPS with " <code>"X25519MLKEM768"</code>
+                        ", the hybrid of ML-KEM and X25519 standardised in RFC 10024, which "
+                        "current browsers choose. One feature flag, no proxy needed."
+                    </p>
+                    <p>
+                        "Sessions and CSRF tokens use 256-bit symmetric keys, which quantum "
+                        "computers do not break. This site is served the same way."
+                    </p>
+                    <a class="text-link" href={Route::DocsEncryption}>"Read about post-quantum HTTPS"</a>
+                </div>
+                <Code lang={Lang::Shell} file="Terminal" code={HANDSHAKE} />
             </section>
 
             <section class="section">
