@@ -36,6 +36,10 @@ fail() {
     exit 1
 }
 
+# Never die silently: under set -e a failing command would otherwise end the
+# job with only an exit code (the first CI deploy did, with 141).
+trap 'printf "error: ci-entry.sh line %s exited %s\n" "$LINENO" "$?" >&2' ERR
+
 # shellcheck disable=SC2086 # split on purpose: "deploy <commit>"
 set -- ${SSH_ORIGINAL_COMMAND:-}
 
@@ -59,9 +63,13 @@ if [ -f "$FREEZE" ]; then
     fail "deploys are frozen: $(head -c 500 "$FREEZE"). Remove $FREEZE to resume."
 fi
 
-# One line, at most 4 KB, and nothing else on stdin.
-token=$(head -c 4096 | head -n 1)
+# The first line of stdin, read by the shell itself. Not `head -c | head -n 1`:
+# over SSH the first head could still be writing when the second had its line
+# and exited, and pipefail turned that SIGPIPE into a silent exit 141.
+token=""
+IFS= read -r -t 30 -n 4096 token || true
 [ -n "$token" ] || fail "no registry token on stdin"
+[[ $token =~ ^[A-Za-z0-9_.-]+$ ]] || fail "the registry token has unexpected characters"
 
 # A throwaway Docker config, so the token never lands in /root/.docker.
 DOCKER_CONFIG=$(mktemp -d)
