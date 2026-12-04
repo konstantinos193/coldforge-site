@@ -21,6 +21,7 @@ const GROUPS: [(&str, &[(Route, &str)]); 5] = [
         &[
             (Route::DocsConfiguration, "Configuration"),
             (Route::DocsDeploying, "Deploying"),
+            (Route::DocsEncryption, "Post-quantum HTTPS"),
         ],
     ),
     ("Reference", &[(Route::DocsCli, "CLI")]),

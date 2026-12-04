@@ -16,7 +16,7 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 12] = [
+const PAGES: [(Route, &str); 14] = [
     (Route::Home, "server-first web apps"),
     (Route::Docs, "<h1>Installation</h1>"),
     (Route::DocsRouting, "<h1>Routing</h1>"),
@@ -26,6 +26,8 @@ const PAGES: [(Route, &str); 12] = [
     (Route::DocsTesting, "<h1>Testing</h1>"),
     (Route::DocsConfiguration, "<h1>Configuration</h1>"),
     (Route::DocsDeploying, "<h1>Deploying</h1>"),
+    (Route::DocsEncryption, "<h1>Post-quantum HTTPS</h1>"),
+    (Route::Home, "Post-quantum HTTPS"),
     (Route::DocsCli, "<h1>CLI</h1>"),
     (Route::Roadmap, "<h1>Roadmap</h1>"),
     (Route::Roadmap, "3 of 9"),
@@ -82,7 +84,7 @@ async fn docs_pages_chain_from_installation_to_the_roadmap() {
         seen.push(path.clone());
     }
     assert_eq!(seen.last().unwrap(), &Route::Roadmap.href(), "{seen:?}");
-    assert_eq!(seen.len(), 11, "{seen:?}");
+    assert_eq!(seen.len(), 12, "{seen:?}");
 }
 
 #[tokio::test]

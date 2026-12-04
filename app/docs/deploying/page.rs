@@ -37,7 +37,7 @@ fn page() -> View {
     view! {
         <DocPage section="Going to production" title="Deploying" toc={TOC}
             prev={Some((Route::DocsConfiguration, "Configuration"))}
-            next={Some((Route::DocsCli, "CLI"))}>
+            next={Some((Route::DocsEncryption, "Post-quantum HTTPS"))}>
             <p class="lede">
                 "A Coldforge app builds into a single executable. There is no Node and no asset "
                 "folder to copy: pages, styles and files from public/ are all inside it."
@@ -67,6 +67,11 @@ fn page() -> View {
                 <code>"Secure"</code> "."
             </p>
             <Code lang={Lang::Plain} file="nginx" code={PROXY} />
+            <p>
+                "Pick a proxy that offers post-quantum key exchange, or let Coldforge serve HTTPS "
+                "itself with the " <code>"tls"</code> " feature. Both are in "
+                <a href={Route::DocsEncryption}>"Post-quantum HTTPS"</a> "."
+            </p>
 
             <h2 id="shutdown">"Restarts and shutdown"</h2>
             <p>
@@ -93,7 +98,7 @@ fn page() -> View {
                 <li>"Build with " <code>"--release"</code> "."</li>
                 <li>"Set " <code>"COLDFORGE_SECRET"</code> " to 32 or more random characters, the same on every instance."</li>
                 <li>"Set " <code>"HOST"</code> " and " <code>"PORT"</code> " for your setup."</li>
-                <li>"Terminate TLS in front and forward the protocol header."</li>
+                <li>"Terminate TLS with post-quantum key exchange and forward the protocol header."</li>
                 <li>"Install a tracing subscriber so errors reach your logs."</li>
             </ul>
         </DocPage>

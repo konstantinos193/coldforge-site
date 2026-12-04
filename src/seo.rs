@@ -34,7 +34,7 @@ pub struct Page {
 }
 
 /// Every indexable page, in the order of the docs.
-pub const PAGES: [Page; 12] = [
+pub const PAGES: [Page; 13] = [
     Page {
         route: Route::Home,
         heading: "Coldforge",
@@ -113,6 +113,14 @@ pub const PAGES: [Page; 12] = [
         section: "Going to production",
         description: "A Coldforge app builds into one executable with its pages, styles and \
             public files inside. Run it in a container behind HTTPS, with liveness checks.",
+    },
+    Page {
+        route: Route::DocsEncryption,
+        heading: "Post-quantum HTTPS",
+        title: "Post-quantum HTTPS with X25519MLKEM768",
+        section: "Going to production",
+        description: "Serve HTTPS with hybrid post-quantum key exchange (ML-KEM and X25519, \
+            RFC 10024), behind a proxy or directly with the tls feature, and check it with OpenSSL.",
     },
     Page {
         route: Route::DocsCli,
