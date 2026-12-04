@@ -88,6 +88,28 @@ async fn docs_pages_chain_from_installation_to_the_roadmap() {
 }
 
 #[tokio::test]
+async fn roadmap_shows_every_milestone_and_open_issue() {
+    let (_, html) = get(&Route::Roadmap.href()).await;
+    for id in 0..=8 {
+        assert!(
+            html.contains(&format!(r#"<p class="milestone-id">M{id}</p>"#)),
+            "M{id}"
+        );
+    }
+    for issue in 17..=22 {
+        assert!(
+            html.contains(&format!("/coldforge/issues/{issue}\"")),
+            "issue #{issue}"
+        );
+    }
+    // Details open without JavaScript.
+    assert_eq!(
+        html.matches(r#"<details class="milestone-more">"#).count(),
+        9
+    );
+}
+
+#[tokio::test]
 async fn unknown_urls_show_the_not_found_page() {
     for path in ["/no-such-page", "/docs/no-such-page", "/docs/routing/extra"] {
         let (status, html) = get(path).await;
