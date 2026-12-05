@@ -150,7 +150,7 @@ jobs:
             echo "::error::$COMMIT is not the running release"
             exit 1
           }
-          for path in / /roadmap /docs; do
+          for path in /_cf/health / /roadmap /docs /.well-known/security.txt; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "https://coldforge.app$path")
             echo "https://coldforge.app$path -> $code"
             [ "$code" = 200 ] || exit 1
