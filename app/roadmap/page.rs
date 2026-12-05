@@ -175,7 +175,7 @@ const MILESTONES: [Milestone; 9] = [
         summary: "The first release meant for real use: one file to deploy with everything \
             inside, full docs, and an API that stops changing every week.",
         done: &[
-            "Early crates on crates.io (0.0.1), and cargo install coldforge-cli works.",
+            "Early crates on crates.io (0.0.2), and cargo install coldforge-cli works.",
             "This website, built with Coldforge.",
             "Every file embedded in the app binary, and a ready-made Dockerfile from coldforge new.",
         ],
@@ -184,7 +184,12 @@ const MILESTONES: [Milestone; 9] = [
 ];
 
 /// Shipped work, newest first: date, what it is, a link to read more.
-const SHIPPED: [(&str, &str, &str); 10] = [
+const SHIPPED: [(&str, &str, &str); 11] = [
+    (
+        "5 Dec",
+        "Version 0.0.2 on crates.io, with islands and the hardening",
+        "https://crates.io/crates/coldforge",
+    ),
     (
         "5 Dec",
         "Islands: a counter that runs in the browser",
@@ -272,7 +277,7 @@ fn page() -> View {
             </p>
 
             <div class="stats">
-                <div><strong>"0.0.1"</strong><span>"on crates.io"</span></div>
+                <div><strong>"0.0.2"</strong><span>"on crates.io"</span></div>
                 <div><strong>{done} " of " {MILESTONES.len()}</strong><span>"milestones done"</span></div>
                 <div><strong>{active}</strong><span>"in progress"</span></div>
             </div>
