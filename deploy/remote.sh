@@ -387,6 +387,7 @@ visits() {
     # The box is shared: read at low priority, and let grep drop the other
     # sites' lines before jq parses anything. One tab-separated line comes out
     # per counted request: day, kind, path, referrer.
+    # shellcheck disable=SC2016 # $host and the like are jq's and awk's, not the shell's
     nice -n 10 zcat -f -- "${files[@]}" |
         { grep -F "\"RequestHost\":\"$DOMAIN\"" || true; } |
         nice -n 10 jq -r --arg host "$DOMAIN" --arg since "$since" --arg until "$today" '
