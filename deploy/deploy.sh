@@ -4,6 +4,9 @@
 #   deploy/deploy.sh [REF]     build REF (default origin/main) and ship it
 #   deploy/deploy.sh rollback  go back to the previous release
 #   deploy/deploy.sh status    show what is live
+#   deploy/deploy.sh visits [DAYS]
+#                              people and bots per day, from Traefik's access
+#                              log (no IPs are logged); default 7 days
 #   deploy/deploy.sh install-ci PUBKEY
 #                              let GitHub Actions deploy (.github/workflows/
 #                              deploy.yml): install ci-entry.sh and remote.sh,
@@ -161,6 +164,9 @@ case "${1:-origin/main}" in
         ;;
     install-ci)
         install_ci "${2:?usage: deploy/deploy.sh install-ci <public key file>}"
+        ;;
+    visits)
+        on_server "bash '$DEPLOY_DIR/remote.sh' visits '${2:-7}'"
         ;;
     -h | --help)
         sed -n '2,30p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'

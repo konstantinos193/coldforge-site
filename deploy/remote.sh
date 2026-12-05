@@ -9,6 +9,8 @@
 #   remote.sh rollback               start the previous colour again, move
 #                                    Traefik back
 #   remote.sh status                 show what is live
+#   remote.sh visits [days]          people and bots on the site, per day,
+#                                    from Traefik's access log (default 7)
 #
 # Two containers, coldforge-site-blue and coldforge-site-green, sit on Traefik's
 # Docker network. One is live; the other is the previous release, stopped and
@@ -35,8 +37,11 @@ TRAEFIK_API_PORT=${TRAEFIK_API_PORT:-8080}
 ENV_FILE=${ENV_FILE:-/etc/coldforge/site.env}
 # The site's own port, set by PORT in ENV_FILE.
 PORT=3000
-# Switch to /_cf/health once the deployed framework has it.
-HEALTH_PATH=${HEALTH_PATH:-/}
+# Coldforge's liveness probe (0.0.2 and later): 200 with no page rendering.
+HEALTH_PATH=${HEALTH_PATH:-/_cf/health}
+# Traefik's JSON access log, rotated daily as access.log-YYYYMMDD.gz. It drops
+# client addresses and keeps User-Agent and Referer; `visits` reads it.
+ACCESS_LOG=${ACCESS_LOG:-/var/log/traefik/access.log}
 KEEP_RELEASES=${KEEP_RELEASES:-3}
 LOCK=/var/lock/coldforge-site-deploy.lock
 
@@ -347,10 +352,105 @@ status() {
     fi
 }
 
+# Counts visits from Traefik's access log, which has no client addresses: no
+# script in the page, no cookie, no IP. Each request is one of:
+#
+#   view   a page (2xx or 304, a path with no file extension) asked for by a
+#          browser: a User-Agent that starts with Mozilla/ and names no bot
+#   shown  /styles.css fetched by such a browser. Every page links it and it is
+#          revalidated on each view, so this counts pages a browser rendered;
+#          crawlers that dress up as browsers rarely fetch the stylesheet
+#   bot    a page asked for by anything else (crawlers, AI agents, scripts)
+#
+# 4xx and 5xx (scanners probing for /wp-admin and .env) are left out of all
+# three. Without addresses there are no unique visitors; shown is the closest.
+#
+# VISITS_TODAY (YYYY-MM-DD) pins "today", for tests on a fixed log.
+visits() {
+    local days=${1:-7} today since file stamp files=()
+    [[ $days =~ ^[0-9]+$ ]] && [ "$days" -ge 1 ] || fail "days must be a number from 1"
+    today=${VISITS_TODAY:-$(date -u +%F)}
+    since=$(date -u -d "$today - $((days - 1)) days" +%F)
+    # access.log-YYYYMMDD.gz is rotated early on that day, so it holds the day
+    # before; older files than the window are not read at all.
+    for file in "$ACCESS_LOG" "$ACCESS_LOG"-*; do
+        [ -f "$file" ] || continue
+        stamp=${file#"$ACCESS_LOG"}
+        stamp=${stamp#-}
+        stamp=${stamp:0:8}
+        if [ -z "$stamp" ] || [[ ! $stamp < ${since//-/} ]]; then
+            files+=("$file")
+        fi
+    done
+    [ "${#files[@]}" -gt 0 ] || fail "no access log at $ACCESS_LOG"
+
+    # The box is shared: read at low priority, and let grep drop the other
+    # sites' lines before jq parses anything. One tab-separated line comes out
+    # per counted request: day, kind, path, referrer.
+    # shellcheck disable=SC2016 # $host and the like are jq's and awk's, not the shell's
+    nice -n 10 zcat -f -- "${files[@]}" |
+        { grep -F "\"RequestHost\":\"$DOMAIN\"" || true; } |
+        nice -n 10 jq -r --arg host "$DOMAIN" --arg since "$since" --arg until "$today" '
+        select(.RequestHost == $host and .RequestMethod == "GET")
+        | (.time // .StartUTC // "")[0:10] as $day
+        | select($day >= $since and $day <= $until)
+        | select((.DownstreamStatus >= 200 and .DownstreamStatus < 300) or .DownstreamStatus == 304)
+        | (.RequestPath | split("?")[0]) as $path
+        | (.["request_User-Agent"] // "") as $ua
+        | ($ua | startswith("Mozilla/")
+            and (test("bot|crawl|spider|slurp|scan|preview|fetch|monitor|headless|lighthouse|python|curl|wget|httpclient|okhttp|axios|java/|go-http|scrapy|facebookexternalhit|embedly|whatsapp|telegram|discord|slack|twitter|linkedin|gpt|claude|perplexity|anthropic|petalsearch|ahrefs|semrush|yandex|baidu|bytespider"; "i") | not)
+          ) as $browser
+        | ($path | test("^/[^.]*$") and (startswith("/_cf/") | not)) as $page
+        | if $page and $browser then [$day, "view", $path, (.["request_Referer"] // "")]
+          elif $page then [$day, "bot", $path, ""]
+          elif $path == "/styles.css" and $browser then [$day, "shown", $path, ""]
+          else empty end
+        | @tsv' | awk -F'\t' -v host="$DOMAIN" -v since="$since" -v until="$today" '
+        {
+            count[$1 SUBSEP $2]++
+            seen[$1] = 1
+            if ($2 == "view") {
+                views++
+                pages[$3]++
+                ref = $4
+                sub(/^https?:\/\//, "", ref)
+                sub(/[\/?#].*$/, "", ref)
+                if (ref != "" && ref != host && ref != "www." host) refs[ref]++
+            }
+        }
+        END {
+            printf "  %s, %s to %s (UTC), from the Traefik access log\n\n", host, since, until
+            printf "  %-10s  %6s  %6s  %6s\n", "day", "shown", "views", "bots"
+            for (day in seen) days[++n] = day
+            for (i = 2; i <= n; i++) for (j = i; j > 1 && days[j - 1] > days[j]; j--) {
+                t = days[j]; days[j] = days[j - 1]; days[j - 1] = t
+            }
+            for (i = 1; i <= n; i++) {
+                d = days[i]
+                printf "  %-10s  %6d  %6d  %6d\n", d, count[d SUBSEP "shown"], count[d SUBSEP "view"], count[d SUBSEP "bot"]
+                shown += count[d SUBSEP "shown"]; bots += count[d SUBSEP "bot"]
+            }
+            printf "  %-10s  %6d  %6d  %6d\n", "total", shown, views, bots
+            top("pages people viewed", pages)
+            top("referrers (other sites)", refs)
+        }
+        function top(title, list,    k, m, keys, i, j, t) {
+            m = 0
+            for (k in list) keys[++m] = k
+            if (m == 0) return
+            for (i = 2; i <= m; i++) for (j = i; j > 1 && list[keys[j - 1]] < list[keys[j]]; j--) {
+                t = keys[j]; keys[j] = keys[j - 1]; keys[j - 1] = t
+            }
+            printf "\n  %s\n", title
+            for (i = 1; i <= m && i <= 10; i++) printf "  %6d  %s\n", list[keys[i]], keys[i]
+        }'
+}
+
 case "${1:-}" in
     deploy) deploy "${2:?usage: remote.sh deploy <commit>}" ;;
     deploy-image) deploy_image "${2:?usage: remote.sh deploy-image <commit>}" ;;
     rollback) rollback ;;
     status) status ;;
-    *) fail "usage: remote.sh deploy <commit> | deploy-image <commit> | rollback | status" ;;
+    visits) visits "${2:-7}" ;;
+    *) fail "usage: remote.sh deploy <commit> | deploy-image <commit> | rollback | status | visits [days]" ;;
 esac

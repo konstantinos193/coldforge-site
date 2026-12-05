@@ -1,0 +1,10 @@
+# How to report a security problem in coldforge.app or the Coldforge framework
+# (RFC 9116). Reports go through GitHub's private vulnerability reporting.
+# tests/well_known.rs fails a month before Expires: move it on by up to a year.
+
+Contact: https://github.com/konstantinos193/coldforge/security/advisories/new
+Contact: https://github.com/konstantinos193/coldforge-site/security/advisories/new
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, el
+Canonical: https://coldforge.app/.well-known/security.txt
+Policy: https://github.com/konstantinos193/coldforge/security/policy
