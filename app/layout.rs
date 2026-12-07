@@ -21,6 +21,13 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
     let path = uri.path();
     let docs = if path.starts_with("/docs") { "active" } else { "" };
     let roadmap = if path == Route::Roadmap.href() { "active" } else { "" };
+    let blog = if path.starts_with(&Route::Blog.href()) { "active" } else { "" };
+    // Open Graph's article dates, which `Metadata` cannot write (it prefixes `og:`).
+    let published = error
+        .is_none()
+        .then(|| seo::page(path).and_then(seo::Page::post))
+        .flatten()
+        .map(|post| view! { <meta property="article:published_time" content={post.published} /> });
     let structured_data = error.is_none().then(|| seo::json_ld(path)).flatten();
     view! {
         <!DOCTYPE html>
@@ -31,6 +38,8 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                 <meta name="theme-color" content="#000000" />
                 <Head />
                 {structured_data}
+                {published}
+                <link rel="alternate" type="application/rss+xml" title="Coldforge blog" href="/blog/feed.xml" />
                 <link rel="icon" href="/favicon.ico" sizes="48x48" />
                 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
                 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -50,6 +59,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                         <nav class="site-nav">
                             <a class={docs} href={Route::Docs}>"Docs"</a>
                             <a class={roadmap} href={Route::Roadmap}>"Roadmap"</a>
+                            <a class={blog} href={Route::Blog}>"Blog"</a>
                             <a href={format!("{GITHUB}/tree/main/examples")}>"Examples"</a>
                         </nav>
                         <div class="header-end">
@@ -61,6 +71,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                                     <a href={Route::Home}>"Home"</a>
                                     <a class={docs} href={Route::Docs}>"Docs"</a>
                                     <a class={roadmap} href={Route::Roadmap}>"Roadmap"</a>
+                                    <a class={blog} href={Route::Blog}>"Blog"</a>
                                     <a href={format!("{GITHUB}/tree/main/examples")}>"Examples"</a>
                                     <a href={GITHUB}>"GitHub"</a>
                                 </nav>
@@ -89,6 +100,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                         <div class="footer-col">
                             <h4>"Project"</h4>
                             <a href={Route::Roadmap}>"Roadmap"</a>
+                            <a href={Route::Blog}>"Blog"</a>
                             <a href={GITHUB}>"GitHub"</a>
                             <a href={format!("{GITHUB}/blob/main/CONTRIBUTING.md")}>"Contributing"</a>
                             <a href={format!("{GITHUB}/blob/main/SECURITY.md")}>"Security"</a>

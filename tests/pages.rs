@@ -16,7 +16,7 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 15] = [
+const PAGES: [(Route, &str); 18] = [
     (Route::Home, "server-first web apps"),
     (Route::Docs, "<h1>Installation</h1>"),
     (Route::DocsRouting, "<h1>Routing</h1>"),
@@ -32,6 +32,11 @@ const PAGES: [(Route, &str); 15] = [
     (Route::DocsCli, "<h1>CLI</h1>"),
     (Route::Roadmap, "<h1>Roadmap</h1>"),
     (Route::Roadmap, "3 of 9"),
+    (Route::Blog, "<h1>Blog</h1>"),
+    (
+        Route::BlogColdforge003,
+        "<h1>Coldforge 0.0.3: Rust islands call server actions</h1>",
+    ),
 ];
 
 #[tokio::test]
@@ -160,4 +165,57 @@ async fn assets_are_served() {
         let (status, _) = get(path).await;
         assert_eq!(status, StatusCode::OK, "{path}");
     }
+}
+
+#[tokio::test]
+async fn home_and_nav_lead_to_the_latest_post() {
+    let (_, html) = get("/").await;
+    assert!(
+        html.contains(r#"<a class="announce" href="/blog/coldforge-0-0-3">"#),
+        "home announces the post"
+    );
+    assert!(html.contains(r#"<a class="" href="/blog">Blog</a>"#), "nav");
+
+    let (_, html) = get("/blog").await;
+    assert!(html.contains(r#"<a class="active" href="/blog">Blog</a>"#));
+    assert!(html.contains(r#"<a class="post-card" href="/blog/coldforge-0-0-3">"#));
+    assert!(html.contains(r#"<time datetime="2026-12-07">7 December 2026</time>"#));
+}
+
+#[tokio::test]
+async fn every_page_names_the_feed_and_posts_carry_their_date() {
+    let (_, html) = get("/docs").await;
+    assert!(html.contains(
+        r#"<link rel="alternate" type="application/rss+xml" title="Coldforge blog" href="/blog/feed.xml">"#
+    ));
+    assert!(!html.contains("article:published_time"));
+
+    let (_, html) = get("/blog/coldforge-0-0-3").await;
+    assert!(html.contains(r#"<meta property="article:published_time" content="2026-12-07">"#));
+    assert!(html.contains(r#"<meta property="og:type" content="article">"#));
+}
+
+#[tokio::test]
+async fn feed_is_rss_with_every_post() {
+    let request = Request::get("/blog/feed.xml").body(Body::empty()).unwrap();
+    let response = site::router().oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(
+        response.headers()["content-type"],
+        "application/rss+xml; charset=utf-8"
+    );
+    let body = to_bytes(response.into_body(), 1 << 20).await.unwrap();
+    let xml = String::from_utf8(body.to_vec()).unwrap();
+    assert!(xml.starts_with(r#"<?xml version="1.0" encoding="UTF-8"?>"#));
+    assert!(xml.contains(
+        r#"<atom:link href="https://coldforge.app/blog/feed.xml" rel="self" type="application/rss+xml" />"#
+    ));
+    for post in &site::blog::POSTS {
+        let url = post.page().url();
+        assert!(xml.contains(&format!("<link>{url}</link>")), "{url}");
+        assert!(xml.contains(&format!(r#"<guid isPermaLink="true">{url}</guid>"#)));
+    }
+    assert!(xml.contains("<pubDate>07 Dec 2026 00:00:00 GMT</pubDate>"));
+    assert_eq!(xml.matches("<item>").count(), site::blog::POSTS.len());
+    assert!(xml.trim_end().ends_with("</rss>"));
 }
