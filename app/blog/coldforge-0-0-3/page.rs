@@ -38,6 +38,14 @@ const CALL: &str = r#"spawn(async move {
     }
 });"#;
 
+/// When each load mode starts its island: the mode, what starts it, and where on the timeline.
+const HYDRATION: [(&str, &str, u8); 4] = [
+    ("\"now\"", "page load", 14),
+    ("\"idle\"", "browser idle", 38),
+    ("\"visible\"", "200 px from view", 62),
+    ("\"interaction\"", "first hover", 86),
+];
+
 const UPGRADE: &str = r#"cargo install coldforge-cli --version 0.0.3 --locked
 cargo add coldforge@0.0.3"#;
 
@@ -65,6 +73,25 @@ fn page() -> View {
                     <code>"\"interaction\""</code> " on the first hover, focus or touch. "
                     <code>"\"now\""</code> " stays the default."
                 </p>
+                <figure class="figure">
+                    <div class="figure-visual">
+                        <div class="timeline">
+                            {HYDRATION.iter().map(|(mode, cue, at)| view! {
+                                <div class="timeline-row">
+                                    <code class="timeline-mode">{*mode}</code>
+                                    <div class="timeline-track" style={format!("--at: {at}%")}>
+                                        <span class="timeline-cue">{*cue}</span>
+                                    </div>
+                                </div>
+                            }).collect::<Vec<_>>()}
+                            <div class="timeline-key">
+                                <span class="key-static">"server HTML"</span>
+                                <span class="key-live">"hydrated"</span>
+                            </div>
+                        </div>
+                    </div>
+                    <figcaption>"Each island stays the HTML the server sent until its moment comes. Then the WebAssembly takes it over, without rendering it again."</figcaption>
+                </figure>
                 <Code file="islands/src/lib.rs" code={LOAD} />
                 <ul>
                     <li>"The WebAssembly is fetched once, when the first island on the page is due. A page whose islands all wait downloads none of it until then."</li>
@@ -88,6 +115,47 @@ fn page() -> View {
                     ", the app does not build. In the island, call it from an event handler:"
                 </p>
                 <Code file="islands/src/lib.rs" code={CALL} />
+                <figure class="figure">
+                    <div class="figure-visual">
+                        <div class="paths">
+                            <div class="paths-pair">
+                                <div class="paths-col">
+                                    <span class="paths-label">"Island, started"</span>
+                                    <div class="flow-step accent">"REQUEST_BOOKING.call(&form)"</div>
+                                </div>
+                                <div class="paths-col">
+                                    <span class="paths-label">"JavaScript off"</span>
+                                    <div class="flow-step"><span class="tok-tag">"<ActionForm>"</span>" post"</div>
+                                </div>
+                            </div>
+                            <span class="fork join"></span>
+                            <span class="flow-line"></span>
+                            <div class="flow-step">"POST /_cf/action/3de323734bba96e4"</div>
+                            <span class="flow-line"></span>
+                            <div class="checks">
+                                <span>"CSRF"</span>
+                                <span>"2 MiB, 30 s"</span>
+                                <span>"Form<BookingForm>"</span>
+                                <span>"rate limit"</span>
+                            </div>
+                            <span class="flow-line"></span>
+                            <div class="flow-step accent"><span class="tok-attr">"#[action]"</span>" request_booking"</div>
+                            <span class="flow-line"></span>
+                            <span class="fork split"></span>
+                            <div class="paths-pair">
+                                <div class="paths-col">
+                                    <div class="flow-step">"200 or 422, JSON"</div>
+                                    <span class="paths-label">"shown in place"</span>
+                                </div>
+                                <div class="paths-col">
+                                    <div class="flow-step">"303 See Other"</div>
+                                    <span class="paths-label">"or the page with errors"</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <figcaption>"One action, two ways in. The island's call and the plain form post go to the same URL through the same checks; only the answer differs."</figcaption>
+                </figure>
                 <ul>
                     <li>"The call is the same form post " <code>"<ActionForm>"</code> " makes, to the same URL, through the same checks: CSRF, size and time limits, " <code>"Form<T>"</code> " and the rate limit. Only the answer differs."</li>
                     <li>"Field errors come back as " <code>"CallError::Invalid"</code> ", one message per field. A success comes back as " <code>"Done"</code> ", with the flash messages the action left."</li>
@@ -102,6 +170,15 @@ fn page() -> View {
                     "Once the island has started, it answers instead: errors appear next to the "
                     "fields, the input stays, and the URL does not change."
                 </p>
+                <figure class="figure">
+                    <div class="figure-visual shots">
+                        <img src="/blog/booking-invalid.png" width="340" height="332" loading="lazy"
+                            alt="The booking form after the island called the action with no name and 0 nights: \"Tell us your name\" and \"Choose from 1 to 14 nights\" show under the fields, which keep what was typed." />
+                        <img src="/blog/booking-done.png" width="340" height="332" loading="lazy"
+                            alt="The same form after a valid request for Ada, 3 nights: the notice \"Thanks Ada, we got your request.\" shows under the button, without a page load." />
+                    </div>
+                    <figcaption>"The booking island in the hello example, answering in place: the field errors for an empty name and 0 nights, then the action's flash message after a valid request. Real server answers, styled to match this site."</figcaption>
+                </figure>
                 <p>
                     "The hello example shows this at " <code>"/rooms/{id}/book"</code>
                     ", next to the plain form at " <code>"/rooms/{id}"</code>

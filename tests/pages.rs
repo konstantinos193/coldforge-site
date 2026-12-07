@@ -180,6 +180,35 @@ async fn home_and_nav_lead_to_the_latest_post() {
     assert!(html.contains(r#"<a class="active" href="/blog">Blog</a>"#));
     assert!(html.contains(r#"<a class="post-card" href="/blog/coldforge-0-0-3">"#));
     assert!(html.contains(r#"<time datetime="2026-12-07">7 December 2026</time>"#));
+    assert!(html.contains("<strong>0.0.3</strong>"), "the post's tile");
+}
+
+#[tokio::test]
+async fn post_images_have_alt_text_and_sizes() {
+    let (_, html) = get("/blog/coldforge-0-0-3").await;
+    for image in ["/blog/booking-invalid.png", "/blog/booking-done.png"] {
+        let tag = html
+            .split(&format!(r#"<img src="{image}""#))
+            .nth(1)
+            .and_then(|rest| rest.split_once('>'))
+            .map(|(tag, _)| tag)
+            .unwrap_or_else(|| panic!("{image} is not on the page"));
+        assert!(
+            tag.contains(r#"width="340" height="332""#),
+            "{image}: {tag}"
+        );
+        assert!(tag.contains(r#"loading="lazy""#), "{image}: {tag}");
+        let alt = tag.split_once(r#"alt=""#).map(|(_, alt)| alt).unwrap_or("");
+        assert!(alt.len() > 60, "{image} needs a real description: {tag}");
+    }
+    assert_eq!(html.matches(r#"<figure class="figure">"#).count(), 3);
+
+    for image in ["/blog/booking-invalid.png", "/blog/booking-done.png"] {
+        let request = Request::get(image).body(Body::empty()).unwrap();
+        let response = site::router().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{image}");
+        assert_eq!(response.headers()["content-type"], "image/png", "{image}");
+    }
 }
 
 #[tokio::test]

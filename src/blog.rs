@@ -14,6 +14,8 @@ pub struct Post {
     pub published: &'static str,
     /// The same day in words, as the page shows it.
     pub date: &'static str,
+    /// A word or version for the post's tile on the index, such as `0.0.3`.
+    pub tile: &'static str,
 }
 
 /// Every post, newest first.
@@ -21,6 +23,7 @@ pub const POSTS: [Post; 1] = [Post {
     route: Route::BlogColdforge003,
     published: "2026-12-07",
     date: "7 December 2026",
+    tile: "0.0.3",
 }];
 
 impl Post {

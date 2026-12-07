@@ -20,9 +20,15 @@ fn page() -> View {
                     view! {
                         <li>
                             <a class="post-card" href={post.route.clone()}>
-                                <time datetime={post.published}>{post.date}</time>
-                                <h2>{page.heading}</h2>
-                                <p>{page.description}</p>
+                                <span class="post-tile" aria-hidden="true">
+                                    <img src="/logo.svg" alt="" width="22" height="22" />
+                                    <strong>{post.tile}</strong>
+                                </span>
+                                <div>
+                                    <time datetime={post.published}>{post.date}</time>
+                                    <h2>{page.heading}</h2>
+                                    <p>{page.description}</p>
+                                </div>
                             </a>
                         </li>
                     }
