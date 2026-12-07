@@ -110,7 +110,7 @@ fn page() -> View {
     view! {
         <main class="home">
             <section class="hero">
-                <img class="hero-mark" src="/mark.svg" alt="" />
+                <img class="hero-mark" src="/mark.svg" alt="" width="600" height="570" />
                 <a class="announce" href={Route::BlogColdforge003}>
                     <span class="announce-tag">"New"</span>
                     "0.0.3: Rust islands call server actions"

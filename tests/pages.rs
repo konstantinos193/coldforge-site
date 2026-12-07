@@ -248,3 +248,42 @@ async fn feed_is_rss_with_every_post() {
     assert_eq!(xml.matches("<item>").count(), site::blog::POSTS.len());
     assert!(xml.trim_end().ends_with("</rss>"));
 }
+
+// Lighthouse findings, kept from coming back: the CSP allows styles and fonts from 'self' only,
+// so a third-party font stylesheet is blocked and logs an error; headings must not skip a level;
+// an image without a size shifts the page when it loads.
+#[tokio::test]
+async fn fonts_are_self_hosted_and_preloaded() {
+    for (route, _) in PAGES {
+        let (_, html) = get(&route.href()).await;
+        assert!(!html.contains("fonts.googleapis"), "{route}");
+        assert!(!html.contains("fonts.gstatic"), "{route}");
+        assert!(
+            html.contains(r#"<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>"#),
+            "{route}"
+        );
+        assert!(
+            !html.contains("<h4"),
+            "{route}: footer headings follow the page's h2s"
+        );
+    }
+    for font in [
+        "/fonts/inter-latin.woff2",
+        "/fonts/jetbrains-mono-latin.woff2",
+    ] {
+        let request = Request::get(font).body(Body::empty()).unwrap();
+        let response = site::router().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{font}");
+        assert_eq!(response.headers()["content-type"], "font/woff2", "{font}");
+    }
+    let (_, css) = get("/styles.css").await;
+    assert!(css.contains(r#"src: url("/fonts/inter-latin.woff2") format("woff2");"#));
+}
+
+#[tokio::test]
+async fn hero_mark_reserves_its_space() {
+    let (_, html) = get("/").await;
+    assert!(
+        html.contains(r#"<img class="hero-mark" src="/mark.svg" alt="" width="600" height="570">"#)
+    );
+}
