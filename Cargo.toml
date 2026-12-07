@@ -9,11 +9,11 @@ repository = "https://github.com/konstantinos193/coldforge-site"
 publish = false
 
 [dependencies]
-coldforge = "0.0.2"
+coldforge = "0.0.3"
 tokio = { version = "1.47", features = ["macros", "net", "rt-multi-thread", "signal"] }
 
 [build-dependencies]
-coldforge = { version = "0.0.2", default-features = false, features = ["build"] }
+coldforge = { version = "0.0.3", default-features = false, features = ["build"] }
 
 [dev-dependencies]
 serde_json = "1"

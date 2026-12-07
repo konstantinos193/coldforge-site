@@ -205,9 +205,9 @@ dependencies = [
 
 [[package]]
 name = "coldforge"
-version = "0.0.2"
+version = "0.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2e03c0b44a23c39345672626c0e221a9045c424ad010045f2518df8bd70940ab"
+checksum = "7478ead449618987314c241669a793b9559838068f8fed2a679720174d11a2f9"
 dependencies = [
  "axum",
  "coldforge-macros",
@@ -219,9 +219,9 @@ dependencies = [
 
 [[package]]
 name = "coldforge-macros"
-version = "0.0.2"
+version = "0.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "038555e18fc3c2c82697597e077aea246564bf4bcea6d7780bd60fdc0f515aaf"
+checksum = "d1fb7b110f6a50dc6f3ff50f9c9b198cc234cd5e726326ed511cec4f27990212"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -231,9 +231,9 @@ dependencies = [
 
 [[package]]
 name = "coldforge-router"
-version = "0.0.2"
+version = "0.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d85beb157cf85fbd81e7659f18febc7ccabd8a0710d1ea620a4a932710076a36"
+checksum = "95241dfde20cb7303e2d05f7765e3479fcd3feb9ab2c77585ebde6b34a22af0c"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -243,9 +243,9 @@ dependencies = [
 
 [[package]]
 name = "coldforge-server"
-version = "0.0.2"
+version = "0.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "97ac410fbac5e5aea1565f397af2de808ce3420f06e5230a6d71a8e6bf3fe1e4"
+checksum = "3aa344c42f5eea83008d162e11c65d72fe0ada637779b06dfeeb7c25950b59f5"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -273,9 +273,9 @@ dependencies = [
 
 [[package]]
 name = "coldforge-view"
-version = "0.0.2"
+version = "0.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b4765cef36644f1273585b3fa9bbb6153f293c80eafa2b0677c8e2853ec6d8d4"
+checksum = "51242a0413ac66a62091f3b186037aa64868ad87c4e72d9afb165f4f73671441"
 
 [[package]]
 name = "color_quant"
