@@ -59,7 +59,7 @@ const NGINX: &str = "server {
 }";
 
 const FEATURE: &str = r#"[dependencies]
-coldforge = { version = "0.0.2", features = ["tls"] }"#;
+coldforge = { version = "0.0.3", features = ["tls"] }"#;
 
 const RUN: &str = "COLDFORGE_TLS_CERT=fullchain.pem COLDFORGE_TLS_KEY=privkey.pem ./my_app";
 

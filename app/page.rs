@@ -55,13 +55,15 @@ fn features() -> [(&'static str, &'static str, String); 5] {
         ),
         (
             "Typed components",
-            "Components are functions with props. A missing or unknown prop fails to compile.",
+            "Components are functions with props, checked by the compiler. Everything in view! \
+             is HTML-escaped unless you mark it as trusted.",
             Route::DocsComponents.href(),
         ),
         (
-            "Escaped by default",
-            "Everything in view! is HTML-escaped unless you explicitly mark it as trusted.",
-            Route::DocsComponents.href(),
+            "Rust islands",
+            "Interactive parts compiled to WebAssembly. They load when needed and call server \
+             actions with checked types.",
+            Route::DocsIslands.href(),
         ),
     ]
 }

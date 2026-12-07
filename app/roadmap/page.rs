@@ -6,7 +6,7 @@ use coldforge::prelude::*;
 use crate::{GITHUB, Route};
 
 /// When this page last matched ROADMAP.md on `main`.
-const UPDATED: &str = "5 December 2026";
+const UPDATED: &str = "7 December 2026";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Status {
@@ -95,20 +95,24 @@ const MILESTONES: [Milestone; 9] = [
         id: "M3",
         name: "Islands",
         status: Status::InProgress,
-        summary: "Small interactive parts of a page, like a counter or a menu, that run in the \
-            browser while the rest of the page stays plain HTML. A counter island works today.",
+        summary: "Small interactive parts of a page, like a counter or a form, that run in the \
+            browser while the rest of the page stays plain HTML. Islands work today: they can \
+            wait to load, and call server actions.",
         done: &[
             "Signals: values that update the page when they change.",
             "#[island] components, rendered on the server and brought to life in the browser \
              without rendering again.",
-            "Only pages with an island load its script. The counter is 37.5 KB compressed, \
-             under the 60 KB budget.",
+            "Only pages with an island load its script.",
             "coldforge dev rebuilds islands and reloads the page when you save.",
+            "Load each island when it scrolls into view, when the browser is idle, or on first use.",
+            "Call a server action from an island, with the types checked by the compiler. The \
+             same form still works with JavaScript off.",
         ],
         left: &[
-            "Load each island when it scrolls into view, when the browser is idle, or on first use.",
+            "A smaller download: the example's islands are 59 KB compressed, close to the 60 KB \
+             budget.",
             "Parts of an island that appear, disappear or repeat as a list.",
-            "Call a server action from an island.",
+            "Any form sent without a page load, with no island code.",
             "coldforge new with islands set up.",
         ],
     },
@@ -175,7 +179,7 @@ const MILESTONES: [Milestone; 9] = [
         summary: "The first release meant for real use: one file to deploy with everything \
             inside, full docs, and an API that stops changing every week.",
         done: &[
-            "Early crates on crates.io (0.0.2), and cargo install coldforge-cli works.",
+            "Early crates on crates.io (0.0.3), and cargo install coldforge-cli works.",
             "This website, built with Coldforge.",
             "Every file embedded in the app binary, and a ready-made Dockerfile from coldforge new.",
         ],
@@ -184,7 +188,18 @@ const MILESTONES: [Milestone; 9] = [
 ];
 
 /// Shipped work, newest first: date, what it is, a link to read more.
-const SHIPPED: [(&str, &str, &str); 11] = [
+const SHIPPED: [(&str, &str, &str); 14] = [
+    (
+        "7 Dec",
+        "Version 0.0.3 on crates.io, with islands that wait and call actions",
+        "https://crates.io/crates/coldforge",
+    ),
+    ("7 Dec", "Islands call server actions, typed", "/docs/islands#actions"),
+    (
+        "5 Dec",
+        "Islands that load when seen, when idle or on first use",
+        "/docs/islands#load",
+    ),
     (
         "5 Dec",
         "Version 0.0.2 on crates.io, with islands and the hardening",
@@ -277,7 +292,7 @@ fn page() -> View {
             </p>
 
             <div class="stats">
-                <div><strong>"0.0.2"</strong><span>"on crates.io"</span></div>
+                <div><strong>"0.0.3"</strong><span>"on crates.io"</span></div>
                 <div><strong>{done} " of " {MILESTONES.len()}</strong><span>"milestones done"</span></div>
                 <div><strong>{active}</strong><span>"in progress"</span></div>
             </div>
@@ -291,8 +306,7 @@ fn page() -> View {
                 "Dockerfile to deploy it. Pages send no JavaScript unless they use an island."
             </p>
             <p>
-                "Not there yet: islands that load on demand or call actions, streaming, caching, "
-                "a database starter and a stable API. "
+                "Not there yet: streaming, caching, a database starter and a stable API. "
                 <a href={Route::Docs}>"Start with the docs"</a> "."
             </p>
 
