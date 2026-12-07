@@ -15,7 +15,7 @@ pub const SITE: &str = "https://coldforge.app";
 
 /// What the site is, for the home page and structured data.
 pub const SUMMARY: &str = "Coldforge is a server-first Rust web framework on Axum: file-based \
-    routing, typed links, and forms that work without JavaScript, all in one binary.";
+    routing, typed links, forms without JavaScript and WebAssembly islands, in one binary.";
 
 include!(concat!(env!("OUT_DIR"), "/last_modified.rs"));
 
@@ -34,7 +34,7 @@ pub struct Page {
 }
 
 /// Every indexable page, in the order of the docs.
-pub const PAGES: [Page; 13] = [
+pub const PAGES: [Page; 14] = [
     Page {
         route: Route::Home,
         heading: "Coldforge",
@@ -73,6 +73,14 @@ pub const PAGES: [Page; 13] = [
         section: "Building your app",
         description: "Write markup with the view! macro and let the Rust compiler check it. \
             Components are plain functions with typed props and children.",
+    },
+    Page {
+        route: Route::DocsIslands,
+        heading: "Islands",
+        title: "Islands: interactive Rust components in WebAssembly",
+        section: "Building your app",
+        description: "Islands are components the server renders and the browser brings to \
+            life as WebAssembly. They can wait to load, and call server actions with typed input.",
     },
     Page {
         route: Route::DocsActions,
