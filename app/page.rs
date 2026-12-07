@@ -111,6 +111,10 @@ fn page() -> View {
         <main class="home">
             <section class="hero">
                 <img class="hero-mark" src="/mark.svg" alt="" />
+                <a class="announce" href={Route::BlogColdforge003}>
+                    <span class="announce-tag">"New"</span>
+                    "0.0.3: Rust islands call server actions"
+                </a>
                 <h1>"The Rust framework for" <br /> "server-first web apps"</h1>
                 <p class="hero-lede">
                     "Coldforge turns an app/ folder into typed routes, renders every page to HTML "

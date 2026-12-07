@@ -1,7 +1,8 @@
-//! The Coldforge website, built with Coldforge: a home page, the docs and the roadmap.
+//! The Coldforge website, built with Coldforge: a home page, the docs, the roadmap and the blog.
 //!
 //! Run it with `cargo run -p site` and open <http://127.0.0.1:3000>.
 
+pub mod blog;
 pub mod highlight;
 pub mod seo;
 

@@ -219,6 +219,13 @@ async fn structured_data_is_valid_json_about_the_page() {
             .expect("a node for the page");
         assert_eq!(node["description"], page.description, "{path}");
         assert_eq!(node["image"], page.card_url(), "{path}");
+        if let Some(post) = page.post() {
+            assert_eq!(node["@type"], "BlogPosting", "{path}");
+            assert_eq!(node["datePublished"], post.published, "{path}");
+            assert!(node["dateModified"].is_string(), "{path}");
+            assert_eq!(node["author"]["name"], "Coldforge", "{path}");
+            assert_eq!(node["headline"], page.heading, "{path}");
+        }
 
         let crumbs = graph.iter().find(|node| node["@type"] == "BreadcrumbList");
         if path == "/" {
@@ -229,6 +236,9 @@ async fn structured_data_is_valid_json_about_the_page() {
                 .unwrap();
             assert_eq!(items.first().unwrap()["item"], format!("{SITE}/"), "{path}");
             assert_eq!(items.last().unwrap()["item"], page.url(), "{path}");
+            if page.post().is_some() {
+                assert_eq!(items[1]["item"], format!("{SITE}/blog"), "{path}");
+            }
         }
     }
 }

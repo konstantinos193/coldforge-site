@@ -34,7 +34,7 @@ pub struct Page {
 }
 
 /// Every indexable page, in the order of the docs.
-pub const PAGES: [Page; 14] = [
+pub const PAGES: [Page; 16] = [
     Page {
         route: Route::Home,
         heading: "Coldforge",
@@ -146,12 +146,28 @@ pub const PAGES: [Page; 14] = [
         description: "Coldforge is built in milestones, each with a clear \"done when\". See \
             what is done, what is being built now and what comes next.",
     },
+    Page {
+        route: Route::Blog,
+        heading: "Blog",
+        title: "Blog: Coldforge releases and news",
+        section: "Project",
+        description: "Release notes and news from Coldforge, the server-first Rust web \
+            framework: what each version adds, with code, and how to upgrade.",
+    },
+    Page {
+        route: Route::BlogColdforge003,
+        heading: "Coldforge 0.0.3: Rust islands call server actions",
+        title: "Coldforge 0.0.3: lazy hydration and server actions for Rust islands",
+        section: "Release",
+        description: "Rust WebAssembly islands now hydrate on visible, idle or interaction, and \
+            call server actions with typed input. The same form still works without JavaScript.",
+    },
 ];
 
 impl Page {
-    /// The full `<title>`.
+    /// The full `<title>`: the site name is added unless the title already starts with it.
     pub fn document_title(&self) -> String {
-        if self.route == Route::Home {
+        if self.title.starts_with("Coldforge") {
             self.title.to_owned()
         } else {
             format!("{} · Coldforge", self.title)
@@ -180,6 +196,8 @@ impl Page {
     pub fn card_alt(&self) -> String {
         if self.route == Route::Home {
             format!("Coldforge. {}", self.section)
+        } else if self.is_blog() {
+            format!("{}, on the Coldforge blog", self.heading)
         } else {
             format!("{}, in the Coldforge docs: {}", self.heading, self.section)
         }
@@ -204,6 +222,16 @@ impl Page {
 
     fn is_doc(&self) -> bool {
         self.route.href().starts_with("/docs")
+    }
+
+    /// The blog's index or one of its posts.
+    pub fn is_blog(&self) -> bool {
+        self.route.href().starts_with("/blog")
+    }
+
+    /// The post this page is, if it is one.
+    pub fn post(&self) -> Option<&'static crate::blog::Post> {
+        crate::blog::post(&self.route)
     }
 }
 
@@ -233,7 +261,14 @@ pub fn metadata(path: &str) -> Metadata {
         .title(page.document_title())
         .description(page.description)
         .canonical(url.clone())
-        .open_graph("type", if page.is_doc() { "article" } else { "website" })
+        .open_graph(
+            "type",
+            if page.is_doc() || page.post().is_some() {
+                "article"
+            } else {
+                "website"
+            },
+        )
         .open_graph("title", social_title.clone())
         .open_graph("description", page.description)
         .open_graph("url", url)
@@ -278,8 +313,13 @@ pub fn json_ld(path: &str) -> Option<Html> {
         ),
     ];
 
+    let post = page.post();
     let page_type = if page.is_doc() {
         "TechArticle"
+    } else if post.is_some() {
+        "BlogPosting"
+    } else if page.route == Route::Blog {
+        "Blog"
     } else {
         "WebPage"
     };
@@ -290,7 +330,14 @@ pub fn json_ld(path: &str) -> Option<Html> {
         json(page.description),
         page.card_url(),
     );
-    if let Some(date) = page.last_modified() {
+    if let Some(post) = post {
+        let _ = write!(
+            node,
+            r#","datePublished":"{published}","author":{{"@type":"Organization","name":"Coldforge","url":"{SITE}/"}},"publisher":{{"@type":"Organization","name":"Coldforge","url":"{SITE}/","logo":{{"@type":"ImageObject","url":"{SITE}/apple-touch-icon.png"}}}},"mainEntityOfPage":"{url}""#,
+            published = post.published,
+        );
+    }
+    if let Some(date) = page.last_modified().or(post.map(|post| post.published)) {
         let _ = write!(node, r#","dateModified":"{date}""#);
     }
     if page.route != Route::Home {
@@ -303,6 +350,9 @@ pub fn json_ld(path: &str) -> Option<Html> {
         let mut trail = vec![("Home", format!("{SITE}/"))];
         if page.is_doc() && page.route != Route::Docs {
             trail.push(("Docs", format!("{SITE}{}", Route::Docs.href())));
+        }
+        if page.post().is_some() {
+            trail.push(("Blog", format!("{SITE}{}", Route::Blog.href())));
         }
         trail.push((
             if page.route == Route::Docs {
