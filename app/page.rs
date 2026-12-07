@@ -66,21 +66,37 @@ fn features() -> [(&'static str, &'static str, String); 5] {
     ]
 }
 
-const FOUNDATION: [(&str, &str, &str, &str); 3] = [
+/// What sits at the top of a foundation card: the crate's own logo where it
+/// has one, a two-letter monogram where it does not (Axum and serde have none).
+enum Badge {
+    Logo(&'static str),
+    Monogram(&'static str),
+}
+
+fn badge(badge: &Badge) -> View {
+    match badge {
+        Badge::Logo(src) => view! {
+            <span class="mono"><img src={*src} alt="" width="24" height="22" /></span>
+        },
+        Badge::Monogram(text) => view! { <span class="mono">{*text}</span> },
+    }
+}
+
+const FOUNDATION: [(Badge, &str, &str, &str); 3] = [
     (
-        "Ax",
+        Badge::Monogram("Ax"),
         "Axum",
         "The router underneath. Pages, layouts and actions take Axum extractors as they are.",
         "https://docs.rs/axum",
     ),
     (
-        "Tk",
+        Badge::Logo("/tokio.svg"),
         "Tokio",
         "The async runtime. The layouts and page of a route run concurrently on it.",
         "https://tokio.rs",
     ),
     (
-        "Sd",
+        Badge::Monogram("Sd"),
         "serde",
         "Form input and action arguments are plain serde types, validated in plain Rust.",
         "https://serde.rs",
@@ -201,9 +217,9 @@ fn page() -> View {
             <section class="section">
                 <h2 class="section-title">"Built on crates" <br /> "you already know"</h2>
                 <div class="foundation">
-                    {FOUNDATION.iter().map(|(mono, name, text, href)| view! {
+                    {FOUNDATION.iter().map(|(mark, name, text, href)| view! {
                         <a class="card plain" href={*href}>
-                            <span class="mono">{*mono}</span>
+                            {badge(mark)}
                             <h3>{*name}</h3>
                             <p>{*text}</p>
                         </a>

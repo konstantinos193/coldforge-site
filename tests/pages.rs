@@ -128,8 +128,34 @@ async fn unknown_urls_show_the_not_found_page() {
 }
 
 #[tokio::test]
+async fn foundation_cards_show_the_tokio_logo_and_monograms() {
+    let (status, html) = get("/").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(
+        html.contains(r#"<img src="/tokio.svg""#),
+        "Tokio logo missing"
+    );
+    assert!(
+        !html.contains(r#"<span class="mono">Tk</span>"#),
+        "Tokio still a monogram"
+    );
+    for mono in ["Ax", "Sd"] {
+        assert!(
+            html.contains(&format!(r#"<span class="mono">{mono}</span>"#)),
+            "{mono}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn assets_are_served() {
-    for path in ["/styles.css", "/logo.svg", "/favicon.svg", "/mark.svg"] {
+    for path in [
+        "/styles.css",
+        "/logo.svg",
+        "/favicon.svg",
+        "/mark.svg",
+        "/tokio.svg",
+    ] {
         let (status, _) = get(path).await;
         assert_eq!(status, StatusCode::OK, "{path}");
     }
