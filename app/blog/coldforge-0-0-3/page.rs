@@ -200,6 +200,7 @@ fn page() -> View {
                 <p>"Coldforge is pre-alpha: expect breaking changes before 0.1."</p>
                 <h2 id="read-more">"Read more"</h2>
                 <ul>
+                    <li><a href={Route::DocsIslands}>"Islands in the docs"</a></li>
                     <li><a href={Route::DocsActions}>"Actions and forms in the docs"</a></li>
                     <li><a href={format!("{GITHUB}/pull/30")}>"Lazy hydration (#30)"</a></li>
                     <li><a href={format!("{GITHUB}/pull/31")}>"Actions from islands (#31)"</a></li>
