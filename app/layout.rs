@@ -29,6 +29,10 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
         .flatten()
         .map(|post| view! { <meta property="article:published_time" content={post.published} /> });
     let structured_data = error.is_none().then(|| seo::json_ld(path)).flatten();
+    // `view!` cannot take an attribute named `as` (a Rust keyword), so this tag is written out.
+    let font_preload = Html::trusted(
+        r#"<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>"#,
+    );
     view! {
         <!DOCTYPE html>
         <html lang="en">
@@ -43,9 +47,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                 <link rel="icon" href="/favicon.ico" sizes="48x48" />
                 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
                 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+                {font_preload}
                 <link rel="stylesheet" href="/styles.css" />
             </head>
             <body>
@@ -90,7 +92,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                             <p>"Built with Coldforge. This page ships no JavaScript."</p>
                         </div>
                         <div class="footer-col">
-                            <h4>"Learn"</h4>
+                            <h2>"Learn"</h2>
                             <a href={Route::Docs}>"Getting started"</a>
                             <a href={Route::DocsRouting}>"Routing"</a>
                             <a href={Route::DocsComponents}>"Components"</a>
@@ -98,7 +100,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                             <a href={Route::DocsDeploying}>"Deploying"</a>
                         </div>
                         <div class="footer-col">
-                            <h4>"Project"</h4>
+                            <h2>"Project"</h2>
                             <a href={Route::Roadmap}>"Roadmap"</a>
                             <a href={Route::Blog}>"Blog"</a>
                             <a href={GITHUB}>"GitHub"</a>
@@ -106,7 +108,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                             <a href={format!("{GITHUB}/blob/main/SECURITY.md")}>"Security"</a>
                         </div>
                         <div class="footer-col">
-                            <h4>"License"</h4>
+                            <h2>"License"</h2>
                             <p>"MIT or Apache-2.0, at your option."</p>
                         </div>
                     </div>
