@@ -6,7 +6,7 @@ use coldforge::prelude::*;
 use crate::{GITHUB, Route};
 
 /// When this page last matched ROADMAP.md on `main`.
-const UPDATED: &str = "7 December 2026";
+const UPDATED: &str = "8 December 2026";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Status {
@@ -52,7 +52,7 @@ const MILESTONES: [Milestone; 9] = [
             change, and the way HTML is written inside Rust.",
         done: &[
             "Tests, formatting and lint checks run on Linux, Windows and macOS for every change.",
-            "Works with Rust 1.86 and newer.",
+            "Works with Rust 1.91 and newer.",
             "HTML is written with a view! macro that looks like JSX.",
             "Licensed MIT or Apache-2.0, at your option.",
         ],
@@ -179,7 +179,7 @@ const MILESTONES: [Milestone; 9] = [
         summary: "The first release meant for real use: one file to deploy with everything \
             inside, full docs, and an API that stops changing every week.",
         done: &[
-            "Early crates on crates.io (0.0.3), and cargo install coldforge-cli works.",
+            "Early crates on crates.io (0.0.4), and cargo install coldforge-cli works.",
             "This website, built with Coldforge.",
             "Every file embedded in the app binary, and a ready-made Dockerfile from coldforge new.",
         ],
@@ -188,7 +188,17 @@ const MILESTONES: [Milestone; 9] = [
 ];
 
 /// Shipped work, newest first: date, what it is, a link to read more.
-const SHIPPED: [(&str, &str, &str); 14] = [
+const SHIPPED: [(&str, &str, &str); 16] = [
+    (
+        "8 Dec",
+        "Version 0.0.4 on crates.io: every dependency current, Rust 1.91",
+        "/blog/coldforge-0-0-4",
+    ),
+    (
+        "8 Dec",
+        "Answers sent before a request was read now arrive",
+        "/blog/coldforge-0-0-4#lingering-close",
+    ),
     (
         "7 Dec",
         "Version 0.0.3 on crates.io, with islands that wait and call actions",
@@ -292,7 +302,7 @@ fn page() -> View {
             </p>
 
             <div class="stats">
-                <div><strong>"0.0.3"</strong><span>"on crates.io"</span></div>
+                <div><strong>"0.0.4"</strong><span>"on crates.io"</span></div>
                 <div><strong>{done} " of " {MILESTONES.len()}</strong><span>"milestones done"</span></div>
                 <div><strong>{active}</strong><span>"in progress"</span></div>
             </div>

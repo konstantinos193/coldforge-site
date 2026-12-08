@@ -16,7 +16,7 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 17] = [
+const PAGES: [(Route, &str); 18] = [
     (Route::Home, "server-first web apps"),
     (Route::Docs, "<h1>Installation</h1>"),
     (Route::DocsRouting, "<h1>Routing</h1>"),
@@ -33,6 +33,10 @@ const PAGES: [(Route, &str); 17] = [
     (Route::Roadmap, "<h1>Roadmap</h1>"),
     (Route::Roadmap, "3 of 9"),
     (Route::Blog, "<h1>Blog</h1>"),
+    (
+        Route::BlogColdforge004,
+        "<h1>Coldforge 0.0.4: current dependencies, and answers that arrive</h1>",
+    ),
     (
         Route::BlogColdforge003,
         "<h1>Coldforge 0.0.3: Rust islands call server actions</h1>",
@@ -171,16 +175,19 @@ async fn assets_are_served() {
 async fn home_and_nav_lead_to_the_latest_post() {
     let (_, html) = get("/").await;
     assert!(
-        html.contains(r#"<a class="announce" href="/blog/coldforge-0-0-3">"#),
+        html.contains(r#"<a class="announce" href="/blog/coldforge-0-0-4">"#),
         "home announces the post"
     );
     assert!(html.contains(r#"<a class="" href="/blog">Blog</a>"#), "nav");
 
     let (_, html) = get("/blog").await;
     assert!(html.contains(r#"<a class="active" href="/blog">Blog</a>"#));
-    assert!(html.contains(r#"<a class="post-card" href="/blog/coldforge-0-0-3">"#));
-    assert!(html.contains(r#"<time datetime="2026-12-07">7 December 2026</time>"#));
-    assert!(html.contains("<strong>0.0.3</strong>"), "the post's tile");
+    assert!(html.contains(r#"<a class="post-card" href="/blog/coldforge-0-0-4">"#));
+    assert!(html.contains(r#"<time datetime="2026-12-08">8 December 2026</time>"#));
+    assert!(html.contains("<strong>0.0.4</strong>"), "the post's tile");
+    let newest = html.find("/blog/coldforge-0-0-4").expect("0.0.4 is listed");
+    let older = html.find("/blog/coldforge-0-0-3").expect("0.0.3 is listed");
+    assert!(newest < older, "newest first");
 }
 
 #[tokio::test]
