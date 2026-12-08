@@ -19,12 +19,20 @@ pub struct Post {
 }
 
 /// Every post, newest first.
-pub const POSTS: [Post; 1] = [Post {
-    route: Route::BlogColdforge003,
-    published: "2026-12-07",
-    date: "7 December 2026",
-    tile: "0.0.3",
-}];
+pub const POSTS: [Post; 2] = [
+    Post {
+        route: Route::BlogColdforge004,
+        published: "2026-12-08",
+        date: "8 December 2026",
+        tile: "0.0.4",
+    },
+    Post {
+        route: Route::BlogColdforge003,
+        published: "2026-12-07",
+        date: "7 December 2026",
+        tile: "0.0.3",
+    },
+];
 
 impl Post {
     /// The post's row in [`seo::PAGES`], for its title and summary.
@@ -136,7 +144,8 @@ mod tests {
 
     #[test]
     fn rss_dates_name_the_month() {
-        assert_eq!(POSTS[0].rfc822(), "07 Dec 2026 00:00:00 GMT");
+        assert_eq!(POSTS[0].rfc822(), "08 Dec 2026 00:00:00 GMT");
+        assert_eq!(POSTS[1].rfc822(), "07 Dec 2026 00:00:00 GMT");
     }
 
     #[test]
