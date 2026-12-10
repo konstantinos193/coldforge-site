@@ -105,6 +105,25 @@ const FOUNDATION: [(Badge, &str, &str, &str); 3] = [
     ),
 ];
 
+/// The comparisons, for people still choosing: page, title, the short answer.
+const COMPARISONS: [(Route, &str, &str); 3] = [
+    (
+        Route::Compare,
+        "Rust web frameworks compared",
+        "Axum, Actix Web, Leptos, Dioxus, Topcoat and more: which one fits which job.",
+    ),
+    (
+        Route::CompareLeptos,
+        "Coldforge or Leptos",
+        "Plain HTML with islands, or a reactive app that runs in the browser.",
+    ),
+    (
+        Route::CompareNextjs,
+        "Coming from Next.js",
+        "The app folder, layouts and server actions you know. No React, no Node.",
+    ),
+];
+
 #[page]
 fn page() -> View {
     view! {
@@ -227,6 +246,19 @@ fn page() -> View {
                         <a class="card plain" href={*href}>
                             {badge(mark)}
                             <h3>{*name}</h3>
+                            <p>{*text}</p>
+                        </a>
+                    }).collect::<Vec<_>>()}
+                </div>
+                <a class="text-link" href={Route::CompareAxum}>"What Coldforge adds to Axum"</a>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title">"Is it the right" <br /> "Rust framework for you?"</h2>
+                <div class="foundation">
+                    {COMPARISONS.iter().map(|(route, title, text)| view! {
+                        <a class="card plain" href={route.clone()}>
+                            <h3>{*title}</h3>
                             <p>{*text}</p>
                         </a>
                     }).collect::<Vec<_>>()}

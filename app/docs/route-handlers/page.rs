@@ -65,7 +65,9 @@ fn page() -> View {
             <p>
                 "Handlers are ordinary Axum handlers. Arguments are extractors and the return "
                 "value is anything that turns into a response, such as a string, a status code "
-                "or a full " <code>"Response"</code> "."
+                "or a full " <code>"Response"</code> ". The rest of "
+                <a href={Route::CompareAxum}>"what Coldforge keeps from Axum"</a>
+                " works as you know it."
             </p>
             <Code file="app/api/rooms/route.rs" code={ROOMS} />
             <p>
@@ -80,7 +82,9 @@ fn page() -> View {
             </ul>
             <p>
                 "A file with none of them fails the build and says which names it expected. "
-                "Run " <code>"coldforge routes"</code> " to see what each file answers:"
+                "Run " <code>"coldforge routes"</code>
+                ", " <a href={Route::DocsCli}>"one of the CLI's commands"</a>
+                ", to see what each file answers:"
             </p>
             <Code lang={Lang::Plain} file="coldforge routes" code={ROUTES} />
 
@@ -93,7 +97,8 @@ fn page() -> View {
 
             <h2 id="webhooks">"Webhooks and other callers"</h2>
             <p>
-                "Server actions only accept posts from your own pages, because every action checks "
+                <a href={Route::DocsActions}>"Server actions"</a>
+                " only accept posts from your own pages, because every action checks "
                 "a CSRF token. Calls from other sites, such as payment webhooks, belong in a "
                 "route.rs, where you verify them yourself, for example with the provider's signature."
             </p>

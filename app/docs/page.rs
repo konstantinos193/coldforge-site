@@ -62,7 +62,8 @@ fn page() -> View {
             <p class="lede">
                 "Install the " <code>"coldforge"</code> " command, create a project, and run it "
                 "with live reload. Coldforge is pre-alpha, so expect the API to change between "
-                "releases."
+                "releases. Not sure it fits? " <a href={Route::Compare}>"Compare Rust web frameworks"</a>
+                " first."
             </p>
 
             <h2 id="requirements">"Requirements"</h2>
@@ -80,7 +81,8 @@ fn page() -> View {
                 "Open " <code>"http://127.0.0.1:3000"</code> ". Edit " <code>"app/page.rs"</code>
                 " and save: " <code>"coldforge dev"</code> " rebuilds, restarts the server and "
                 "reloads the browser. If the code does not compile, the errors appear over the page "
-                "until you fix them."
+                "until you fix them. " <a href={Route::DocsCli}>"Every command and its options"</a>
+                " has a page of its own."
             </p>
 
             <h2 id="project-structure">"Project structure"</h2>
@@ -109,7 +111,8 @@ fn page() -> View {
                 <p>
                     <strong>"Good to know: "</strong>
                     "every save recompiles the app, which takes a few seconds. Markup edits "
-                    "without a recompile are the next step of the dev loop milestone."
+                    "without a recompile are the next step of the "
+                <a href={Route::Roadmap}>"dev loop milestone"</a> "."
                 </p>
             </Note>
 

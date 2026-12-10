@@ -16,7 +16,7 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 18] = [
+const PAGES: [(Route, &str); 22] = [
     (Route::Home, "server-first web apps"),
     (Route::Docs, "<h1>Installation</h1>"),
     (Route::DocsRouting, "<h1>Routing</h1>"),
@@ -30,6 +30,10 @@ const PAGES: [(Route, &str); 18] = [
     (Route::DocsEncryption, "<h1>Post-quantum HTTPS</h1>"),
     (Route::Home, "Post-quantum HTTPS"),
     (Route::DocsCli, "<h1>CLI</h1>"),
+    (Route::Compare, "<h1>Rust web frameworks compared</h1>"),
+    (Route::CompareAxum, "<h1>Coldforge vs Axum</h1>"),
+    (Route::CompareLeptos, "<h1>Coldforge vs Leptos</h1>"),
+    (Route::CompareNextjs, "<h1>Coldforge vs Next.js</h1>"),
     (Route::Roadmap, "<h1>Roadmap</h1>"),
     (Route::Roadmap, "3 of 9"),
     (Route::Blog, "<h1>Blog</h1>"),

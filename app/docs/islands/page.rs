@@ -126,8 +126,8 @@ fn page() -> View {
             prev={Some((Route::DocsComponents, "Components"))}
             next={Some((Route::DocsActions, "Actions and forms"))}>
             <p class="lede">
-                "A page ships no JavaScript. The interactive parts are islands: components the "
-                "server renders into the page like any other, which then run in the browser as "
+                "A page ships no JavaScript. The interactive parts are islands: "
+                <a href={Route::DocsComponents}>"components"</a> " the server renders into the page like any other, which then run in the browser as "
                 "WebAssembly. The rest of the page stays plain HTML."
             </p>
 
@@ -185,7 +185,8 @@ fn page() -> View {
 
             <h2 id="actions">"Call an action"</h2>
             <p>
-                "The islands crate cannot see the server's code, so it declares a stub: the "
+                "An island can call " <a href={Route::DocsActions}>"the same action a form posts to"</a>
+                ". The islands crate cannot see the server's code, so it declares a stub: the "
                 "action's name and the form it reads. The action points back at the stub, and the "
                 "build fails if the name or the form type do not match."
             </p>
@@ -238,7 +239,8 @@ fn page() -> View {
                     "A " <code>"{move || ...}"</code> " must return text for now. Parts that "
                     "appear, disappear or repeat as a list are on the "
                     <a href={Route::Roadmap}>"roadmap"</a> "; until then, toggle "
-                    <code>"hidden"</code> "."
+                    <code>"hidden"</code> ". If your app is mostly such parts, "
+                    <a href={Route::CompareLeptos}>"Leptos may fit better"</a> "."
                 </li>
                 <li>
                     "All islands share one download. The hello example, with four counters and "
