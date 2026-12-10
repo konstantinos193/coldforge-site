@@ -101,8 +101,11 @@ fn page() -> View {
 
             <h2 id="compile-errors">"What the compiler covers"</h2>
             <p>
-                "Some mistakes never reach a test. Broken links, wrong route parameters, unknown "
-                "component props and forms pointed at something that is not an action all fail "
+                "Some mistakes never reach a test. "
+                <a href={format!("{}#typed-links", Route::DocsRouting)}>"Broken links"</a>
+                ", wrong route parameters, "
+                <a href={format!("{}#components", Route::DocsComponents)}>"unknown component props"</a>
+                " and forms pointed at something that is not an action all fail "
                 "to compile, so tests can focus on behaviour."
             </p>
         </DocPage>

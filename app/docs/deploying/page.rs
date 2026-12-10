@@ -97,7 +97,7 @@ fn page() -> View {
             <ul>
                 <li>"Build with " <code>"--release"</code> "."</li>
                 <li>"Set " <code>"COLDFORGE_SECRET"</code> " to 32 or more random characters, the same on every instance."</li>
-                <li>"Set " <code>"HOST"</code> " and " <code>"PORT"</code> " for your setup."</li>
+                <li>"Set " <code>"HOST"</code> " and " <code>"PORT"</code> " for your setup. All three are explained under " <a href={Route::DocsConfiguration}>"environment variables"</a> "."</li>
                 <li>"Terminate TLS with post-quantum key exchange and forward the protocol header."</li>
                 <li>"Install a tracing subscriber so errors reach your logs."</li>
             </ul>

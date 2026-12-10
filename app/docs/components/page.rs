@@ -66,7 +66,9 @@ fn page() -> View {
             next={Some((Route::DocsIslands, "Islands"))}>
             <p class="lede">
                 "Markup is written with the " <code>"view!"</code> " macro and checked by the "
-                "compiler. Components are plain functions with typed props."
+                "compiler. Components are plain functions with typed props. They render on the "
+                "server; one that has to react in the browser is "
+                <a href={Route::DocsIslands}>"an island"</a> "."
             </p>
 
             <h2 id="markup">"Markup with view!"</h2>
@@ -108,7 +110,9 @@ fn page() -> View {
             <h2 id="components-folder">"The _components folder"</h2>
             <p>
                 "Files inside a _components folder are declared as modules automatically, "
-                "following the folder hierarchy. No " <code>"mod"</code> " lines needed."
+                "following the folder hierarchy. No " <code>"mod"</code> " lines needed. The "
+                "underscore keeps the folder "
+                <a href={format!("{}#conventions", Route::DocsRouting)}>"out of the routes"</a> "."
             </p>
             <FileTree rows={FOLDER} />
             <ul>

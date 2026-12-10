@@ -110,7 +110,9 @@ fn page() -> View {
                 <code>"two"</code> " where it wants a number), " <code>"Form"</code>
                 " answers " <code>"Invalid"</code> " for you: the page shows \"Fill in this "
                 "field.\" or \"Enter a valid value.\" next to that field. For your own wording, "
-                "take the fields as " <code>"String"</code> " and check them as above."
+                "take the fields as " <code>"String"</code> " and check them as above. You can "
+                <a href={format!("{}#forms", Route::DocsTesting)}>"test a form post without a browser"</a>
+                ", the failures included."
             </p>
 
             <h2 id="redirects">"Redirects"</h2>
@@ -118,7 +120,9 @@ fn page() -> View {
                 <code>"Redirect::back()"</code> " returns to the page the form was on. "
                 <code>"Redirect::to(Route::Rooms)"</code> " goes to a typed route. Both answer 303, "
                 "so reloading does not post again. " <code>"Redirect::to_url"</code>
-                " takes a string when you need one."
+                " takes a string when you need one. To tell the visitor it worked, leave "
+                <a href={format!("{}#flash", Route::DocsSessions)}>"a flash message"</a>
+                " for the next page."
             </p>
 
             <h2 id="uploads">"File uploads"</h2>
@@ -140,12 +144,15 @@ fn page() -> View {
             <p>
                 "Every action checks a signed double-submit token: a cookie and a form field that "
                 "must match and be signed by the server. Posts the browser marks as cross-site are "
-                "refused. Scripts can send the token in an " <code>"x-cf-csrf"</code> " header."
+                "refused. Scripts can send the token in an " <code>"x-cf-csrf"</code> " header. "
+                "Calls from other sites, such as payment webhooks, go to "
+                <a href={format!("{}#webhooks", Route::DocsRouteHandlers)}>"a webhook handler in route.rs"</a>
+                " instead."
             </p>
             <Note>
                 <p>
                     <strong>"Good to know: "</strong>
-                    "set " <code>"COLDFORGE_SECRET"</code> " to 32 or more random characters in "
+                    "set " <a href={format!("{}#secret", Route::DocsConfiguration)}>"COLDFORGE_SECRET"</a> " to 32 or more random characters in "
                     "production. Without it, a random key is made per process and forms stop "
                     "working after a restart."
                 </p>

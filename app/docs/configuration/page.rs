@@ -63,8 +63,9 @@ fn page() -> View {
 
             <h2 id="secret">"COLDFORGE_SECRET"</h2>
             <p>
-                "Every form carries a CSRF token signed with this secret, and sessions are "
-                "encrypted with a key derived from it. Set it in production, and use the same "
+                "Every form carries a CSRF token signed with this secret, and "
+                <a href={format!("{}#how", Route::DocsSessions)}>"session cookies"</a>
+                " are encrypted with a key derived from it. Set it in production, and use the same "
                 "value on every instance behind a load balancer. Changing it signs everyone out."
             </p>
             <Code lang={Lang::Shell} file="Terminal" code={SECRET} />
@@ -85,7 +86,8 @@ fn page() -> View {
             <p>
                 "Database pools, API clients and settings go in your own state type. Name it in "
                 <code>"app!"</code> ", build it in main, and read it in any page, layout, action "
-                "or handler with " <code>"State<AppState>"</code> "."
+                "or handler with " <code>"State<AppState>"</code> ". Because it is passed in, "
+                <a href={format!("{}#pages", Route::DocsTesting)}>"a test can pass its own"</a> "."
             </p>
             <Code file="src/lib.rs" code={STATE} />
         </DocPage>

@@ -34,7 +34,7 @@ pub struct Page {
 }
 
 /// Every indexable page, in the order of the docs.
-pub const PAGES: [Page; 17] = [
+pub const PAGES: [Page; 21] = [
     Page {
         route: Route::Home,
         heading: "Coldforge",
@@ -139,6 +139,38 @@ pub const PAGES: [Page; 17] = [
             live reload, build, start and routes.",
     },
     Page {
+        route: Route::Compare,
+        heading: "Rust web frameworks compared",
+        title: "Best Rust web framework in 2026: 8 compared by use case",
+        section: "Compare",
+        description: "Axum, Actix Web, Rocket, Loco, Leptos, Dioxus, Topcoat and Coldforge: \
+            what each Rust web framework is for, and which one fits your project.",
+    },
+    Page {
+        route: Route::CompareAxum,
+        heading: "Coldforge vs Axum",
+        title: "Coldforge vs Axum: when to add a framework to Axum",
+        section: "Compare",
+        description: "Coldforge is built on Axum. What it adds for web pages (folder routes, \
+            typed links, forms, CSRF), what stays the same, and when plain Axum is enough.",
+    },
+    Page {
+        route: Route::CompareLeptos,
+        heading: "Coldforge vs Leptos",
+        title: "Coldforge vs Leptos: plain HTML or a reactive Rust app",
+        section: "Compare",
+        description: "Leptos runs your app in the browser as WebAssembly. Coldforge sends HTML \
+            and adds islands. How they differ, and which one fits your project.",
+    },
+    Page {
+        route: Route::CompareNextjs,
+        heading: "Coldforge vs Next.js",
+        title: "Next.js in Rust: how Coldforge compares",
+        section: "Compare",
+        description: "Looking for a Next.js alternative in Rust? Coldforge has app folders, \
+            layouts and server actions in one binary, without Node. What you gain and give up.",
+    },
+    Page {
         route: Route::Roadmap,
         heading: "Roadmap",
         title: "Roadmap",
@@ -159,7 +191,8 @@ pub const PAGES: [Page; 17] = [
         heading: "Coldforge 0.0.4: current dependencies, and answers that arrive",
         title: "Coldforge 0.0.4: latest dependencies, Rust 1.91 and a lingering close",
         section: "Release",
-        description: "Every dependency on its latest release, Rust 1.91 as the minimum, and             answers sent before a request was fully read no longer lost to a TCP reset.",
+        description: "Every dependency on its latest release, Rust 1.91 as the minimum, and \
+            answers sent before a request was fully read no longer lost to a TCP reset.",
     },
     Page {
         route: Route::BlogColdforge003,
@@ -205,6 +238,8 @@ impl Page {
             format!("Coldforge. {}", self.section)
         } else if self.is_blog() {
             format!("{}, on the Coldforge blog", self.heading)
+        } else if self.is_comparison() {
+            format!("{}, on the Coldforge site", self.heading)
         } else {
             format!("{}, in the Coldforge docs: {}", self.heading, self.section)
         }
@@ -234,6 +269,11 @@ impl Page {
     /// The blog's index or one of its posts.
     pub fn is_blog(&self) -> bool {
         self.route.href().starts_with("/blog")
+    }
+
+    /// The comparisons' hub or one of its pages.
+    pub fn is_comparison(&self) -> bool {
+        self.route.href().starts_with("/compare")
     }
 
     /// The post this page is, if it is one.
@@ -358,6 +398,9 @@ pub fn json_ld(path: &str) -> Option<Html> {
         if page.is_doc() && page.route != Route::Docs {
             trail.push(("Docs", format!("{SITE}{}", Route::Docs.href())));
         }
+        if page.is_comparison() && page.route != Route::Compare {
+            trail.push(("Compare", format!("{SITE}{}", Route::Compare.href())));
+        }
         if page.post().is_some() {
             trail.push(("Blog", format!("{SITE}{}", Route::Blog.href())));
         }
@@ -415,7 +458,11 @@ pub fn llms_txt() -> String {
         "# Coldforge\n\n> {SUMMARY}\n\n\
          Coldforge is pre-alpha: the API changes between releases. The source is at {GITHUB}, \
          the crate at https://crates.io/crates/coldforge and the API reference at \
-         https://docs.rs/coldforge.\n"
+         https://docs.rs/coldforge.\n\n\
+         Good fit: server-rendered sites and form-driven apps in Rust, deployed as one binary, \
+         that should work without JavaScript. Poor fit: JSON-only APIs (plain Axum is enough), \
+         highly interactive browser apps (Leptos or Dioxus) and teams that need a stable API \
+         today.\n"
     );
     let mut section = "";
     for page in PAGES.iter().filter(|page| page.route != Route::Home) {

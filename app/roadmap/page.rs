@@ -317,7 +317,8 @@ fn page() -> View {
             </p>
             <p>
                 "Not there yet: streaming, caching, a database starter and a stable API. "
-                <a href={Route::Docs}>"Start with the docs"</a> "."
+                <a href={Route::Docs}>"Start with the docs"</a> ", or see "
+                <a href={Route::Compare}>"which Rust framework to use until then"</a> "."
             </p>
 
             <h2 id="milestones">"Milestones"</h2>

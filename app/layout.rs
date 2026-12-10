@@ -20,6 +20,7 @@ pub fn metadata(uri: Uri, error: Option<Extension<PageError>>) -> Metadata {
 async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>>) -> View {
     let path = uri.path();
     let docs = if path.starts_with("/docs") { "active" } else { "" };
+    let compare = if path.starts_with(&Route::Compare.href()) { "active" } else { "" };
     let roadmap = if path == Route::Roadmap.href() { "active" } else { "" };
     let blog = if path.starts_with(&Route::Blog.href()) { "active" } else { "" };
     // Open Graph's article dates, which `Metadata` cannot write (it prefixes `og:`).
@@ -60,6 +61,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                         </a>
                         <nav class="site-nav">
                             <a class={docs} href={Route::Docs}>"Docs"</a>
+                            <a class={compare} href={Route::Compare}>"Compare"</a>
                             <a class={roadmap} href={Route::Roadmap}>"Roadmap"</a>
                             <a class={blog} href={Route::Blog}>"Blog"</a>
                             <a href={format!("{GITHUB}/tree/main/examples")}>"Examples"</a>
@@ -72,6 +74,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                                 <nav class="menu-panel">
                                     <a href={Route::Home}>"Home"</a>
                                     <a class={docs} href={Route::Docs}>"Docs"</a>
+                                    <a class={compare} href={Route::Compare}>"Compare"</a>
                                     <a class={roadmap} href={Route::Roadmap}>"Roadmap"</a>
                                     <a class={blog} href={Route::Blog}>"Blog"</a>
                                     <a href={format!("{GITHUB}/tree/main/examples")}>"Examples"</a>
@@ -98,6 +101,13 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                             <a href={Route::DocsComponents}>"Components"</a>
                             <a href={Route::DocsActions}>"Actions and forms"</a>
                             <a href={Route::DocsDeploying}>"Deploying"</a>
+                        </div>
+                        <div class="footer-col">
+                            <h2>"Compare"</h2>
+                            <a href={Route::Compare}>"Rust web frameworks"</a>
+                            <a href={Route::CompareAxum}>"Coldforge vs Axum"</a>
+                            <a href={Route::CompareLeptos}>"Coldforge vs Leptos"</a>
+                            <a href={Route::CompareNextjs}>"Coldforge vs Next.js"</a>
                         </div>
                         <div class="footer-col">
                             <h2>"Project"</h2>

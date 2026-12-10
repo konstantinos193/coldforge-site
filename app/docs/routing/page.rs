@@ -127,13 +127,18 @@ fn page() -> View {
             <p class="lede">
                 "Coldforge uses file-system routing: folders and files in app/ define the URLs. "
                 "A build script reads the folder and generates an Axum router and a "
-                <code>"Route"</code> " enum with one variant per page."
+                <code>"Route"</code> " enum with one variant per page. If you know the Next.js App "
+                "Router, " <a href={Route::CompareNextjs}>"most of its file names carry over"</a> "."
             </p>
 
             <h2 id="creating-a-page">"Creating a page"</h2>
             <p>
                 "A page is HTML rendered for one URL. Add a " <code>"page.rs"</code>
-                " with a " <code>"#[page]"</code> " function to a folder. For the index page:"
+                " with a " <code>"#[page]"</code> " function to a folder. Its HTML is written with "
+                <a href={Route::DocsComponents}>"the view! macro"</a>
+                "; for a URL that answers with data instead, use "
+                <a href={Route::DocsRouteHandlers}>"a route handler"</a>
+                ". For the index page:"
             </p>
             <FileTree rows={HOME_TREE} url="/" />
             <Code file="app/page.rs" code={PAGE} />
@@ -166,8 +171,8 @@ fn page() -> View {
             </p>
             <Code code={LINKS} />
             <p>
-                "Run " <code>"cargo run -p coldforge-cli -- routes examples/hello"</code>
-                " to print the route table, with handlers and action URLs."
+                "Run " <a href={format!("{}#routes", Route::DocsCli)}>"coldforge routes"</a>
+                " in your project to print the route table, with handlers and action URLs."
             </p>
 
             <h2 id="conventions">"File conventions"</h2>

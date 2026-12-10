@@ -105,6 +105,58 @@ async fn every_linked_page_is_in_the_seo_table() {
     );
 }
 
+/// `html` without what repeats on every page: header, footer, docs menus, pager, table of contents.
+fn body_text(html: &str) -> String {
+    let mut html = html.to_owned();
+    for (open, close) in [
+        ("<header", "</header>"),
+        ("<footer", "</footer>"),
+        (r#"<nav class="sidebar""#, "</nav>"),
+        (r#"<nav class="pager""#, "</nav>"),
+        (r#"<details class="docs-menu""#, "</details>"),
+        (r#"<aside class="toc""#, "</aside>"),
+    ] {
+        while let Some(start) = html.find(open) {
+            let end = start + html[start..].find(close).unwrap() + close.len();
+            html.replace_range(start..end, "");
+        }
+    }
+    html
+}
+
+/// Search engines and readers find a page through the sentences that link to it, and learn what
+/// it is about from the words of those links. Menus do not count: they say the same everywhere.
+#[tokio::test]
+async fn every_guide_is_linked_from_the_text_of_three_pages_in_different_words() {
+    let mut links: Vec<(String, String, String)> = Vec::new(); // from, to, words
+    for page in &PAGES {
+        let from = page.route.href();
+        let html = body_text(&get(&from).await.text());
+        for anchor in html.split("<a ").skip(1) {
+            let (tag, rest) = anchor.split_once('>').unwrap();
+            let Some(target) = value_after(&format!("<a {tag}>"), "<a ", "href") else {
+                continue;
+            };
+            let to = target.split('#').next().unwrap().to_owned();
+            let words = rest.split_once("</a>").unwrap().0.to_owned();
+            if to != from {
+                links.push((from.clone(), to, words));
+            }
+        }
+    }
+    for page in &PAGES {
+        let path = page.route.href();
+        if path == "/" || page.is_blog() {
+            continue;
+        }
+        let to_page = || links.iter().filter(|(_, to, _)| *to == path);
+        let from: BTreeSet<_> = to_page().map(|(from, _, _)| from).collect();
+        let words: BTreeSet<_> = to_page().map(|(_, _, words)| words).collect();
+        assert!(from.len() >= 3, "{path} is linked only from {from:?}");
+        assert!(words.len() >= 3, "{path} is always called {words:?}");
+    }
+}
+
 #[tokio::test]
 async fn every_page_has_complete_and_unique_tags() {
     let mut titles = HashSet::new();

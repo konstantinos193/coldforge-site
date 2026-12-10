@@ -104,7 +104,8 @@ fn page() -> View {
             <h2 id="flash">"Flash messages"</h2>
             <p>
                 "A flash message waits in the session until a page takes it, then is gone. Leave "
-                "one in an action and show it on the page the action redirects to."
+                "one in " <a href={Route::DocsActions}>"a form's action"</a>
+                " and show it on the page the action redirects to."
             </p>
             <Code code={FLASH} />
 
@@ -126,7 +127,8 @@ fn page() -> View {
                 <li>
                     "The session lives in the " <code>"cf_session"</code> " cookie, encrypted "
                     "with XChaCha20-Poly1305 under a key derived from "
-                    <code>"COLDFORGE_SECRET"</code> ". The visitor can neither read nor change it, "
+                    <a href={format!("{}#secret", Route::DocsConfiguration)}>"the app's secret"</a>
+                    ". The visitor can neither read nor change it, "
                     "and every instance with the same secret reads it, so there is no store to run."
                 </li>
                 <li>
@@ -140,7 +142,8 @@ fn page() -> View {
                 </li>
                 <li>
                     "The cookie is " <code>"HttpOnly"</code> " and " <code>"SameSite=Lax"</code>
-                    ", and " <code>"Secure"</code> " behind HTTPS. It is written only when the "
+                    ", and " <code>"Secure"</code> " behind "
+                    <a href={Route::DocsEncryption}>"HTTPS"</a> ". It is written only when the "
                     "session changes, and any page that uses the session is sent "
                     <code>"Cache-Control: private"</code> " so a shared cache never shows one "
                     "visitor's page to another."
