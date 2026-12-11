@@ -167,6 +167,7 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; }
   line-height: 1.6;
 }
 .hero-lede strong { color: var(--text); font-weight: 600; }
+.hero-lede a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: 40px; }
 
@@ -719,6 +720,7 @@ td:first-child { white-space: nowrap; }
   font-size: 14px;
 }
 .footer-brand p { margin: 14px 0 0; color: var(--muted); }
+.trademark { color: var(--muted); font-size: 13px; }
 .footer-col h2 { margin-bottom: 14px; font-size: 14px; letter-spacing: -0.02em; }
 .footer-col a { display: block; margin: 9px 0; color: var(--muted); }
 .footer-col a:hover { color: var(--text); }

@@ -134,10 +134,11 @@ fn page() -> View {
                     <span class="announce-tag">"New"</span>
                     "0.0.4: current dependencies, and answers that arrive"
                 </a>
-                <h1>"The Rust framework for" <br /> "server-first web apps"</h1>
+                <h1>"Pages, layouts and server actions," <br /> "in one Rust binary"</h1>
                 <p class="hero-lede">
-                    "Coldforge turns an app/ folder into typed routes, renders every page to HTML "
-                    "on the server, and handles forms with server actions. "
+                    "If you know the " <a href={Route::CompareNextjs}>"Next.js App Router"</a>
+                    ", you already know how Coldforge works: an app/ folder becomes typed routes, "
+                    "every page renders to HTML on the server, and forms post to server actions. "
                     <strong>"No Node in production"</strong> " and "
                     <strong>"no JavaScript"</strong> " unless you ask for it."
                 </p>

@@ -123,6 +123,7 @@ fn page() -> View {
                     ", and those in "
                     <a href={Route::Compare}>"the full framework comparison"</a> "."
                 </p>
+                <p class="trademark">{crate::TRADEMARK}</p>
             </article>
         </main>
     }
