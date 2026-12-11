@@ -16,8 +16,13 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 22] = [
-    (Route::Home, "server-first web apps"),
+const PAGES: [(Route, &str); 24] = [
+    (Route::Home, "in one Rust binary"),
+    (Route::Home, "not affiliated with or endorsed by Vercel"),
+    (
+        Route::CompareNextjs,
+        "Next.js is a trademark of Vercel, Inc.",
+    ),
     (Route::Docs, "<h1>Installation</h1>"),
     (Route::DocsRouting, "<h1>Routing</h1>"),
     (Route::DocsRouteHandlers, "<h1>Route handlers</h1>"),

@@ -2,7 +2,7 @@ use coldforge::axum::Extension;
 use coldforge::axum::http::Uri;
 use coldforge::prelude::*;
 
-use crate::{GITHUB, Route, seo};
+use crate::{GITHUB, Route, TRADEMARK, seo};
 
 // `error` is set while `not_found.rs` or `error.rs` shows. The framework renders `not_found.rs`
 // at its folder's URL (`/`), so going by `uri` would give a missing page the home page's
@@ -93,6 +93,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                                 <span>"Coldforge"</span>
                             </a>
                             <p>"Built with Coldforge. This page ships no JavaScript."</p>
+                            <p class="trademark">{TRADEMARK}</p>
                         </div>
                         <div class="footer-col">
                             <h2>"Learn"</h2>
