@@ -195,6 +195,29 @@ fn page() -> View {
                     "send no JavaScript at all."
                 </p>
 
+                <figure class="figure">
+                    <div class="figure-visual">
+                        <div class="bars">
+                            <div class="bars-head">
+                                <span></span>
+                                <span><b>"60 KB budget"</b></span>
+                            </div>
+                            <div class="bar-row">
+                                <span class="bar-name">"0.0.3"<small>"58.8 KB"</small></span>
+                                <div class="bar-track">
+                                    <span class="bar-seg bar-wasm" style="--w: 82.8%">"53.0 KB"</span>
+                                    <span class="bar-seg bar-js" style="--w: 9.2%" title="5.9 KB"></span>
+                                </div>
+                            </div>
+                            <div class="bars-key">
+                                <span class="key-wasm">"WebAssembly"</span>
+                                <span class="key-js">"script, 5.9 KB"</span>
+                            </div>
+                        </div>
+                    </div>
+                    <figcaption>"The hello example's islands against the budget, gzipped. About 1.2 KB of room is left."</figcaption>
+                </figure>
+
                 <h2 id="upgrade">"Upgrade to 0.0.3"</h2>
                 <Code lang={Lang::Shell} file="Terminal" code={UPGRADE} />
                 <p>"Coldforge is pre-alpha: expect breaking changes before 0.1."</p>
