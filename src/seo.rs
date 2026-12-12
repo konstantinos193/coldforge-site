@@ -34,7 +34,7 @@ pub struct Page {
 }
 
 /// Every indexable page, in the order of the docs.
-pub const PAGES: [Page; 21] = [
+pub const PAGES: [Page; 22] = [
     Page {
         route: Route::Home,
         heading: "Coldforge",
@@ -80,7 +80,7 @@ pub const PAGES: [Page; 21] = [
         title: "Islands: interactive Rust components in WebAssembly",
         section: "Building your app",
         description: "Islands are components the server renders and the browser brings to \
-            life as WebAssembly. They can wait to load, and call server actions with typed input.",
+            life as WebAssembly. They show and repeat parts, wait to load, and call actions.",
     },
     Page {
         route: Route::DocsActions,
@@ -111,8 +111,8 @@ pub const PAGES: [Page; 21] = [
         heading: "Configuration",
         title: "Configuration and environment variables",
         section: "Going to production",
-        description: "Coldforge reads three environment variables: HOST, PORT and \
-            COLDFORGE_SECRET. Everything else is your own code, passed in as application state.",
+        description: "Settings come from coldforge.toml and the environment: address, secret, \
+            production mode, limits and Tailwind. A database goes in application state.",
     },
     Page {
         route: Route::DocsDeploying,
@@ -185,6 +185,14 @@ pub const PAGES: [Page; 21] = [
         section: "Project",
         description: "Release notes and news from Coldforge, the server-first Rust web \
             framework: what each version adds, with code, and how to upgrade.",
+    },
+    Page {
+        route: Route::BlogColdforge005,
+        heading: "Coldforge 0.0.5: island lists, SQLite and a security audit",
+        title: "Coldforge 0.0.5: lists in islands, SQLite, Tailwind, security fixes",
+        section: "Release",
+        description: "Islands show, hide and repeat parts of a page. New projects can start with \
+            islands or SQLite, Tailwind needs no Node, and an audit brought nine security fixes.",
     },
     Page {
         route: Route::BlogColdforge004,
