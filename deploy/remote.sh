@@ -131,10 +131,11 @@ EOF
     rm -f "$file"
 }
 
+# Traefik's API listens on 127.0.0.1 inside its own container only, so no other
+# container on the network can read the routing table. It is read from in
+# there, as Vectr's traefik-route.sh does; the image ships busybox wget.
 traefik_api() {
-    local ip
-    ip=$(container_ip "$TRAEFIK") || return 1
-    curl -fsS --max-time 3 "http://$ip:$TRAEFIK_API_PORT/api/http/$1" 2>/dev/null
+    docker exec "$TRAEFIK" wget -qO- -T 3 "http://127.0.0.1:$TRAEFIK_API_PORT/api/http/$1" 2>/dev/null
 }
 
 route_loaded() {
