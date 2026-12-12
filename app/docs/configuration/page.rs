@@ -5,17 +5,61 @@ use crate::_components::ui::*;
 use crate::highlight::Lang;
 
 const TOC: &[(&str, &str)] = &[
-    ("environment", "Environment variables"),
+    ("environment", "coldforge.toml and the environment"),
     ("secret", "COLDFORGE_SECRET"),
     ("address", "HOST and PORT"),
+    ("production", "Production mode"),
+    ("styles", "Styles and Tailwind"),
     ("state", "Application state"),
+    ("database", "A database"),
 ];
 
-const VARIABLES: [(&str, &str, &str); 3] = [
+const TOML: &str = "[server]
+host = \"127.0.0.1\"
+port = 3000
+mode = \"development\"
+shutdown_timeout_seconds = 30
+request_timeout_seconds = 60
+max_concurrent_requests = 64
+max_upload_bytes = 10485760";
+
+/// Name, default and meaning. Each has a setting of the same meaning in coldforge.toml, except
+/// the secret, the TLS files, the trusted proxies and the Tailwind binary.
+const VARIABLES: [(&str, &str, &str); 12] = [
     ("HOST", "127.0.0.1", "The address to listen on. Use 0.0.0.0 to accept outside connections."),
     ("PORT", "3000", "The port to listen on."),
     ("COLDFORGE_SECRET", "random per process", "Signs CSRF tokens and encrypts sessions. At least 32 characters."),
+    ("COLDFORGE_ENV", "development", "Set it to production to switch production mode on."),
+    ("COLDFORGE_SHUTDOWN_TIMEOUT", "30", "Seconds to wait for running requests when the server stops."),
+    ("COLDFORGE_REQUEST_TIMEOUT", "60", "Seconds an async handler may take in production before the answer is 504."),
+    ("COLDFORGE_MAX_CONCURRENT_REQUESTS", "64", "Requests handled at once in production. More are answered 503."),
+    ("COLDFORGE_MAX_UPLOAD_BYTES", "10485760", "The most a file upload may hold, all its fields together. A larger one is refused with 413."),
+    ("COLDFORGE_TLS_CERT, COLDFORGE_TLS_KEY", "unset", "Serve HTTPS directly, with the tls feature. Both or neither."),
+    ("COLDFORGE_TRUSTED_PROXIES", "none", "IP addresses and ranges whose X-Forwarded-For is believed."),
+    ("COLDFORGE_TAILWIND", "found on PATH", "The Tailwind standalone CLI, when a stylesheet imports Tailwind."),
+    ("COLDFORGE_SKIP_ISLANDS", "unset", "Set to 1 to build without compiling islands to WebAssembly."),
 ];
+
+const TAILWIND: &str = "@import \"tailwindcss\";";
+
+const TAILWIND_PATH: &str = "[styles]
+tailwind = \"tools/tailwindcss\"";
+
+const NEW_DB: &str = "coldforge new my-app --db sqlite";
+
+const MIGRATION: &str = "-- Each file runs once, in name order, at startup.
+CREATE TABLE notes (
+    id INTEGER PRIMARY KEY,
+    body TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);";
+
+const DB_MAIN: &str = r#"#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    let state = AppState { db: db::connect().await? };
+    coldforge::serve(my_app::router().with_state(state)).await?;
+    Ok(())
+}"#;
 
 const SECRET: &str = "# Generate one, then keep it in your secret store
 openssl rand -hex 32
@@ -45,11 +89,22 @@ fn page() -> View {
             prev={Some((Route::DocsTesting, "Testing"))}
             next={Some((Route::DocsDeploying, "Deploying"))}>
             <p class="lede">
-                "Coldforge reads three environment variables. Everything else is your own code, "
-                "passed in as application state."
+                "Coldforge reads a coldforge.toml file when there is one, and environment "
+                "variables, which win. Everything else is your own code, passed in as "
+                "application state."
             </p>
 
-            <h2 id="environment">"Environment variables"</h2>
+            <h2 id="environment">"coldforge.toml and the environment"</h2>
+            <p>
+                <code>"coldforge::serve"</code> " reads " <code>"coldforge.toml"</code> " from the "
+                "folder it runs in, if the file is there. " <code>"coldforge new"</code> " writes "
+                "one. These are the " <code>"[server]"</code> " settings and their defaults:"
+            </p>
+            <Code lang={Lang::Toml} file="coldforge.toml" code={TOML} />
+            <p>
+                "Each can also come from an environment variable, which overrides the file. "
+                "Restart " <code>"coldforge dev"</code> " after changing the listen address."
+            </p>
             <div class="table">
                 <table>
                     <thead><tr><th>"Name"</th><th>"Default"</th><th>"Meaning"</th></tr></thead>
@@ -82,6 +137,43 @@ fn page() -> View {
             </p>
             <Code lang={Lang::Shell} file="Terminal" code={ADDRESS} />
 
+            <h2 id="production">"Production mode"</h2>
+            <p>
+                "With " <code>"COLDFORGE_ENV=production"</code> " (the generated Dockerfile sets it), "
+                "the server refuses to start without a " <code>"COLDFORGE_SECRET"</code>
+                " of 32 or more characters, marks its cookies " <code>"Secure"</code>
+                " and hides the development indicator. It also limits concurrent requests "
+                "(503 when every slot is busy) and gives async handlers a deadline (504)."
+            </p>
+            <p>
+                <code>"GET /_cf/health"</code> " answers 200 and is the liveness probe. It does not "
+                "depend on your middleware or on the concurrency limit. Add your own endpoint for "
+                "readiness checks such as the database. The " <code>"/_cf"</code>
+                " folder is reserved for Coldforge's own endpoints and files."
+            </p>
+
+            <h2 id="styles">"Styles and Tailwind"</h2>
+            <p>
+                "Put CSS in " <code>"styles/"</code> " next to " <code>"app/"</code> ". Every "
+                <code>".css"</code> " file in it is joined, in path order, into one stylesheet at "
+                <code>"/_cf/styles.<hash>.css"</code> ", which every page links. The URL changes "
+                "with the CSS, so it is cached for a year. Name files " <code>"00-reset.css"</code>
+                " and " <code>"10-layout.css"</code> " to order them. A page can add more with "
+                <code>"Metadata::new().stylesheet(\"/rooms.css\")"</code> "."
+            </p>
+            <p>
+                "A stylesheet that imports Tailwind is compiled at build time by Tailwind's "
+                "standalone CLI, with no Node. Its output takes the file's place in the bundle, "
+                "minified in release builds."
+            </p>
+            <Code lang={Lang::Plain} file="styles/app.css" code={TAILWIND} />
+            <Code lang={Lang::Toml} file="coldforge.toml" code={TAILWIND_PATH} />
+            <ul>
+                <li>"Coldforge never downloads the CLI. It looks for it in " <code>"COLDFORGE_TAILWIND"</code> ", then in " <code>"[styles] tailwind"</code> " in " <code>"coldforge.toml"</code> ", then on " <code>"PATH"</code> ". A missing binary fails the build and says where to get it."</li>
+                <li>"The CLI runs from the project root, so Tailwind 4 finds class names in " <code>"app/"</code> " and the rest of the project. Changing a file under " <code>"app/"</code> ", " <code>"src/"</code> " or " <code>"styles/"</code> " rebuilds it, and so does " <code>"coldforge dev"</code> "."</li>
+                <li>"Projects without a Tailwind stylesheet never need the binary, and the production binary stays one file with the CSS inside."</li>
+            </ul>
+
             <h2 id="state">"Application state"</h2>
             <p>
                 "Database pools, API clients and settings go in your own state type. Name it in "
@@ -90,6 +182,22 @@ fn page() -> View {
                 <a href={format!("{}#pages", Route::DocsTesting)}>"a test can pass its own"</a> "."
             </p>
             <Code file="src/lib.rs" code={STATE} />
+
+            <h2 id="database">"A database"</h2>
+            <p>
+                "For SQLite, let the generator write the setup. The project gets "
+                <code>"sqlx"</code> ", pinned to an exact version, a " <code>"migrations/"</code>
+                " folder, and the connection pool in " <code>"AppState"</code> "."
+            </p>
+            <Code lang={Lang::Shell} file="Terminal" code={NEW_DB} />
+            <Code lang={Lang::Plain} file="migrations/0001_create_notes.sql" code={MIGRATION} />
+            <Code file="src/main.rs" code={DB_MAIN} />
+            <ul>
+                <li><code>"db::connect()"</code> " opens the file named by " <code>"DATABASE_URL"</code> " (by default " <code>"data/app.db"</code> ", created when missing), then applies the migrations that have not run yet."</li>
+                <li>"The migrations are embedded in the binary, so a deployed app needs no " <code>"migrations/"</code> " folder. Add a change as " <code>"0002_something.sql"</code> " and never edit a file that has run."</li>
+                <li>"Queries are checked at run time, so building needs no " <code>"DATABASE_URL"</code> ". The page reads a table, and an " <a href={Route::DocsActions}>"action"</a> " writes it with bound parameters, never by joining text into SQL."</li>
+                <li><code>"data/"</code> " is ignored by git and Docker, and the Dockerfile declares a " <code>"/data"</code> " volume to keep the file."</li>
+            </ul>
         </DocPage>
     }
 }

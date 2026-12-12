@@ -88,7 +88,8 @@ fn page() -> View {
             <h2 id="forms">"Testing a form"</h2>
             <p>
                 "Actions check a CSRF token, so a test posts the way a browser with JavaScript "
-                "turned off does: load the page, keep the " <code>"cf_csrf"</code> " cookie, and "
+                "turned off does: load the page, keep the " <code>"cf_csrf"</code> " cookie (over HTTPS it is "
+                <code>"__Host-cf_csrf"</code> "), and "
                 "send the form back with its hidden fields. The hello example's "
                 <code>"tests/booking.rs"</code> " has the small helpers used here."
             </p>

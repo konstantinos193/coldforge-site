@@ -7,9 +7,9 @@ use crate::Route;
 /// The question, the answer for Leptos, and for Coldforge.
 const ROWS: [(&str, &str, &str); 7] = [
     ("In the browser", "By default the whole app, as WebAssembly. Islands mode is opt-in", "Nothing. Islands are the only code that runs there"),
-    ("Interactivity", "Signals everywhere: lists, conditions, client-side navigation", "Signals in islands, for text and attributes. Lists are not done yet"),
+    ("Interactivity", "Signals everywhere: lists, conditions, client-side navigation", "Signals in islands: text, attributes, conditions and keyed lists. No client-side navigation"),
     ("Routes", "Declared in code with the router's components", "Folders in app/"),
-    ("Forms", "ActionForm works without WebAssembly", "ActionForm too, with field errors and old input returned"),
+    ("Forms", "ActionForm works without WebAssembly", "ActionForm too, with field errors and old input returned. Sent with fetch when an island's script is on the page"),
     ("Server", "Axum or Actix Web", "Axum"),
     ("Build", "cargo-leptos", "cargo, or the coldforge command"),
     ("Maturity", "Since 2022. Its README calls the APIs basically settled", "Pre-alpha, first released in December 2026"),
@@ -53,8 +53,9 @@ fn page() -> View {
                     "Coldforge starts from the HTML page and has no other mode. "
                     <a href={Route::DocsIslands}>"An island is a component you opt in to"</a>
                     ", it can wait until it scrolls into view, and a page without one has no script "
-                    "tag. What it cannot do yet is the reason to choose Leptos: an island's signals "
-                    "update text and attributes, but do not add and remove elements."
+                    "tag. What it cannot do is the reason to choose Leptos. Inside an island, signals "
+                    "update text and attributes and show, hide and reorder elements, but there is "
+                    "no navigation without a page load, and the page is not one reactive app."
                 </p>
 
                 <h2 id="forms">"Forms"</h2>

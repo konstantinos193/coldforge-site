@@ -67,7 +67,7 @@ const FRAMEWORKS: [Row; 8] = [
         "https://github.com/konstantinos193/coldforge",
         "Server-rendered, with file-based routes and forms that need no JavaScript. Pre-alpha",
         "Content sites and form-driven apps, as an early adopter",
-        "0.0.4",
+        "0.0.5",
     ),
 ];
 
@@ -160,7 +160,7 @@ fn page() -> View {
                     <li>
                         <strong>"How much do you want decided for you?"</strong> " Loco brings an ORM, "
                         "jobs and mailers. Coldforge decides routing, rendering, forms and "
-                        "sessions, and leaves the database to you. Axum decides almost nothing."
+                        "sessions, offers a SQLite starter and leaves other databases to you. Axum decides almost nothing."
                     </li>
                 </ul>
 

@@ -82,6 +82,24 @@ fn page() -> View {
                 "Boolean attributes are added for " <code>"true"</code> " and left out for "
                 <code>"false"</code> ". Static markup is escaped and merged at compile time."
             </p>
+            <p>"Two more rules keep values from turning into code:"</p>
+            <ul>
+                <li>
+                    "A dynamic " <code>"href"</code> ", " <code>"src"</code> ", " <code>"action"</code>
+                    ", " <code>"formaction"</code> ", " <code>"xlink:href"</code> ", " <code>"poster"</code>
+                    " or " <code>"data"</code> " value that starts with " <code>"javascript:"</code>
+                    " or " <code>"vbscript:"</code> " is written as " <code>"about:blank#blocked"</code>
+                    ". So is " <code>"data:"</code> " in an attribute that navigates. Escaping alone "
+                    "does not stop a link from running script."
+                </li>
+                <li>
+                    "Dynamic content inside " <code>"<script>"</code> " or " <code>"<style>"</code>
+                    " is a compile error that points at the expression, because HTML escaping does "
+                    "not stop text from running as code there. Put the value in a "
+                    <code>"data-"</code> " attribute and read it with " <code>"dataset"</code>
+                    ", or pass it to an island as a prop."
+                </li>
+            </ul>
 
             <h2 id="components">"Components and props"</h2>
             <p>

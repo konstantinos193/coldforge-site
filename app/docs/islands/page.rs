@@ -7,24 +7,28 @@ use crate::highlight::Lang;
 const TOC: &[(&str, &str)] = &[
     ("setup", "Set up"),
     ("island", "Write an island"),
+    ("structure", "Conditions and lists"),
     ("load", "When it starts"),
     ("actions", "Call an action"),
+    ("javascript", "Use JavaScript"),
     ("without-javascript", "Without JavaScript"),
     ("limits", "Limits"),
 ];
 
 const SETUP: &str = r#"# islands/Cargo.toml: a crate of its own, so server code cannot reach the browser
 [dependencies]
-coldforge = { version = "0.0.4", default-features = false, features = ["island"] }
+coldforge = { version = "0.0.5", default-features = false, features = ["island"] }
 serde = { version = "1", features = ["derive"] }
 
 # Cargo.toml: the app uses the islands, and its build script compiles them to wasm
 [dependencies]
-coldforge = "0.0.4"
+coldforge = "0.0.5"
 my-app-islands = { path = "islands" }
 
 [build-dependencies]
-coldforge = { version = "0.0.4", default-features = false, features = ["build-islands"] }"#;
+coldforge = { version = "0.0.5", default-features = false, features = ["build-islands"] }"#;
+
+const NEW: &str = "coldforge new my-app --islands";
 
 const TARGET: &str = "rustup target add wasm32-unknown-unknown";
 
@@ -43,6 +47,36 @@ pub fn Counter(start: i32) -> View {
             "Reset"
         </button>
     }
+}"#;
+
+const STRUCTURE: &str = r#"#[island]
+pub fn Checklist(tasks: Vec<Task>) -> View {
+    let tasks = signal(tasks);
+    let shown = signal(true);
+    let toggle = move |_| shown.update(|on| *on = !*on);
+    view! {
+        <button on:click={toggle}>"Hide or show"</button>
+        {move || shown.get().then(|| view! {
+            <ul>
+                {each(move || tasks.get(), |task| task.id, move |task| view! {
+                    <li><input type="checkbox" /> {task.text}</li>
+                })}
+            </ul>
+        })}
+    }
+}"#;
+
+const JAVASCRIPT: &str = r#"use wasm_bindgen::prelude::*;
+
+#[wasm_bindgen(inline_js = "export function shout(s) { alert(s); }")]
+extern "C" {
+    fn shout(text: &str);
+}
+
+// islands/js/clipboard.js is an ES module; "/" is the islands crate's root.
+#[wasm_bindgen(module = "/js/clipboard.js")]
+extern "C" {
+    fn copy(text: &str);
 }"#;
 
 const USE: &str = r#"use my_app_islands::{Counter, CounterProps};
@@ -141,6 +175,12 @@ fn page() -> View {
             <Code lang={Lang::Toml} file="Cargo.toml" code={SETUP} />
             <Code lang={Lang::Shell} file="Terminal" code={TARGET} />
             <p>
+                "To start with all of this in place, run " <code>"coldforge new my-app --islands"</code>
+                ". It writes the islands crate with a counter, shows the counter on the home page "
+                "and sets up the build. It also works with " <code>"--db sqlite"</code> "."
+            </p>
+            <Code lang={Lang::Shell} file="Terminal" code={NEW} />
+            <p>
                 "Set " <code>"COLDFORGE_SKIP_ISLANDS=1"</code> " to build without compiling them: "
                 "pages still render the islands, they just do not start in the browser."
             </p>
@@ -162,13 +202,36 @@ fn page() -> View {
                 <li>
                     <code>"{count}"</code> ", " <code>"{doubled}"</code> " and "
                     <code>"{move || ...}"</code> " are text that follows the signals they read. "
-                    "Attribute values written the same way follow them too."
+                    "Attribute values written the same way follow them too. A closure can also "
+                    "return a view, which the next section covers."
                 </li>
                 <li>
                     <code>"on:click={...}"</code> " attaches a listener. Handlers are type-checked "
                     "in the server build as well."
                 </li>
                 <li>"Anything else renders once, on the server."</li>
+            </ul>
+
+            <h2 id="structure">"Conditions and lists"</h2>
+            <p>
+                "A " <code>"{move || ...}"</code> " may return text, a number, a view, or an "
+                <code>"Option"</code> " or " <code>"Vec"</code> " of those. When it runs again, "
+                "what it showed is removed, with the signals, effects and listeners it created, "
+                "and the new view is created in its place. "
+                <code>"{move || open.get().then(|| view! { <p>\"Details\"</p> })}"</code>
+                " shows and hides a paragraph."
+            </p>
+            <p>
+                <code>"each(items, key, view)"</code> " keeps a list in step with a signal. Rows "
+                "are matched by key: a row that stays keeps its nodes and its state (a ticked box, "
+                "typed text, focus) and is moved into place, a new key gets a new row, and a row "
+                "whose key is gone is removed with its signals."
+            </p>
+            <Code file="islands/src/lib.rs" code={STRUCTURE} />
+            <ul>
+                <li>"Only " <code>"items"</code> " is watched. Signals read while a row is built do not rebuild the list."</li>
+                <li><code>"on_cleanup(f)"</code> " runs " <code>"f"</code> " when the effect that registered it runs again, or when the part or row that owns it goes. Use it for timers and listeners of your own."</li>
+                <li>"The hello example shows a list that hides, shows and reorders at " <code>"/counter/list"</code> "."</li>
             </ul>
 
             <h2 id="load">"When it starts"</h2>
@@ -215,11 +278,35 @@ fn page() -> View {
                 </li>
             </ul>
 
+            <h2 id="javascript">"Use JavaScript"</h2>
+            <p>
+                "An island can call JavaScript through wasm-bindgen, inline or from a file in the "
+                "islands crate."
+            </p>
+            <Code file="islands/src/lib.rs" code={JAVASCRIPT} />
+            <p>
+                "Each snippet and file is served as an ES module of its own under "
+                <code>"/_cf/islands/snippets/"</code> ", with a content hash in its name and a "
+                "long cache lifetime. Editing the file rebuilds the islands. There is no bundler, "
+                "so a module cannot import another relative file such as " <code>"./x.js"</code>
+                ": the build fails and says so. Absolute URLs and bare names are left alone. Each "
+                "module adds a request the first time an island loads."
+            </p>
+
             <h2 id="without-javascript">"Without JavaScript"</h2>
             <p>
                 "Put the island inside an " <code>"<ActionForm>"</code> " and the page works with "
                 "JavaScript off, or before the island starts: the form posts as usual, and the "
                 "page passes the old input and errors to the island as props."
+            </p>
+            <p>
+                "Any " <code>"<ActionForm>"</code> " on a page that loads the islands script also "
+                "gets sent with " <code>"fetch"</code> ", with no island code. The answer replaces "
+                "the body and the title, the islands in it start, and the address changes only "
+                "after a redirect. If the request fails, the answer is not HTML, or it is a "
+                "403 or 413, the form posts natively instead. "
+                <a href={format!("{}#fetch", Route::DocsActions)}>"Actions and forms"</a>
+                " has the details."
             </p>
             <Code file="app/rooms/[id]/book/page.rs" code={FALLBACK} />
             <p>
@@ -236,15 +323,17 @@ fn page() -> View {
                     "generics, and their names must be unique in the crate."
                 </li>
                 <li>
-                    "A " <code>"{move || ...}"</code> " must return text for now. Parts that "
-                    "appear, disappear or repeat as a list are on the "
-                    <a href={Route::Roadmap}>"roadmap"</a> "; until then, toggle "
-                    <code>"hidden"</code> ". If your app is mostly such parts, "
+                    "Islands are parts of a page, not a whole app: there is no client-side "
+                    "navigation. If your app is mostly such parts, "
                     <a href={Route::CompareLeptos}>"Leptos may fit better"</a> "."
                 </li>
                 <li>
-                    "All islands share one download. The hello example, with four counters and "
-                    "the booking form, is 59 KB gzipped, script included, in a release build."
+                    "All islands share one download. The hello example, with its counters, the "
+                    "list and the booking form, is 49.9 KB gzipped, script included, in a release "
+                    "build (measured 13 December 2026). In release builds " <code>"wasm-opt -Oz"</code>
+                    " runs when it is installed, for about 3% more. " <code>"COLDFORGE_WASM_OPT"</code>
+                    " names the binary and " <code>"off"</code> " skips it. A release-only test "
+                    "fails the build over 60 KB."
                 </li>
             </ul>
         </DocPage>

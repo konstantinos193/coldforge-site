@@ -16,7 +16,7 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 24] = [
+const PAGES: [(Route, &str); 25] = [
     (Route::Home, "in one Rust binary"),
     (Route::Home, "not affiliated with or endorsed by Vercel"),
     (
@@ -42,6 +42,10 @@ const PAGES: [(Route, &str); 24] = [
     (Route::Roadmap, "<h1>Roadmap</h1>"),
     (Route::Roadmap, "3 of 9"),
     (Route::Blog, "<h1>Blog</h1>"),
+    (
+        Route::BlogColdforge005,
+        "<h1>Coldforge 0.0.5: island lists, SQLite and a security audit</h1>",
+    ),
     (
         Route::BlogColdforge004,
         "<h1>Coldforge 0.0.4: current dependencies, and answers that arrive</h1>",
@@ -107,7 +111,7 @@ async fn docs_pages_chain_from_installation_to_the_roadmap() {
 }
 
 #[tokio::test]
-async fn roadmap_shows_every_milestone_and_open_issue() {
+async fn roadmap_shows_every_milestone_and_the_latest_release() {
     let (_, html) = get(&Route::Roadmap.href()).await;
     for id in 0..=8 {
         assert!(
@@ -115,12 +119,10 @@ async fn roadmap_shows_every_milestone_and_open_issue() {
             "M{id}"
         );
     }
-    for issue in 17..=22 {
-        assert!(
-            html.contains(&format!("/coldforge/issues/{issue}\"")),
-            "issue #{issue}"
-        );
-    }
+    // The help-wanted issues (#17 to #22) are all done, so the list is gone.
+    assert!(!html.contains("/coldforge/issues/"));
+    assert!(html.contains("<strong>0.0.5</strong>"));
+    assert!(html.contains("Updated 13 December 2026"));
     // Details open without JavaScript.
     assert_eq!(
         html.matches(r#"<details class="milestone-more">"#).count(),
@@ -184,19 +186,20 @@ async fn assets_are_served() {
 async fn home_and_nav_lead_to_the_latest_post() {
     let (_, html) = get("/").await;
     assert!(
-        html.contains(r#"<a class="announce" href="/blog/coldforge-0-0-4">"#),
+        html.contains(r#"<a class="announce" href="/blog/coldforge-0-0-5">"#),
         "home announces the post"
     );
     assert!(html.contains(r#"<a class="" href="/blog">Blog</a>"#), "nav");
 
     let (_, html) = get("/blog").await;
     assert!(html.contains(r#"<a class="active" href="/blog">Blog</a>"#));
-    assert!(html.contains(r#"<a class="post-card" href="/blog/coldforge-0-0-4">"#));
-    assert!(html.contains(r#"<time datetime="2026-12-08">8 December 2026</time>"#));
-    assert!(html.contains("<strong>0.0.4</strong>"), "the post's tile");
-    let newest = html.find("/blog/coldforge-0-0-4").expect("0.0.4 is listed");
-    let older = html.find("/blog/coldforge-0-0-3").expect("0.0.3 is listed");
-    assert!(newest < older, "newest first");
+    assert!(html.contains(r#"<a class="post-card" href="/blog/coldforge-0-0-5">"#));
+    assert!(html.contains(r#"<time datetime="2026-12-13">13 December 2026</time>"#));
+    assert!(html.contains("<strong>0.0.5</strong>"), "the post's tile");
+    let newest = html.find("/blog/coldforge-0-0-5").expect("0.0.5 is listed");
+    let middle = html.find("/blog/coldforge-0-0-4").expect("0.0.4 is listed");
+    let oldest = html.find("/blog/coldforge-0-0-3").expect("0.0.3 is listed");
+    assert!(newest < middle && middle < oldest, "newest first");
 }
 
 #[tokio::test]
@@ -217,7 +220,7 @@ async fn post_images_have_alt_text_and_sizes() {
         let alt = tag.split_once(r#"alt=""#).map(|(_, alt)| alt).unwrap_or("");
         assert!(alt.len() > 60, "{image} needs a real description: {tag}");
     }
-    assert_eq!(html.matches(r#"<figure class="figure">"#).count(), 3);
+    assert_eq!(html.matches(r#"<figure class="figure">"#).count(), 4);
 
     for image in ["/blog/booking-invalid.png", "/blog/booking-done.png"] {
         let request = Request::get(image).body(Body::empty()).unwrap();
@@ -225,6 +228,37 @@ async fn post_images_have_alt_text_and_sizes() {
         assert_eq!(response.status(), StatusCode::OK, "{image}");
         assert_eq!(response.headers()["content-type"], "image/png", "{image}");
     }
+}
+
+#[tokio::test]
+async fn the_0_0_5_post_has_sized_images_and_its_figures() {
+    let (_, html) = get("/blog/coldforge-0-0-5").await;
+    for image in ["/blog/list-before.png", "/blog/list-after.png"] {
+        let tag = html
+            .split(&format!(r#"<img src="{image}""#))
+            .nth(1)
+            .and_then(|rest| rest.split_once('>'))
+            .map(|(tag, _)| tag)
+            .unwrap_or_else(|| panic!("{image} is not on the page"));
+        assert!(
+            tag.contains(r#"width="340" height="292""#),
+            "{image}: {tag}"
+        );
+        assert!(tag.contains(r#"loading="lazy""#), "{image}: {tag}");
+        let alt = tag.split_once(r#"alt=""#).map(|(_, alt)| alt).unwrap_or("");
+        assert!(alt.len() > 60, "{image} needs a real description: {tag}");
+
+        let request = Request::get(image).body(Body::empty()).unwrap();
+        let response = site::router().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{image}");
+        assert_eq!(response.headers()["content-type"], "image/png", "{image}");
+    }
+    assert_eq!(html.matches(r#"<figure class="figure">"#).count(), 8);
+    assert_eq!(
+        html.matches(r#"<span class="fixes-tag">"#).count(),
+        9,
+        "nine fixes"
+    );
 }
 
 #[tokio::test]
@@ -260,6 +294,7 @@ async fn feed_is_rss_with_every_post() {
         assert!(xml.contains(&format!("<link>{url}</link>")), "{url}");
         assert!(xml.contains(&format!(r#"<guid isPermaLink="true">{url}</guid>"#)));
     }
+    assert!(xml.contains("<pubDate>13 Dec 2026 00:00:00 GMT</pubDate>"));
     assert!(xml.contains("<pubDate>07 Dec 2026 00:00:00 GMT</pubDate>"));
     assert_eq!(xml.matches("<item>").count(), site::blog::POSTS.len());
     assert!(xml.trim_end().ends_with("</rss>"));

@@ -59,7 +59,7 @@ const NGINX: &str = "server {
 }";
 
 const FEATURE: &str = r#"[dependencies]
-coldforge = { version = "0.0.4", features = ["tls"] }"#;
+coldforge = { version = "0.0.5", features = ["tls"] }"#;
 
 const RUN: &str = "COLDFORGE_TLS_CERT=fullchain.pem COLDFORGE_TLS_KEY=privkey.pem ./my_app";
 
@@ -183,7 +183,7 @@ fn page() -> View {
                 </li>
                 <li>
                     "HTTP/2 and HTTP/1.1 are offered, and cookies get " <code>"Secure"</code>
-                    ". Setting only one of the variables, or setting them in a build without the "
+                    ", with the " <code>"__Host-"</code> " prefix on the CSRF and session cookies. An HTTP/2 connection with no request in flight for 10 seconds is closed with a GOAWAY. Setting only one of the variables, or setting them in a build without the "
                     "feature, stops the server with an error instead of falling back to plain HTTP."
                 </li>
                 <li>

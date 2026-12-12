@@ -6,6 +6,7 @@ use crate::_components::ui::*;
 const TOC: &[(&str, &str)] = &[
     ("define", "Define an action"),
     ("action-form", "Post with ActionForm"),
+    ("fetch", "Sent without a page load"),
     ("validation", "Validation"),
     ("redirects", "Redirects"),
     ("uploads", "File uploads"),
@@ -86,16 +87,37 @@ fn page() -> View {
             <Code file="app/rooms/[id]/page.rs" code={ACTION} />
             <p>
                 "Actions live in page.rs, layout.rs, route.rs or actions.rs anywhere under app/. "
-                "Two actions with the same name fail the build."
+                "Two actions with the same name fail the build, and so does an action anywhere "
+                "else: the error names the function, because the router only mounts the actions "
+                "it finds under app/, and one outside would answer 404."
             </p>
 
             <h2 id="action-form">"Post with ActionForm"</h2>
             <p>
                 <code>"<ActionForm action={request_booking}>"</code> " renders a normal "
                 <code>"<form method=\"post\">"</code> " with two hidden fields: the CSRF token and "
-                "the page's own URL. The action prop only accepts an action, never a string."
+                "the page's own URL. The action prop only accepts an action, never a string: "
+                <code>"<ActionForm action=\"/rooms\">"</code> " does not compile, and the error says "
+                "that " <code>"&str"</code> " is not an action."
             </p>
             <Code file="app/rooms/[id]/page.rs" code={FORM} />
+
+            <h2 id="fetch">"Sent without a page load"</h2>
+            <p>
+                "On a page that loads the " <a href={Route::DocsIslands}>"islands"</a> " script, "
+                "an " <code>"<ActionForm>"</code> " is sent with " <code>"fetch"</code> " instead "
+                "of a full post. You write no island code, and the server does not change: the "
+                "answer is the page the plain post would have produced. A page with no island "
+                "does not load the script and posts natively, as before."
+            </p>
+            <ul>
+                <li>"The request has the same URL, method and fields as the native post, as multipart when the form says so, with the same cookies. Redirects are followed."</li>
+                <li>"The answer replaces the body and the title, and the islands in the new body start. The WebAssembly is not fetched again."</li>
+                <li>"After " <code>"Invalid"</code> ", the address and the scroll position stay, and the first field marked " <code>"aria-invalid"</code> " gets focus. After a redirect, the address becomes the final URL and the page scrolls to the top."</li>
+                <li>"A network error, an answer that is not HTML, or a 403 or 413 sends the form natively instead, with the pressed button's name and value. A second submit while one is in flight is ignored."</li>
+                <li>"A submit that an island already handled is left alone. Back and forward across pages the script swapped in reload the page for that address."</li>
+                <li>"Not yet: an opt-out for a single form, and changes in " <code>"<head>"</code> " other than the title."</li>
+            </ul>
 
             <h2 id="validation">"Validation"</h2>
             <p>
@@ -120,7 +142,9 @@ fn page() -> View {
                 <code>"Redirect::back()"</code> " returns to the page the form was on. "
                 <code>"Redirect::to(Route::Rooms)"</code> " goes to a typed route. Both answer 303, "
                 "so reloading does not post again. " <code>"Redirect::to_url"</code>
-                " takes a string when you need one. To tell the visitor it worked, leave "
+                " takes a string when you need one. Leading slashes collapse to one, so a route whose "
+                "first segment is empty cannot send the visitor to " <code>"//other.example"</code>
+                ". To tell the visitor it worked, leave "
                 <a href={format!("{}#flash", Route::DocsSessions)}>"a flash message"</a>
                 " for the next page."
             </p>
@@ -135,19 +159,31 @@ fn page() -> View {
             <p>
                 "The CSRF token travels in the upload like in any form, and Coldforge's own "
                 "fields are skipped, so the action sees only the form's inputs. An upload may be "
-                "at most 10 MiB and is held in memory; a larger one is refused with 413. When the "
-                "action answers " <code>"Invalid"</code> ", the text fields come back filled in; "
+                "at most 10 MiB by default and is held in memory; a larger one is refused with "
+                "413. Change the limit with " <code>"max_upload_bytes"</code> " under "
+                <code>"[server]"</code> " in " <code>"coldforge.toml"</code> ", or with "
+                <code>"COLDFORGE_MAX_UPLOAD_BYTES"</code> ". It covers the whole upload, all "
+                "fields together. When the action answers " <code>"Invalid"</code> ", the text fields come back filled in; "
                 "file inputs are empty again, as in any browser."
             </p>
 
             <h2 id="csrf">"CSRF protection"</h2>
             <p>
                 "Every action checks a signed double-submit token: a cookie and a form field that "
-                "must match and be signed by the server. Posts the browser marks as cross-site are "
-                "refused. Scripts can send the token in an " <code>"x-cf-csrf"</code> " header. "
+                "must match and be signed by the server. Posts the browser marks as cross-site or "
+                "same-site are refused, so a sibling subdomain cannot plant its own token. Over "
+                "HTTPS the cookie is named " <code>"__Host-cf_csrf"</code> " (and the session "
+                "cookie " <code>"__Host-cf_session"</code> "), which a sibling cannot set; plain "
+                "HTTP in development keeps " <code>"cf_csrf"</code> ". Scripts can send the token in an " <code>"x-cf-csrf"</code> " header. "
                 "Calls from other sites, such as payment webhooks, go to "
                 <a href={format!("{}#webhooks", Route::DocsRouteHandlers)}>"a webhook handler in route.rs"</a>
                 " instead."
+            </p>
+            <p>
+                "The page an action shows again after " <code>"Invalid"</code> " runs through "
+                <code>"app/middleware.rs"</code> " like any request, and a redirect, 401 or 403 "
+                "from the middleware is the action's answer. A failed form cannot be used to reach "
+                "a page the middleware guards."
             </p>
             <Note>
                 <p>

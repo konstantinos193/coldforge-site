@@ -7,6 +7,7 @@ use crate::highlight::Lang;
 const TOC: &[(&str, &str)] = &[
     ("install", "Install"),
     ("new", "coldforge new"),
+    ("new-flags", "Islands, SQLite and Tailwind"),
     ("dev", "coldforge dev"),
     ("build", "coldforge build"),
     ("start", "coldforge start"),
@@ -16,6 +17,11 @@ const TOC: &[(&str, &str)] = &[
 const INSTALL: &str = "cargo install coldforge-cli";
 
 const NEW: &str = "coldforge new my-app
+
+# With a Rust island set up, with SQLite, or both:
+coldforge new my-app --islands
+coldforge new my-app --db sqlite
+coldforge new my-app --islands --db sqlite
 
 # Against a local checkout of Coldforge instead of GitHub:
 coldforge new my-app --coldforge-path ../coldforge/crates/coldforge";
@@ -36,8 +42,12 @@ const START: &str = "PORT=8080 coldforge start";
 const ROUTES: &str = "coldforge routes
 METHOD  PATH  SOURCE
 GET, HEAD  /  app/page.rs
+error  /*  app/error.rs
+not_found  /*  app/not_found.rs
 POST  /_cf/action/3de323734bba96e4  app/rooms/[id]/page.rs
 GET  /api/health  app/api/health/route.rs
+GET, HEAD  /rooms  app/rooms/page.rs
+not_found  /rooms/*  app/rooms/not_found.rs
 GET, HEAD  /rooms/{id}  app/rooms/[id]/page.rs";
 
 #[page]
@@ -63,11 +73,25 @@ fn page() -> View {
                 "checkout with " <code>"--coldforge-path"</code> ". It refuses a folder that is not empty."
             </p>
             <Code lang={Lang::Shell} file="Terminal" code={NEW} />
+            <p>
+                "Every project gets an " <code>"app/"</code> " folder with a page, a layout and a "
+                <code>"not_found.rs"</code> ", a " <code>"styles/app.css"</code> ", a "
+                <code>"coldforge.toml"</code> " and a distroless " <code>"Dockerfile"</code> "."
+            </p>
+
+            <h3 id="new-flags">"Islands, SQLite and Tailwind"</h3>
+            <ul>
+                <li><code>"--islands"</code> " adds an " <code>"islands/"</code> " crate with a " <code>"Counter"</code> " that the home page renders, and sets up the build with the " <code>"build-islands"</code> " feature. The Dockerfile adds the wasm target. The command prints the " <code>"rustup target add wasm32-unknown-unknown"</code> " line to run once. See " <a href={Route::DocsIslands}>"Islands"</a> "."</li>
+                <li><code>"--db sqlite"</code> " adds " <code>"sqlx"</code> " (an exact version, with runtime-checked queries), a " <code>"migrations/"</code> " folder that runs at startup, the connection pool in " <code>"AppState"</code> ", a page that reads a table and an action that writes it. See " <a href={format!("{}#database", Route::DocsConfiguration)}>"Configuration"</a> "."</li>
+                <li>"Together, the notes page also shows the counter."</li>
+                <li>"Tailwind is not a flag. Put " <code>"@import \"tailwindcss\";"</code> " in a stylesheet under " <code>"styles/"</code> ", and Coldforge compiles it with Tailwind's standalone CLI, with no Node. See " <a href={format!("{}#styles", Route::DocsConfiguration)}>"Styles and Tailwind"</a> "."</li>
+            </ul>
 
             <h2 id="dev">"coldforge dev"</h2>
             <p>
-                "Builds and runs the app, then watches app/, src/, public/, Cargo.toml and "
-                "build.rs. On save it rebuilds, restarts the server and reloads every open tab."
+                "Builds and runs the app, then watches app/, src/, public/, styles/, islands/, "
+                "Cargo.toml, coldforge.toml and build.rs. On save it rebuilds, restarts the server and "
+                "reloads every open tab."
             </p>
             <Code lang={Lang::Plain} file="Terminal" code={DEV} />
             <ul>
@@ -90,7 +114,10 @@ fn page() -> View {
             <h2 id="routes">"coldforge routes"</h2>
             <p>
                 "Prints every URL the app answers: pages, handlers from route.rs, and the stable "
-                "URL of each server action, with the file each one comes from."
+                "URL of each server action, with the file each one comes from. The "
+                <code>"error.rs"</code> " and " <code>"not_found.rs"</code> " pages are listed too, "
+                "each with the URLs it covers: " <code>"/rooms/*"</code> " is everything under "
+                <code>"/rooms/"</code> " that no route takes."
             </p>
             <Code lang={Lang::Plain} file="Terminal" code={ROUTES} />
         </DocPage>

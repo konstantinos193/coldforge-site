@@ -79,6 +79,12 @@ fn page() -> View {
                     "then reads and discards whatever the client still sends until the client "
                     "closes, and only then closes the socket."
                 </p>
+                <ul class="facts">
+                    <li><strong class="accent">"2 s"</strong><span>"the most the server keeps reading after its answer"</span></li>
+                    <li><strong class="accent">"1 MiB"</strong><span>"the most it reads and discards"</span></li>
+                    <li><strong>"12 s"</strong><span>"the longest a silent client can hold a connection slot, up from 10 s"</span></li>
+                    <li><strong>"5 of 5"</strong><span>"runs the new test failed without the change"</span></li>
+                </ul>
                 <ul>
                     <li>"It is bounded: 2 seconds and 1 MiB at most."</li>
                     <li>"The connection keeps its slot until it closes, so the connection limit still counts every open socket. A silent client can hold a slot for 12 seconds instead of 10."</li>
@@ -106,6 +112,32 @@ fn page() -> View {
                     "tests pin the keys, the token tags and a sealed session cookie to the "
                     "exact bytes the old versions produced, so nobody is signed out by the update."
                 </p>
+
+                <figure class="figure">
+                    <div class="figure-visual">
+                        <div class="pinned">
+                            <div class="pinned-row">
+                                <span class="paths-label">"the keys"</span>
+                                <div class="flow-step">"bytes from 0.0.3"</div>
+                                <span class="pinned-eq">"="</span>
+                                <div class="flow-step accent">"bytes from 0.0.4"</div>
+                            </div>
+                            <div class="pinned-row">
+                                <span class="paths-label">"the CSRF token tags"</span>
+                                <div class="flow-step">"bytes from 0.0.3"</div>
+                                <span class="pinned-eq">"="</span>
+                                <div class="flow-step accent">"bytes from 0.0.4"</div>
+                            </div>
+                            <div class="pinned-row">
+                                <span class="paths-label">"a sealed session cookie"</span>
+                                <div class="flow-step">"bytes from 0.0.3"</div>
+                                <span class="pinned-eq">"="</span>
+                                <div class="flow-step accent">"bytes from 0.0.4"</div>
+                            </div>
+                        </div>
+                    </div>
+                    <figcaption>"What the new tests pin. Each one holds the output of the new crate versions to the exact bytes the old versions produced, so a session made before the upgrade still opens after it."</figcaption>
+                </figure>
 
                 <h2 id="rust-1-91">"Rust 1.91 or newer"</h2>
                 <p>
