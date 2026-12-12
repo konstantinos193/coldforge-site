@@ -6,7 +6,7 @@ use coldforge::prelude::*;
 use crate::{GITHUB, Route};
 
 /// When this page last matched ROADMAP.md on `main`.
-const UPDATED: &str = "8 December 2026";
+const UPDATED: &str = "13 December 2026";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Status {
@@ -52,7 +52,7 @@ const MILESTONES: [Milestone; 9] = [
             change, and the way HTML is written inside Rust.",
         done: &[
             "Tests, formatting and lint checks run on Linux, Windows and macOS for every change.",
-            "Works with Rust 1.91 and newer.",
+            "Works with Rust 1.100 and newer.",
             "HTML is written with a view! macro that looks like JSX.",
             "Licensed MIT or Apache-2.0, at your option.",
         ],
@@ -86,10 +86,10 @@ const MILESTONES: [Milestone; 9] = [
             "Forgery (CSRF) protection on every form, with no switch to turn it off.",
             "Field errors and the visitor's input kept when a form is sent back.",
             "Typed redirects after a form, which cannot send visitors to another site by accident.",
+            "Clear compiler messages for a form action written as a string, and for an action outside app/.",
+            "The upload limit is yours to set, in coldforge.toml or the environment.",
         ],
-        left: &[
-            "Clearer compiler messages for a few mistakes (issues #19 and #20).",
-        ],
+        left: &[],
     },
     Milestone {
         id: "M3",
@@ -97,7 +97,7 @@ const MILESTONES: [Milestone; 9] = [
         status: Status::InProgress,
         summary: "Small interactive parts of a page, like a counter or a form, that run in the \
             browser while the rest of the page stays plain HTML. Islands work today: they can \
-            wait to load, and call server actions.",
+            wait to load, call server actions, and show, hide and repeat parts of the page.",
         done: &[
             "Signals: values that update the page when they change.",
             "#[island] components, rendered on the server and brought to life in the browser \
@@ -107,13 +107,19 @@ const MILESTONES: [Milestone; 9] = [
             "Load each island when it scrolls into view, when the browser is idle, or on first use.",
             "Call a server action from an island, with the types checked by the compiler. The \
              same form still works with JavaScript off.",
+            "Parts of an island that show, hide and repeat: views from closures, and lists kept \
+             in step by key, so a row that moves keeps its state.",
+            "Any form is sent without a page load when an island's script is on the page, with no \
+             island code.",
+            "coldforge new --islands starts a project with islands set up.",
+            "A smaller download: the example's islands went from 58.8 KB to 49.9 KB compressed, \
+             lists included, against a 60 KB budget.",
+            "JavaScript from an island, inline or from a file.",
         ],
         left: &[
-            "A smaller download: the example's islands are 59 KB compressed, close to the 60 KB \
-             budget.",
-            "Parts of an island that appear, disappear or repeat as a list.",
-            "Any form sent without a page load, with no island code.",
-            "coldforge new with islands set up.",
+            "Smaller still: panic messages and the allocator are most of what is left to cut.",
+            "A way to opt one form out of being sent without a page load, and page head changes \
+             other than the title.",
         ],
     },
     Milestone {
@@ -142,6 +148,7 @@ const MILESTONES: [Milestone; 9] = [
         done: &[
             "error.rs and not_found.rs pages, each for its folder and everything below it.",
             "A server error never shows its cause to visitors.",
+            "coldforge routes lists these pages and the URLs each one covers.",
         ],
         left: &[
             "loading.rs and streaming: send the page at once, slow parts when they are ready.",
@@ -179,16 +186,47 @@ const MILESTONES: [Milestone; 9] = [
         summary: "The first release meant for real use: one file to deploy with everything \
             inside, full docs, and an API that stops changing every week.",
         done: &[
-            "Early crates on crates.io (0.0.4), and cargo install coldforge-cli works.",
+            "Early crates on crates.io (0.0.5), and cargo install coldforge-cli works.",
             "This website, built with Coldforge.",
             "Every file embedded in the app binary, and a ready-made Dockerfile from coldforge new.",
+            "A database starter, coldforge new --db sqlite, and Tailwind CSS without Node.",
         ],
         left: &["Release 0.1."],
     },
 ];
 
 /// Shipped work, newest first: date, what it is, a link to read more.
-const SHIPPED: [(&str, &str, &str); 16] = [
+const SHIPPED: [(&str, &str, &str); 22] = [
+    (
+        "13 Dec",
+        "Version 0.0.5 on crates.io: lists in islands, SQLite and Tailwind, a security audit",
+        "/blog/coldforge-0-0-5",
+    ),
+    (
+        "13 Dec",
+        "Nine fixes from an audit against Next.js advisory classes",
+        "/blog/coldforge-0-0-5#security",
+    ),
+    (
+        "13 Dec",
+        "Islands show, hide and repeat parts of the page",
+        "/docs/islands#structure",
+    ),
+    (
+        "13 Dec",
+        "A smaller islands download, and forms sent without a page load",
+        "/blog/coldforge-0-0-5#bundle",
+    ),
+    (
+        "13 Dec",
+        "coldforge new --islands and --db sqlite, and Tailwind without Node",
+        "/blog/coldforge-0-0-5#new-flags",
+    ),
+    (
+        "13 Dec",
+        "A configurable upload limit, clearer compile errors and error pages in coldforge routes",
+        "/blog/coldforge-0-0-5#smaller-changes",
+    ),
     (
         "8 Dec",
         "Version 0.0.4 on crates.io: every dependency current, Rust 1.91",
@@ -256,21 +294,10 @@ const SHIPPED: [(&str, &str, &str); 16] = [
 ];
 
 /// What a real app still needs, outside the milestones.
-const BEFORE_FIRST_APP: [&str; 4] = [
-    "A database starter: coldforge new with SQLite, sqlx and migrations.",
-    "Tailwind CSS without Node.",
+const BEFORE_FIRST_APP: [&str; 3] = [
+    "Content hashes for files in public/.",
     "Rate limits you can set per app in coldforge.toml.",
     "Sessions you can revoke from the server, and certificates that reload without a restart.",
-];
-
-/// Open issues for newcomers: number, title, label.
-const HELP_WANTED: [(u32, &str, &str); 6] = [
-    (17, "List error and not-found pages in coldforge routes", "Good first issue"),
-    (18, "Make the 10 MB upload limit configurable", "Good first issue"),
-    (19, "A clear error for a form action written as a string", "Good first issue"),
-    (20, "An action outside app/ compiles but answers 404", "Help wanted"),
-    (21, "coldforge new with SQLite and sqlx", "Help wanted"),
-    (22, "Tailwind through the standalone CLI, no Node", "Help wanted"),
 ];
 
 /// Out of scope for 0.1, so nobody waits for them.
@@ -302,7 +329,7 @@ fn page() -> View {
             </p>
 
             <div class="stats">
-                <div><strong>"0.0.4"</strong><span>"on crates.io"</span></div>
+                <div><strong>"0.0.5"</strong><span>"on crates.io"</span></div>
                 <div><strong>{done} " of " {MILESTONES.len()}</strong><span>"milestones done"</span></div>
                 <div><strong>{active}</strong><span>"in progress"</span></div>
             </div>
@@ -313,10 +340,12 @@ fn page() -> View {
                 "A server-rendered website or app in Rust, shipped as one binary: pages and "
                 "layouts from folders, forms that work without JavaScript, sign-in with "
                 "sessions, file uploads, error pages and HTTPS, with a config file and a "
-                "Dockerfile to deploy it. Pages send no JavaScript unless they use an island."
+                "Dockerfile to deploy it. Start with islands or a SQLite database from "
+                <code>"coldforge new"</code> ", and style it with Tailwind, no Node needed. Pages "
+                "send no JavaScript unless they use an island."
             </p>
             <p>
-                "Not there yet: streaming, caching, a database starter and a stable API. "
+                "Not there yet: streaming, caching and a stable API. "
                 <a href={Route::Docs}>"Start with the docs"</a> ", or see "
                 <a href={Route::Compare}>"which Rust framework to use until then"</a> "."
             </p>
@@ -365,24 +394,6 @@ fn page() -> View {
             <p>"Work outside the milestones that a production app needs, being done alongside islands:"</p>
             <ul class="checks">
                 {BEFORE_FIRST_APP.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
-            </ul>
-
-            <h2 id="help">"Help wanted"</h2>
-            <p>
-                "These are open on GitHub and a good way in. Read "
-                <a href={format!("{GITHUB}/blob/main/CONTRIBUTING.md")}>"CONTRIBUTING.md"</a>
-                " first."
-            </p>
-            <ul class="issues">
-                {HELP_WANTED.iter().map(|(number, title, label)| view! {
-                    <li>
-                        <a href={format!("{GITHUB}/issues/{number}")}>
-                            <span class="issue-number">"#" {*number}</span>
-                            <span>{*title}</span>
-                        </a>
-                        <span class="tag">{*label}</span>
-                    </li>
-                }).collect::<Vec<_>>()}
             </ul>
 
             <h2 id="not-planned">"Not planned for 0.1"</h2>

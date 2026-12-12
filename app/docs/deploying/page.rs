@@ -48,7 +48,10 @@ fn page() -> View {
             <p>
                 "Build on the same operating system and CPU type as the server, or cross-compile "
                 "for it. " <code>"coldforge build"</code> " runs " <code>"cargo build --release"</code>
-                ", so a plain cargo build works too. A generated Dockerfile is planned for v0.1."
+                ", so a plain cargo build works too. " <code>"coldforge new"</code> " also writes a Dockerfile. "
+                "It builds the app from its lockfile, so commit " <code>"Cargo.lock"</code>
+                " first, and runs it as a non-root user in a distroless image with "
+                <code>"COLDFORGE_ENV=production"</code> " set."
             </p>
 
             <h2 id="run">"Run it"</h2>
@@ -72,6 +75,11 @@ fn page() -> View {
                 "itself with the " <code>"tls"</code> " feature. Both are in "
                 <a href={Route::DocsEncryption}>"Post-quantum HTTPS"</a> "."
             </p>
+            <ul>
+                <li>"The plain port speaks HTTP/1.1 only, not HTTP/2 without TLS (h2c), so have the proxy talk HTTP/1.1 to the app."</li>
+                <li>"Every answer with a status of 400 or more carries " <code>"Cache-Control: no-store"</code> " unless your app sets its own, so a proxy does not cache errors."</li>
+                <li>"An SVG file from " <code>"public/"</code> " is served with a " <code>"Content-Security-Policy"</code> " that sandboxes it, so opening it directly cannot run script on your site's origin."</li>
+            </ul>
 
             <h2 id="shutdown">"Restarts and shutdown"</h2>
             <p>
@@ -97,7 +105,7 @@ fn page() -> View {
             <ul>
                 <li>"Build with " <code>"--release"</code> "."</li>
                 <li>"Set " <code>"COLDFORGE_SECRET"</code> " to 32 or more random characters, the same on every instance."</li>
-                <li>"Set " <code>"HOST"</code> " and " <code>"PORT"</code> " for your setup. All three are explained under " <a href={Route::DocsConfiguration}>"environment variables"</a> "."</li>
+                <li>"Set " <code>"HOST"</code> " and " <code>"PORT"</code> " for your setup. The settings are explained under " <a href={Route::DocsConfiguration}>"configuration"</a> "."</li>
                 <li>"Terminate TLS with post-quantum key exchange and forward the protocol header."</li>
                 <li>"Install a tracing subscriber so errors reach your logs."</li>
             </ul>

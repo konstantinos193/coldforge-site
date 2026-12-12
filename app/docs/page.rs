@@ -23,14 +23,17 @@ const STRUCTURE: &[TreeRow] = &[
     (0, "my-app", true, false),
     (1, "app", true, false),
     (2, "layout.rs", false, false),
+    (2, "not_found.rs", false, false),
     (2, "page.rs", false, true),
-    (1, "public", true, false),
-    (2, "styles.css", false, false),
     (1, "src", true, false),
     (2, "lib.rs", false, false),
     (2, "main.rs", false, false),
+    (1, "styles", true, false),
+    (2, "app.css", false, false),
     (1, "build.rs", false, false),
     (1, "Cargo.toml", false, false),
+    (1, "coldforge.toml", false, false),
+    (1, "Dockerfile", false, false),
 ];
 
 const LIB: &str = "coldforge::app!();";
@@ -68,7 +71,7 @@ fn page() -> View {
 
             <h2 id="requirements">"Requirements"</h2>
             <ul>
-                <li>"Rust 1.91 or newer (edition 2024)."</li>
+                <li>"Rust 1.100 or newer (edition 2024)."</li>
                 <li>"Linux, macOS or Windows. CI runs on all three."</li>
             </ul>
 
@@ -77,6 +80,11 @@ fn page() -> View {
 
             <h2 id="create">"Create a project"</h2>
             <Code lang={Lang::Shell} file="Terminal" code={CREATE} />
+            <p>
+                "Add " <code>"--islands"</code> " for a project with a Rust island already set up, "
+                "or " <code>"--db sqlite"</code> " for one with a database. They combine. The "
+                <a href={Route::DocsCli}>"CLI page"</a> " lists what each one writes."
+            </p>
             <p>
                 "Open " <code>"http://127.0.0.1:3000"</code> ". Edit " <code>"app/page.rs"</code>
                 " and save: " <code>"coldforge dev"</code> " rebuilds, restarts the server and "
@@ -90,7 +98,9 @@ fn page() -> View {
             <FileTree rows={STRUCTURE} url="/" />
             <ul>
                 <li><code>"app/"</code> " holds the routes. Each folder is a URL segment."</li>
-                <li><code>"public/"</code> " holds static files, served from the root URL."</li>
+                <li><code>"styles/"</code> " holds CSS. Every file in it is joined into one stylesheet that every page links, under a hashed URL that is cached for a year."</li>
+                <li><code>"public/"</code> " is where static files go, if you have any. They are served from the root URL."</li>
+                <li><code>"coldforge.toml"</code> " holds the " <a href={Route::DocsConfiguration}>"settings"</a> ", and the " <code>"Dockerfile"</code> " builds the app from its lockfile into a small image."</li>
                 <li><code>"build.rs"</code> " turns app/ into Rust code at build time."</li>
             </ul>
             <p>
