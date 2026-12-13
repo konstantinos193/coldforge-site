@@ -7,7 +7,7 @@ use crate::Route;
 use crate::_components::ui::*;
 
 /// The day the versions and descriptions below were last checked.
-const CHECKED: &str = "10 December 2026";
+const CHECKED: &str = "13 December 2026";
 
 /// One row: name, home, what it is, what to pick it for, latest stable version.
 type Row = (&'static str, &'static str, &'static str, &'static str, &'static str);
@@ -25,7 +25,7 @@ const FRAMEWORKS: [Row; 8] = [
         "https://actix.rs",
         "A web framework with its own middleware and WebSockets",
         "APIs and real-time services",
-        "4.22.0",
+        "4.23.0",
     ),
     (
         "Rocket",
@@ -110,7 +110,9 @@ fn page() -> View {
                 <h2 id="api">"For an API: Axum or Actix Web"</h2>
                 <p>
                     "If your server answers JSON and something else draws the interface, you need "
-                    "a router, extractors and middleware, and both have them. Axum shares its "
+                    "a router, extractors and middleware, and both have them ("
+                    <a href={Route::CompareAxumVsActixWeb}>"Axum vs Actix Web"</a>
+                    " compares them in detail). Axum shares its "
                     "middleware with the rest of the Tower ecosystem, which is why Loco, "
                     "Coldforge and the server side of Dioxus are built on it. A framework "
                     "for pages adds nothing here: "
@@ -122,7 +124,9 @@ fn page() -> View {
                     "An editor, a dashboard or anything that reacts to every click wants its "
                     "state in the browser. Leptos does that with fine-grained signals compiled "
                     "to WebAssembly, and can render on the server first. Dioxus does it too, and "
-                    "ships the same code to desktop and mobile. We wrote up "
+                    "ships the same code to desktop and mobile: "
+                    <a href={Route::CompareLeptosVsDioxus}>"Leptos vs Dioxus"</a>
+                    " puts them side by side. We also wrote up "
                     <a href={Route::CompareLeptos}>"Coldforge vs Leptos"</a> " in detail."
                 </p>
 

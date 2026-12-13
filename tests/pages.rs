@@ -16,7 +16,7 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 25] = [
+const PAGES: [(Route, &str); 27] = [
     (Route::Home, "in one Rust binary"),
     (Route::Home, "not affiliated with or endorsed by Vercel"),
     (
@@ -39,6 +39,8 @@ const PAGES: [(Route, &str); 25] = [
     (Route::CompareAxum, "<h1>Coldforge vs Axum</h1>"),
     (Route::CompareLeptos, "<h1>Coldforge vs Leptos</h1>"),
     (Route::CompareNextjs, "<h1>Coldforge vs Next.js</h1>"),
+    (Route::CompareAxumVsActixWeb, "<h1>Axum vs Actix Web</h1>"),
+    (Route::CompareLeptosVsDioxus, "<h1>Leptos vs Dioxus</h1>"),
     (Route::Roadmap, "<h1>Roadmap</h1>"),
     (Route::Roadmap, "3 of 9"),
     (Route::Blog, "<h1>Blog</h1>"),

@@ -34,7 +34,7 @@ pub struct Page {
 }
 
 /// Every indexable page, in the order of the docs.
-pub const PAGES: [Page; 22] = [
+pub const PAGES: [Page; 24] = [
     Page {
         route: Route::Home,
         heading: "Coldforge",
@@ -169,6 +169,20 @@ pub const PAGES: [Page; 22] = [
         section: "Compare",
         description: "Looking for a Next.js alternative in Rust? Coldforge has app folders, \
             layouts and server actions in one binary, without Node. What you gain and give up.",
+    },
+    Page {
+        route: Route::CompareAxumVsActixWeb,
+        heading: "Axum vs Actix Web",
+        title: "Axum vs Actix Web (2026): choosing a Rust web framework",
+        section: "Compare",
+        description: "Axum and Actix Web side by side: routing, Tower or Actix middleware,             state, WebSockets, HTTPS and testing, with the same handler in both.",
+    },
+    Page {
+        route: Route::CompareLeptosVsDioxus,
+        heading: "Leptos vs Dioxus",
+        title: "Leptos vs Dioxus (2026): choosing a Rust UI framework",
+        section: "Compare",
+        description: "Leptos and Dioxus compared: signals or a virtual DOM, web only or             desktop and mobile too, server rendering, tooling and the same counter in both.",
     },
     Page {
         route: Route::Roadmap,

@@ -75,6 +75,10 @@ fn page() -> View {
                     <li>"You need a community, examples and libraries today."</li>
                     <li>"You want to run on Actix Web, or without a server at all."</li>
                 </ul>
+                <p>
+                    "If the app must also run on desktop or phones, look at Dioxus: "
+                    <a href={Route::CompareLeptosVsDioxus}>"we put Leptos and Dioxus side by side"</a> "."
+                </p>
 
                 <h2 id="choose-coldforge">"Choose Coldforge if"</h2>
                 <ul>
