@@ -109,6 +109,8 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                             <a href={Route::CompareAxum}>"Coldforge vs Axum"</a>
                             <a href={Route::CompareLeptos}>"Coldforge vs Leptos"</a>
                             <a href={Route::CompareNextjs}>"Coldforge vs Next.js"</a>
+                            <a href={Route::CompareAxumVsActixWeb}>"Axum vs Actix Web"</a>
+                            <a href={Route::CompareLeptosVsDioxus}>"Leptos vs Dioxus"</a>
                         </div>
                         <div class="footer-col">
                             <h2>"Project"</h2>

@@ -109,6 +109,11 @@ fn page() -> View {
                     <li>"You already have a template setup you like, and few forms."</li>
                     <li>"You need an API that will not change under you. Coldforge is pre-alpha; Axum is used everywhere."</li>
                 </ul>
+                <p>
+                    "Still choosing the router itself? "
+                    <a href={Route::CompareAxumVsActixWeb}>"How Axum and Actix Web differ"</a>
+                    ", from middleware to tests."
+                </p>
 
                 <h2 id="switch">"When to try Coldforge"</h2>
                 <ul>
