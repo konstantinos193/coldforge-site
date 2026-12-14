@@ -162,6 +162,24 @@ fn page() -> View {
                 <code>"Metadata::new().stylesheet(\"/rooms.css\")"</code> "."
             </p>
             <p>
+                "The bundle is served from " <code>"/_cf/"</code> ", so relative URLs in it are "
+                "rewritten as if " <code>"styles/"</code> " were the site root. In "
+                <code>"styles/pages/card.css"</code> ", " <code>"url(../images/card.png)"</code>
+                " becomes " <code>"/images/card.png"</code> ", the file at "
+                <code>"public/images/card.png"</code> ". A URL that starts with " <code>"/"</code>
+                ", has a scheme such as " <code>"https:"</code> " or " <code>"data:"</code>
+                ", or is only a " <code>"#fragment"</code> " is left as it is."
+            </p>
+            <p>
+                "Browsers only read " <code>"@import"</code> " before every other rule, so the "
+                "imports at the top of each file move to the top of the bundle, in file order. "
+                "A relative " <code>"@import"</code> " is a build error: every file in "
+                <code>"styles/"</code> " is in the bundle already, and a file in "
+                <code>"public/"</code> " is imported from the site root, like "
+                <code>"@import \"/print.css\";"</code> ". A Tailwind directive inside a CSS "
+                "comment does not count."
+            </p>
+            <p>
                 "A stylesheet that imports Tailwind is compiled at build time by Tailwind's "
                 "standalone CLI, with no Node. Its output takes the file's place in the bundle, "
                 "minified in release builds."

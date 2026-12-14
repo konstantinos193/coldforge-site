@@ -112,11 +112,12 @@ fn page() -> View {
             </p>
             <ul>
                 <li>"The request has the same URL, method and fields as the native post, as multipart when the form says so, with the same cookies. Redirects are followed."</li>
-                <li>"The answer replaces the body and the title, and the islands in the new body start. The WebAssembly is not fetched again."</li>
+                <li>"The answer replaces the body, the title, the description, the canonical URL, Open Graph tags and stylesheets. New stylesheets load before the body is swapped. The islands in the new body start; the WebAssembly is not fetched again."</li>
                 <li>"After " <code>"Invalid"</code> ", the address and the scroll position stay, and the first field marked " <code>"aria-invalid"</code> " gets focus. After a redirect, the address becomes the final URL and the page scrolls to the top."</li>
-                <li>"A network error, an answer that is not HTML, or a 403 or 413 sends the form natively instead, with the pressed button's name and value. A second submit while one is in flight is ignored."</li>
+                <li>"A network error, an answer that is not HTML, or a 403 or 413 sends the form natively instead, with the pressed button's name and value."</li>
+                <li>"A form that is sending has " <code>"aria-busy=\"true\""</code> ", and submitting it again does nothing, so a double click posts once. Other forms on the page can still be sent; the answer to the last one submitted becomes the page."</li>
                 <li>"A submit that an island already handled is left alone. Back and forward across pages the script swapped in reload the page for that address."</li>
-                <li>"Not yet: an opt-out for a single form, and changes in " <code>"<head>"</code> " other than the title."</li>
+                <li>"Not yet: an opt-out for a single form."</li>
             </ul>
 
             <h2 id="validation">"Validation"</h2>
