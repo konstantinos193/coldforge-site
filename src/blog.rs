@@ -19,12 +19,24 @@ pub struct Post {
 }
 
 /// Every post, newest first.
-pub const POSTS: [Post; 5] = [
+pub const POSTS: [Post; 7] = [
     Post {
         route: Route::BlogColdforge007,
         published: "2026-12-14",
         date: "14 December 2026",
         tile: "0.0.7",
+    },
+    Post {
+        route: Route::BlogStreamingMeasured,
+        published: "2026-12-14",
+        date: "14 December 2026",
+        tile: "Stream",
+    },
+    Post {
+        route: Route::BlogPagesWithoutJavascript,
+        published: "2026-12-14",
+        date: "14 December 2026",
+        tile: "0 KB",
     },
     Post {
         route: Route::BlogColdforge006,
@@ -162,11 +174,27 @@ mod tests {
 
     #[test]
     fn rss_dates_name_the_month() {
-        assert_eq!(POSTS[0].rfc822(), "14 Dec 2026 00:00:00 GMT");
-        assert_eq!(POSTS[1].rfc822(), "14 Dec 2026 00:00:00 GMT");
-        assert_eq!(POSTS[2].rfc822(), "13 Dec 2026 00:00:00 GMT");
-        assert_eq!(POSTS[3].rfc822(), "08 Dec 2026 00:00:00 GMT");
-        assert_eq!(POSTS[4].rfc822(), "07 Dec 2026 00:00:00 GMT");
+        let date = |route| post(&route).map(Post::rfc822);
+        assert_eq!(
+            date(Route::BlogColdforge007).as_deref(),
+            Some("14 Dec 2026 00:00:00 GMT")
+        );
+        assert_eq!(
+            date(Route::BlogColdforge006).as_deref(),
+            Some("14 Dec 2026 00:00:00 GMT")
+        );
+        assert_eq!(
+            date(Route::BlogColdforge005).as_deref(),
+            Some("13 Dec 2026 00:00:00 GMT")
+        );
+        assert_eq!(
+            date(Route::BlogColdforge004).as_deref(),
+            Some("08 Dec 2026 00:00:00 GMT")
+        );
+        assert_eq!(
+            date(Route::BlogColdforge003).as_deref(),
+            Some("07 Dec 2026 00:00:00 GMT")
+        );
     }
 
     #[test]
