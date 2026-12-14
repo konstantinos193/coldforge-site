@@ -6,7 +6,9 @@ use crate::_components::ui::*;
 const TOC: &[(&str, &str)] = &[
     ("await", "Stream slow parts"),
     ("how-streaming", "How a page streams"),
+    ("loading", "Show a loading view"),
     ("page-cache", "Cache a page"),
+    ("static", "Static pages"),
     ("data-cache", "Cache data"),
     ("revalidate", "Revalidate by tag"),
     ("what-is-kept", "What is kept"),
@@ -27,6 +29,27 @@ async fn page(Path(id): Path<u32>, State(state): State<AppState>) -> Result<View
 async fn availability(state: AppState, id: u32) -> View {
     let free = state.free_nights(id).await;
     view! { <p>{free} " of 30 nights free."</p> }
+}"#;
+
+const LOADING: &str = r#"use coldforge::prelude::*;
+
+#[page]
+fn loading() -> View {
+    view! { <p class="loading">"Adding up the month..."</p> }
+}"#;
+
+const STATIC: &str = r#"#[page(static)]
+fn page() -> View {
+    view! {
+        <h1>"About"</h1>
+        <p>"Rendered once, when the server starts."</p>
+    }
+}
+
+// Kept until an action calls revalidate_tag("docs").
+#[page(static(tags = ["docs"]))]
+async fn page(State(state): State<AppState>) -> View {
+    view! { <article>{state.handbook().await}</article> }
 }"#;
 
 const PAGE_CACHE: &str = r#"#[page(cache(revalidate = "60s", tags = ["rooms"]))]
@@ -64,9 +87,10 @@ fn page() -> View {
             next={Some((Route::DocsTesting, "Testing"))}>
             <p class="lede">
                 "A page does not have to wait for its slowest part. " <code>"<Await>"</code>
-                " sends the page at once and streams slow parts in as they finish. Pages and "
-                "data that do not change on every request can be kept in memory, and dropped "
-                "by tag when they do change."
+                " sends the page at once and streams slow parts in as they finish, and a "
+                <code>"loading.rs"</code> " shows while a slow page renders. Pages and data that "
+                "do not change on every request can be kept in memory, and dropped by tag when "
+                "they do change."
             </p>
 
             <h2 id="await">"Stream slow parts"</h2>
@@ -89,7 +113,21 @@ fn page() -> View {
                 <li>"A part handles its own errors: it can no longer change the status. A part that panics renders nothing and is logged."</li>
                 <li>"A streamed page is sent " <code>"private, no-store"</code> ", without compression, and with " <code>"X-Accel-Buffering: no"</code> " so nginx passes it through. In production the request deadline covers the whole body; parts still running then keep their fallbacks."</li>
                 <li>"Islands inside a part hydrate. An " <a href={format!("{}#fetch", Route::DocsActions)}>"<ActionForm> sent without a page load"</a> " puts the parts of the page it gets back in place too."</li>
-                <li>"Streaming needs JavaScript: without it, readers see the fallbacks. There is no " <code>"loading.rs"</code> " yet."</li>
+                <li>"Streaming needs JavaScript: without it, readers see the fallbacks."</li>
+            </ul>
+
+            <h2 id="loading">"Show a loading view"</h2>
+            <p>
+                "A " <code>"loading.rs"</code> " in a folder is shown where the folder's page goes "
+                "while that page is still rendering. It holds a " <code>"#[page]"</code> " function, "
+                "and covers every page in the folder and below it."
+            </p>
+            <Code file="app/report/loading.rs" code={LOADING} />
+            <ul>
+                <li>"The page, and any layouts below the " <code>"loading.rs"</code> " folder, render alongside the layouts above it, every " <code>"metadata()"</code> " and the loading view. A page that is done by then is sent whole, without the loading view."</li>
+                <li>"Otherwise the layouts are sent at once with the loading view in the page's place, and the page follows in the same response, as an " <a href="#await">"<Await>"</a> " part. The head is complete in the first chunk: the page's own title is in it."</li>
+                <li>"A failure before the first byte keeps its status and " <a href={format!("{}#errors", Route::DocsRouting)}>"error page"</a> ". After it, the nearest " <code>"error.rs"</code> " or " <code>"not_found.rs"</code> " is shown in the page's place and marked " <code>"noindex"</code> ", and a redirect is followed in the browser."</li>
+                <li><code>"coldforge routes"</code> " lists each " <code>"loading.rs"</code> " with the URLs it covers."</li>
             </ul>
 
             <h2 id="page-cache">"Cache a page"</h2>
@@ -104,6 +142,19 @@ fn page() -> View {
                 <li>"The key is the path and the query string. " <code>"HEAD"</code> " is answered from the " <code>"GET"</code> "'s copy, and requests with " <code>"Authorization"</code> " skip the cache."</li>
                 <li>"Visitors who arrive while a page renders for the first time wait for that one render."</li>
                 <li>"The " <code>"x-coldforge-cache"</code> " header says " <code>"hit"</code> ", " <code>"miss"</code> " or " <code>"stale"</code> "."</li>
+            </ul>
+
+            <h2 id="static">"Static pages"</h2>
+            <p>
+                <code>"#[page(static)]"</code> " keeps a page in memory until a tag drops it. It is "
+                "never stale. Give it " <code>"tags"</code> " to drop it from an action with "
+                <a href="#revalidate"><code>"revalidate_tag"</code></a> "."
+            </p>
+            <Code file="app/about/page.rs" code={STATIC} />
+            <ul>
+                <li>"Static pages without parameters are rendered by " <code>"serve()"</code> " once the port is open, before the first request: even the first visitor gets the copy. A page that fails then is logged, and renders on its first visit."</li>
+                <li>"A static page with parameters, such as " <code>"app/rooms/[id]/page.rs"</code> ", is rendered on each URL's first visit, then kept."</li>
+                <li>"The rules in " <a href="#what-is-kept">"What is kept"</a> " apply: a page that is not a " <code>"200"</code> " or that showed a visitor's session is not kept."</li>
             </ul>
 
             <h2 id="data-cache">"Cache data"</h2>
@@ -129,8 +180,9 @@ fn page() -> View {
 
             <h2 id="what-is-kept">"What is kept"</h2>
             <ul>
-                <li>"Never kept: answers other than " <code>"200"</code> ", answers that set a cookie or are " <code>"private"</code> ", " <code>"no-store"</code> " or " <code>"no-cache"</code> " (so streamed pages are not), bodies over 2 MiB, and pages that showed a visitor's own " <a href={Route::DocsSessions}>"session"</a> "."</li>
+                <li>"Never kept: answers other than " <code>"200"</code> ", answers that set a cookie or are " <code>"private"</code> ", " <code>"no-store"</code> " or " <code>"no-cache"</code> ", bodies over 2 MiB, and pages that showed a visitor's own " <a href={Route::DocsSessions}>"session"</a> "."</li>
                 <li>"A page that looked at the session of a visitor without one, such as a layout checking for a flash message, is kept for visitors without a session only, and sent with " <code>"Vary: Cookie"</code> "."</li>
+                <li>"A page with " <code>"<Await>"</code> " parts or a " <code>"loading.rs"</code> " is rendered whole for the cache: the visitor on a miss waits for its parts, and every later one gets the copy at once."</li>
                 <li>"Forms work on cached pages: each visitor gets their own CSRF token and page field, and the CSP nonce is new on every response."</li>
                 <li>"The cache is in the process: at most 10,000 entries and 64 MiB of pages. Each instance of the app has its own, and a restart empties it."</li>
             </ul>

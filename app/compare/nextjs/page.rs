@@ -21,8 +21,8 @@ const MAPPING: [(&str, &str); 9] = [
 /// What you give up: what Next.js has, and where Coldforge stands.
 const MISSING: [(&str, &str); 6] = [
     ("React and npm components", "Planned, not built. Islands are Rust"),
-    ("Streaming", "<Await> streams slow parts; no loading.rs yet"),
-    ("Caching and revalidation", "Pages and data in memory, by tag; one cache per instance"),
+    ("Streaming", "<Await> streams slow parts; loading.rs shows while a page renders"),
+    ("Caching and revalidation", "Pages and data in memory, by tag; static pages rendered at start; one cache per instance"),
     ("Image optimisation", "Not planned for 0.1"),
     ("Edge and serverless", "Not planned for 0.1"),
     ("Client-side navigation", "Links load the next page"),

@@ -34,7 +34,7 @@ pub struct Page {
 }
 
 /// Every indexable page, in the order of the docs.
-pub const PAGES: [Page; 26] = [
+pub const PAGES: [Page; 27] = [
     Page {
         route: Route::Home,
         heading: "Coldforge",
@@ -101,10 +101,10 @@ pub const PAGES: [Page; 26] = [
     Page {
         route: Route::DocsStreaming,
         heading: "Streaming and caching",
-        title: "Streaming with Await, and caching pages and data",
+        title: "Streaming with Await and loading.rs, and caching pages",
         section: "Building your app",
-        description: "Send a page at once and stream its slow parts with <Await>. Keep pages \
-            and data in memory with cache settings and cached(), and drop them by tag.",
+        description: "Stream slow parts with <Await>, show a loading.rs while a page renders, \
+            keep pages and data in memory, and render static pages at start.",
     },
     Page {
         route: Route::DocsTesting,
@@ -207,6 +207,14 @@ pub const PAGES: [Page; 26] = [
         section: "Project",
         description: "Release notes and news from Coldforge, the server-first Rust web \
             framework: what each version adds, with code, and how to upgrade.",
+    },
+    Page {
+        route: Route::BlogColdforge007,
+        heading: "Coldforge 0.0.7: loading.rs and static pages",
+        title: "Coldforge 0.0.7: loading.rs, and static pages built at start",
+        section: "Release",
+        description: "A loading.rs shows while a slow page renders, and the page follows in \
+            the same response. Static pages are rendered at start and kept until a tag drops them.",
     },
     Page {
         route: Route::BlogColdforge006,
