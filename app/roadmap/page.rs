@@ -151,9 +151,10 @@ const MILESTONES: [Milestone; 9] = [
             "coldforge routes lists these pages and the URLs each one covers.",
             "Streaming with <Await>: the page is sent at once, and slow parts follow in the \
              same response as they finish.",
+            "loading.rs: a folder's loading view inside its layouts while its page renders.",
         ],
         left: &[
-            "loading.rs: a folder's loading view while its page renders.",
+            "Slow parts written in place for readers without JavaScript.",
             "Let a not-found page see the address that was asked for.",
         ],
     },
@@ -178,9 +179,10 @@ const MILESTONES: [Milestone; 9] = [
         done: &[
             "Cache a page or a piece of data for a set time, or until a tag says it changed.",
             "Forms on cached pages keep each visitor's own CSRF token.",
+            "Static pages, rendered when the server starts and kept until a tag drops them.",
         ],
         left: &[
-            "Pages built once at compile time.",
+            "Pages built ahead of time into files, for a CDN.",
             "One cache shared by several instances of the app.",
         ],
     },
@@ -191,7 +193,7 @@ const MILESTONES: [Milestone; 9] = [
         summary: "The first release meant for real use: one file to deploy with everything \
             inside, full docs, and an API that stops changing every week.",
         done: &[
-            "Early crates on crates.io (0.0.6), and cargo install coldforge-cli works.",
+            "Early crates on crates.io (0.0.7), and cargo install coldforge-cli works.",
             "This website, built with Coldforge.",
             "Every file embedded in the app binary, and a ready-made Dockerfile from coldforge new.",
             "A database starter, coldforge new --db sqlite, and Tailwind CSS without Node.",
@@ -201,7 +203,17 @@ const MILESTONES: [Milestone; 9] = [
 ];
 
 /// Shipped work, newest first: date, what it is, a link to read more.
-const SHIPPED: [(&str, &str, &str); 25] = [
+const SHIPPED: [(&str, &str, &str); 27] = [
+    (
+        "14 Dec",
+        "Version 0.0.7 on crates.io: loading.rs and static pages",
+        "/blog/coldforge-0-0-7",
+    ),
+    (
+        "14 Dec",
+        "loading.rs, and static pages rendered when the server starts",
+        "/docs/streaming#loading",
+    ),
     (
         "14 Dec",
         "Version 0.0.6 on crates.io: streaming, caching and 26 fixes",
@@ -349,7 +361,7 @@ fn page() -> View {
             </p>
 
             <div class="stats">
-                <div><strong>"0.0.6"</strong><span>"on crates.io"</span></div>
+                <div><strong>"0.0.7"</strong><span>"on crates.io"</span></div>
                 <div><strong>{done} " of " {MILESTONES.len()}</strong><span>"milestones done"</span></div>
                 <div><strong>{active}</strong><span>"in progress"</span></div>
             </div>
@@ -363,10 +375,12 @@ fn page() -> View {
                 "Dockerfile to deploy it. Start with islands or a SQLite database from "
                 <code>"coldforge new"</code> ", and style it with Tailwind, no Node needed. Pages "
                 "send no JavaScript unless they use an island. Slow parts can stream in with "
-                <code>"<Await>"</code> ", and pages and data can be kept in memory."
+                <code>"<Await>"</code> ", a " <code>"loading.rs"</code> " shows while a slow page "
+                "renders, and pages and data can be kept in memory or rendered once at start."
             </p>
             <p>
-                "Not there yet: loading.rs, pages built ahead of time and a stable API. "
+                "Not there yet: pages built ahead of time into files, components from npm and a "
+                "stable API. "
                 <a href={Route::Docs}>"Start with the docs"</a> ", or see "
                 <a href={Route::Compare}>"which Rust framework to use until then"</a> "."
             </p>
