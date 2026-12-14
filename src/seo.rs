@@ -34,7 +34,7 @@ pub struct Page {
 }
 
 /// Every indexable page, in the order of the docs.
-pub const PAGES: [Page; 27] = [
+pub const PAGES: [Page; 29] = [
     Page {
         route: Route::Home,
         heading: "Coldforge",
@@ -215,6 +215,22 @@ pub const PAGES: [Page; 27] = [
         section: "Release",
         description: "A loading.rs shows while a slow page renders, and the page follows in \
             the same response. Static pages are rendered at start and kept until a tag drops them.",
+    },
+    Page {
+        route: Route::BlogStreamingMeasured,
+        heading: "Streaming HTML in Rust, measured",
+        title: "Streaming HTML in Rust, measured: 2.23 s to 0.10 s",
+        section: "Measured",
+        description: "A blog page with a slow comments API, three ways: blocking (2.23 s to first \
+            paint), streamed with <Await> (0.10 s) and cached (0.08 s).",
+    },
+    Page {
+        route: Route::BlogPagesWithoutJavascript,
+        heading: "Rust pages with no JavaScript, measured against Next.js",
+        title: "Rust pages with no JavaScript vs Next.js, measured",
+        section: "Measured",
+        description: "The same text page sends 449.6 KB of JavaScript in Next.js and none in \
+            Coldforge. With one button, the Coldforge button works 370 ms sooner on a slow phone.",
     },
     Page {
         route: Route::BlogColdforge006,

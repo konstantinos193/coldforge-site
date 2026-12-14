@@ -16,7 +16,7 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 30] = [
+const PAGES: [(Route, &str); 32] = [
     (Route::Home, "in one Rust binary"),
     (Route::Home, "not affiliated with or endorsed by Vercel"),
     (
@@ -48,6 +48,14 @@ const PAGES: [(Route, &str); 30] = [
     (
         Route::BlogColdforge007,
         "<h1>Coldforge 0.0.7: loading.rs and static pages</h1>",
+    ),
+    (
+        Route::BlogStreamingMeasured,
+        "<h1>Streaming HTML in Rust, measured</h1>",
+    ),
+    (
+        Route::BlogPagesWithoutJavascript,
+        "<h1>Rust pages with no JavaScript, measured against Next.js</h1>",
     ),
     (
         Route::BlogColdforge006,
