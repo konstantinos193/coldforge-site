@@ -162,6 +162,11 @@ fn page() -> View {
             </p>
             <FileTree rows={LAYOUT_TREE} url="/rooms" />
             <Code file="app/layout.rs" code={LAYOUT} />
+            <p>
+                "The page is sent once they have all finished. A part that is slower than the rest "
+                "can " <a href={Route::DocsStreaming}>"stream in after the page with Await"</a>
+                " instead of holding it back."
+            </p>
 
             <h2 id="typed-links">"Typed links and redirects"</h2>
             <p>
@@ -235,8 +240,10 @@ fn page() -> View {
             </p>
             <Code file="app/middleware.rs" code={MIDDLEWARE} />
             <p>
-                "Files in public/ get content types, ETags and conditional requests. Routes win "
-                "over files with the same path. Hidden files are skipped and symlinks rejected."
+                "Files in public/ get content types, ETags and conditional requests. A request "
+                "for a single byte range gets " <code>"206"</code> " and that part, so audio and "
+                "video can seek. Routes win over files with the same path. Hidden files are "
+                "skipped and symlinks rejected."
             </p>
             <Note>
                 <p>

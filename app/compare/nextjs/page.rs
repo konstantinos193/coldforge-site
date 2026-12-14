@@ -21,8 +21,8 @@ const MAPPING: [(&str, &str); 9] = [
 /// What you give up: what Next.js has, and where Coldforge stands.
 const MISSING: [(&str, &str); 6] = [
     ("React and npm components", "Planned, not built. Islands are Rust"),
-    ("Streaming", "In progress"),
-    ("Caching and revalidation", "Planned"),
+    ("Streaming", "<Await> streams slow parts; no loading.rs yet"),
+    ("Caching and revalidation", "Pages and data in memory, by tag; one cache per instance"),
     ("Image optimisation", "Not planned for 0.1"),
     ("Edge and serverless", "Not planned for 0.1"),
     ("Client-side navigation", "Links load the next page"),
@@ -101,13 +101,15 @@ fn page() -> View {
                     </table>
                 </div>
                 <p>
-                    "Progress on these is on " <a href={Route::Roadmap}>"the Coldforge roadmap"</a> "."
+                    "Progress on these is on " <a href={Route::Roadmap}>"the Coldforge roadmap"</a>
+                    ". The Coldforge side of Suspense and the data cache is "
+                    <a href={Route::DocsStreaming}>"<Await>, cached() and revalidate_tag"</a> "."
                 </p>
 
                 <h2 id="choose-next">"Choose Next.js if"</h2>
                 <ul>
                     <li>"Your team writes TypeScript, or you rely on React libraries."</li>
-                    <li>"You need streaming, caching and image handling now."</li>
+                    <li>"You need image handling, a cache shared by many servers, or pages built ahead of time now."</li>
                     <li>"You need something proven in production. Coldforge is pre-alpha."</li>
                 </ul>
 

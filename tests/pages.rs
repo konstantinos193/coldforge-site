@@ -16,7 +16,7 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 27] = [
+const PAGES: [(Route, &str); 29] = [
     (Route::Home, "in one Rust binary"),
     (Route::Home, "not affiliated with or endorsed by Vercel"),
     (
@@ -29,6 +29,7 @@ const PAGES: [(Route, &str); 27] = [
     (Route::DocsComponents, "<h1>Components</h1>"),
     (Route::DocsIslands, "<h1>Islands</h1>"),
     (Route::DocsActions, "<h1>Actions and forms</h1>"),
+    (Route::DocsStreaming, "<h1>Streaming and caching</h1>"),
     (Route::DocsTesting, "<h1>Testing</h1>"),
     (Route::DocsConfiguration, "<h1>Configuration</h1>"),
     (Route::DocsDeploying, "<h1>Deploying</h1>"),
@@ -44,6 +45,10 @@ const PAGES: [(Route, &str); 27] = [
     (Route::Roadmap, "<h1>Roadmap</h1>"),
     (Route::Roadmap, "3 of 9"),
     (Route::Blog, "<h1>Blog</h1>"),
+    (
+        Route::BlogColdforge006,
+        "<h1>Coldforge 0.0.6: streaming, caching and 26 fixes</h1>",
+    ),
     (
         Route::BlogColdforge005,
         "<h1>Coldforge 0.0.5: island lists, SQLite and a security audit</h1>",
@@ -109,7 +114,7 @@ async fn docs_pages_chain_from_installation_to_the_roadmap() {
         seen.push(path.clone());
     }
     assert_eq!(seen.last().unwrap(), &Route::Roadmap.href(), "{seen:?}");
-    assert_eq!(seen.len(), 13, "{seen:?}");
+    assert_eq!(seen.len(), 14, "{seen:?}");
 }
 
 #[tokio::test]
@@ -123,8 +128,8 @@ async fn roadmap_shows_every_milestone_and_the_latest_release() {
     }
     // The help-wanted issues (#17 to #22) are all done, so the list is gone.
     assert!(!html.contains("/coldforge/issues/"));
-    assert!(html.contains("<strong>0.0.5</strong>"));
-    assert!(html.contains("Updated 13 December 2026"));
+    assert!(html.contains("<strong>0.0.6</strong>"));
+    assert!(html.contains("Updated 14 December 2026"));
     // Details open without JavaScript.
     assert_eq!(
         html.matches(r#"<details class="milestone-more">"#).count(),
@@ -188,20 +193,24 @@ async fn assets_are_served() {
 async fn home_and_nav_lead_to_the_latest_post() {
     let (_, html) = get("/").await;
     assert!(
-        html.contains(r#"<a class="announce" href="/blog/coldforge-0-0-5">"#),
+        html.contains(r#"<a class="announce" href="/blog/coldforge-0-0-6">"#),
         "home announces the post"
     );
     assert!(html.contains(r#"<a class="" href="/blog">Blog</a>"#), "nav");
 
     let (_, html) = get("/blog").await;
     assert!(html.contains(r#"<a class="active" href="/blog">Blog</a>"#));
-    assert!(html.contains(r#"<a class="post-card" href="/blog/coldforge-0-0-5">"#));
-    assert!(html.contains(r#"<time datetime="2026-12-13">13 December 2026</time>"#));
-    assert!(html.contains("<strong>0.0.5</strong>"), "the post's tile");
-    let newest = html.find("/blog/coldforge-0-0-5").expect("0.0.5 is listed");
+    assert!(html.contains(r#"<a class="post-card" href="/blog/coldforge-0-0-6">"#));
+    assert!(html.contains(r#"<time datetime="2026-12-14">14 December 2026</time>"#));
+    assert!(html.contains("<strong>0.0.6</strong>"), "the post's tile");
+    let newest = html.find("/blog/coldforge-0-0-6").expect("0.0.6 is listed");
+    let previous = html.find("/blog/coldforge-0-0-5").expect("0.0.5 is listed");
     let middle = html.find("/blog/coldforge-0-0-4").expect("0.0.4 is listed");
     let oldest = html.find("/blog/coldforge-0-0-3").expect("0.0.3 is listed");
-    assert!(newest < middle && middle < oldest, "newest first");
+    assert!(
+        newest < previous && previous < middle && middle < oldest,
+        "newest first"
+    );
 }
 
 #[tokio::test]

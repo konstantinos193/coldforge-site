@@ -17,16 +17,16 @@ const TOC: &[(&str, &str)] = &[
 
 const SETUP: &str = r#"# islands/Cargo.toml: a crate of its own, so server code cannot reach the browser
 [dependencies]
-coldforge = { version = "0.0.5", default-features = false, features = ["island"] }
+coldforge = { version = "0.0.6", default-features = false, features = ["island"] }
 serde = { version = "1", features = ["derive"] }
 
 # Cargo.toml: the app uses the islands, and its build script compiles them to wasm
 [dependencies]
-coldforge = "0.0.5"
+coldforge = "0.0.6"
 my-app-islands = { path = "islands" }
 
 [build-dependencies]
-coldforge = { version = "0.0.5", default-features = false, features = ["build-islands"] }"#;
+coldforge = { version = "0.0.6", default-features = false, features = ["build-islands"] }"#;
 
 const NEW: &str = "coldforge new my-app --islands";
 

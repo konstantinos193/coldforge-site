@@ -12,6 +12,7 @@ const TOC: &[(&str, &str)] = &[
     ("build", "coldforge build"),
     ("start", "coldforge start"),
     ("routes", "coldforge routes"),
+    ("binaries", "Several binaries"),
 ];
 
 const INSTALL: &str = "cargo install coldforge-cli";
@@ -23,8 +24,11 @@ coldforge new my-app --islands
 coldforge new my-app --db sqlite
 coldforge new my-app --islands --db sqlite
 
-# Against a local checkout of Coldforge instead of GitHub:
-coldforge new my-app --coldforge-path ../coldforge/crates/coldforge";
+# Against a local checkout of Coldforge instead of crates.io:
+coldforge new my-app --coldforge-path ../coldforge/crates/coldforge
+
+# What a command takes:
+coldforge new --help";
 
 const DEV: &str = "coldforge dev
 coldforge dev: watching app/, src/ and public/ in /home/me/my-app
@@ -38,6 +42,9 @@ const BUILD: &str = "coldforge build
 coldforge: built /home/me/my-app/target/release/my-app";
 
 const START: &str = "PORT=8080 coldforge start";
+
+const BIN: &str = "coldforge dev --bin site
+coldforge build . --bin site";
 
 const ROUTES: &str = "coldforge routes
 METHOD  PATH  SOURCE
@@ -59,7 +66,9 @@ fn page() -> View {
             <p class="lede">
                 "The " <code>"coldforge"</code> " command creates, runs and builds projects. Every "
                 "command except new takes an optional project folder, by default the current one. "
-                "Apps listen on " <code>"HOST:PORT"</code> ", by default 127.0.0.1:3000."
+                "Apps listen on " <code>"HOST:PORT"</code> ", by default 127.0.0.1:3000. "
+                <code>"--help"</code> " or " <code>"-h"</code> " after any command prints what it "
+                "takes, without opening a project."
             </p>
 
             <h2 id="install">"Install"</h2>
@@ -70,7 +79,8 @@ fn page() -> View {
                 "Creates a project in a new folder, named after the folder. The project compiles "
                 "and runs as generated. It depends on Coldforge from crates.io at the command's own "
                 "version, on the GitHub repository with " <code>"--git"</code> ", or on a local "
-                "checkout with " <code>"--coldforge-path"</code> ". It refuses a folder that is not empty."
+                "checkout with " <code>"--coldforge-path"</code> ", never both. It refuses a folder that is "
+                "not empty, and a name that is a Rust keyword, such as " <code>"gen"</code> "."
             </p>
             <Code lang={Lang::Shell} file="Terminal" code={NEW} />
             <p>
@@ -90,14 +100,16 @@ fn page() -> View {
             <h2 id="dev">"coldforge dev"</h2>
             <p>
                 "Builds and runs the app, then watches app/, src/, public/, styles/, islands/, "
-                "Cargo.toml, coldforge.toml and build.rs. On save it rebuilds, restarts the server and "
-                "reloads every open tab."
+                "migrations/, Cargo.toml, coldforge.toml and build.rs. On save it rebuilds, restarts "
+                "the server and reloads every open tab. A folder created while it runs, such as a "
+                "first public/, is watched from then on."
             </p>
             <Code lang={Lang::Plain} file="Terminal" code={DEV} />
             <ul>
                 <li>"A failed build shows the compiler's errors over the page and keeps the last good version running."</li>
                 <li>"Reload works through server-sent events from the dev command itself, so tabs stay connected while the app restarts."</li>
                 <li>"The reload script is only added under coldforge dev. Release builds never contain it."</li>
+                <li>"A new port in coldforge.toml moves the app on the next rebuild. If the new address is bad or taken, the app keeps running where it was. A new host needs coldforge dev to be started again."</li>
             </ul>
 
             <h2 id="build">"coldforge build"</h2>
@@ -120,6 +132,20 @@ fn page() -> View {
                 <code>"/rooms/"</code> " that no route takes."
             </p>
             <Code lang={Lang::Plain} file="Terminal" code={ROUTES} />
+            <p>
+                "A handler in route.rs under " <code>"#[cfg(...)]"</code> " is mounted under the same "
+                "condition, and the listing shows it next to the method."
+            </p>
+
+            <h2 id="binaries">"Several binaries"</h2>
+            <p>
+                "When the package has more than one binary, such as the server and an admin tool "
+                "in " <code>"src/bin/"</code> ", " <code>"dev"</code> ", " <code>"build"</code>
+                " and " <code>"start"</code> " run the one named by " <code>"--bin"</code>
+                ", or else Cargo's " <code>"default-run"</code> " under " <code>"[package]"</code>
+                ". With neither, they stop and list the binaries."
+            </p>
+            <Code lang={Lang::Shell} file="Terminal" code={BIN} />
         </DocPage>
     }
 }

@@ -6,7 +6,7 @@ use coldforge::prelude::*;
 use crate::{GITHUB, Route};
 
 /// When this page last matched ROADMAP.md on `main`.
-const UPDATED: &str = "13 December 2026";
+const UPDATED: &str = "14 December 2026";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Status {
@@ -115,11 +115,11 @@ const MILESTONES: [Milestone; 9] = [
             "A smaller download: the example's islands went from 58.8 KB to 49.9 KB compressed, \
              lists included, against a 60 KB budget.",
             "JavaScript from an island, inline or from a file.",
+            "A form sent without a page load brings the next page's stylesheets and head tags.",
         ],
         left: &[
             "Smaller still: panic messages and the allocator are most of what is left to cut.",
-            "A way to opt one form out of being sent without a page load, and page head changes \
-             other than the title.",
+            "A way to opt one form out of being sent without a page load.",
         ],
     },
     Milestone {
@@ -149,9 +149,11 @@ const MILESTONES: [Milestone; 9] = [
             "error.rs and not_found.rs pages, each for its folder and everything below it.",
             "A server error never shows its cause to visitors.",
             "coldforge routes lists these pages and the URLs each one covers.",
+            "Streaming with <Await>: the page is sent at once, and slow parts follow in the \
+             same response as they finish.",
         ],
         left: &[
-            "loading.rs and streaming: send the page at once, slow parts when they are ready.",
+            "loading.rs: a folder's loading view while its page renders.",
             "Let a not-found page see the address that was asked for.",
         ],
     },
@@ -170,13 +172,16 @@ const MILESTONES: [Milestone; 9] = [
     Milestone {
         id: "M7",
         name: "Caching and static pages",
-        status: Status::Planned,
+        status: Status::InProgress,
         summary: "Cache pages and data, refresh them when something changes, and build pages \
             that never change ahead of time.",
-        done: &[],
+        done: &[
+            "Cache a page or a piece of data for a set time, or until a tag says it changed.",
+            "Forms on cached pages keep each visitor's own CSRF token.",
+        ],
         left: &[
-            "Cache a page or a piece of data for a set time, or until you say it changed.",
             "Pages built once at compile time.",
+            "One cache shared by several instances of the app.",
         ],
     },
     Milestone {
@@ -186,7 +191,7 @@ const MILESTONES: [Milestone; 9] = [
         summary: "The first release meant for real use: one file to deploy with everything \
             inside, full docs, and an API that stops changing every week.",
         done: &[
-            "Early crates on crates.io (0.0.5), and cargo install coldforge-cli works.",
+            "Early crates on crates.io (0.0.6), and cargo install coldforge-cli works.",
             "This website, built with Coldforge.",
             "Every file embedded in the app binary, and a ready-made Dockerfile from coldforge new.",
             "A database starter, coldforge new --db sqlite, and Tailwind CSS without Node.",
@@ -196,7 +201,22 @@ const MILESTONES: [Milestone; 9] = [
 ];
 
 /// Shipped work, newest first: date, what it is, a link to read more.
-const SHIPPED: [(&str, &str, &str); 22] = [
+const SHIPPED: [(&str, &str, &str); 25] = [
+    (
+        "14 Dec",
+        "Version 0.0.6 on crates.io: streaming, caching and 26 fixes",
+        "/blog/coldforge-0-0-6",
+    ),
+    (
+        "14 Dec",
+        "Streaming with <Await>, and pages and data kept in memory",
+        "/docs/streaming",
+    ),
+    (
+        "14 Dec",
+        "Every open issue fixed, #49 to #75",
+        "/blog/coldforge-0-0-6#fixes",
+    ),
     (
         "13 Dec",
         "Version 0.0.5 on crates.io: lists in islands, SQLite and Tailwind, a security audit",
@@ -329,7 +349,7 @@ fn page() -> View {
             </p>
 
             <div class="stats">
-                <div><strong>"0.0.5"</strong><span>"on crates.io"</span></div>
+                <div><strong>"0.0.6"</strong><span>"on crates.io"</span></div>
                 <div><strong>{done} " of " {MILESTONES.len()}</strong><span>"milestones done"</span></div>
                 <div><strong>{active}</strong><span>"in progress"</span></div>
             </div>
@@ -342,10 +362,11 @@ fn page() -> View {
                 "sessions, file uploads, error pages and HTTPS, with a config file and a "
                 "Dockerfile to deploy it. Start with islands or a SQLite database from "
                 <code>"coldforge new"</code> ", and style it with Tailwind, no Node needed. Pages "
-                "send no JavaScript unless they use an island."
+                "send no JavaScript unless they use an island. Slow parts can stream in with "
+                <code>"<Await>"</code> ", and pages and data can be kept in memory."
             </p>
             <p>
-                "Not there yet: streaming, caching and a stable API. "
+                "Not there yet: loading.rs, pages built ahead of time and a stable API. "
                 <a href={Route::Docs}>"Start with the docs"</a> ", or see "
                 <a href={Route::Compare}>"which Rust framework to use until then"</a> "."
             </p>
