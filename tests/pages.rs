@@ -334,7 +334,7 @@ async fn fonts_are_self_hosted_and_preloaded() {
         assert!(!html.contains("fonts.googleapis"), "{route}");
         assert!(!html.contains("fonts.gstatic"), "{route}");
         assert!(
-            html.contains(r#"<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>"#),
+            html.contains(r#"<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin media="(width > 640px)">"#),
             "{route}"
         );
         assert!(

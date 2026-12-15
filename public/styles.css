@@ -33,8 +33,10 @@
   --accent: #ff7a3d;
   --ice: #7cc4fa;
   --error: #f85149;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --system-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --system-mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --sans: "Inter", var(--system-sans);
+  --mono: "JetBrains Mono", var(--system-mono);
   --header: 64px;
   color-scheme: dark;
 }
@@ -840,7 +842,7 @@ td:first-child { white-space: nowrap; }
 .menu[open] .burger::before { transform: translateY(5px) rotate(45deg); }
 .menu[open] .burger::after { transform: translateY(-5px) rotate(-45deg); }
 
-/* The header's backdrop-filter makes it the containing block, so the panel hangs from it. */
+/* The sticky header is the containing block, so the panel hangs from it. */
 .menu-panel {
   position: absolute;
   top: 100%;
@@ -913,6 +915,8 @@ td:first-child { white-space: nowrap; }
 }
 
 @media (max-width: 640px) {
+  :root { --sans: var(--system-sans); --mono: var(--system-mono); }
+  .site-header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .header-inner { gap: 16px; padding: 0 16px; }
   .site-nav, .icon-link, .version { display: none; }
   .header-end { gap: 10px; }
@@ -920,6 +924,9 @@ td:first-child { white-space: nowrap; }
   .hero { padding-top: 48px; }
   .hero-mark { margin-bottom: -120px; }
   .hero-lede { font-size: 16px; }
+  /* The cards already reserve their own height. Lay out the deeper sections as they approach the viewport. */
+  .home .card-visual, .home > .section ~ .section { content-visibility: auto; }
+  .home > .section ~ .section { contain-intrinsic-block-size: auto 500px; }
   .command { font-size: 13px; }
   .prose h1, .roadmap h1 { font-size: 34px; }
   .pager { grid-template-columns: 1fr; }
