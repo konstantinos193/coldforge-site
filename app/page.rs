@@ -78,7 +78,7 @@ enum Badge {
 fn badge(badge: &Badge) -> View {
     match badge {
         Badge::Logo(src) => view! {
-            <span class="mono"><img src={*src} alt="" width="24" height="22" /></span>
+            <span class="mono"><img src={*src} alt="" width="24" height="22" loading="lazy" /></span>
         },
         Badge::Monogram(text) => view! { <span class="mono">{*text}</span> },
     }
@@ -129,7 +129,7 @@ fn page() -> View {
     view! {
         <main class="home">
             <section class="hero">
-                <img class="hero-mark" src="/mark.svg" alt="" width="600" height="570" />
+                <img class="hero-mark" src="/mark.svg" alt="" width="600" height="570" fetchpriority="high" />
                 <a class="announce" href={Route::BlogColdforge007}>
                     <span class="announce-tag">"New"</span>
                     "0.0.7: loading.rs and static pages"
