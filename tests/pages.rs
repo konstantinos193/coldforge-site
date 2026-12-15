@@ -356,9 +356,11 @@ async fn fonts_are_self_hosted_and_preloaded() {
 }
 
 #[tokio::test]
-async fn hero_mark_reserves_its_space() {
+async fn hero_mark_reserves_its_space_and_loads_with_high_priority() {
     let (_, html) = get("/").await;
     assert!(
-        html.contains(r#"<img class="hero-mark" src="/mark.svg" alt="" width="600" height="570">"#)
+        html.contains(
+            r#"<img class="hero-mark" src="/mark.svg" alt="" width="600" height="570" fetchpriority="high">"#
+        )
     );
 }
