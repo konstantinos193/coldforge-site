@@ -61,13 +61,20 @@ jobs:
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       IMAGE: ghcr.io/konstantinos193/coldforge-site
     steps:
+      # The whole history: build.rs dates each page in the sitemap by its last commit, and a
+      # one-commit checkout would date every page to the day of the deploy.
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.SHA }}
+          fetch-depth: 0
 
       - name: Commit
         id: commit
         run: |
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            echo "::error::shallow checkout: the sitemap would date every page to today"
+            exit 1
+          fi
           short=$(git rev-parse --short=7 HEAD)
           echo "short=$short" >> "$GITHUB_OUTPUT"
           git log -1 --format='Deploying %h %s'
