@@ -32,7 +32,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
     let structured_data = error.is_none().then(|| seo::json_ld(path)).flatten();
     // `view!` cannot take an attribute named `as` (a Rust keyword), so this tag is written out.
     let font_preload = Html::trusted(
-        r#"<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>"#,
+        r#"<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin media="(width > 640px)">"#,
     );
     view! {
         <!DOCTYPE html>
