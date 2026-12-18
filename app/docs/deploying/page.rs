@@ -32,7 +32,7 @@ async fn main() -> std::io::Result<()> {
     coldforge::serve(my_app::router()).await
 }"#;
 
-#[page]
+#[page(static)]
 fn page() -> View {
     view! {
         <DocPage section="Going to production" title="Deploying" toc={TOC}
@@ -73,7 +73,10 @@ fn page() -> View {
             <p>
                 "Pick a proxy that offers post-quantum key exchange, or let Coldforge serve HTTPS "
                 "itself with the " <code>"tls"</code> " feature. Both are in "
-                <a href={Route::DocsEncryption}>"Post-quantum HTTPS"</a> "."
+                <a href={Route::DocsEncryption}>"Post-quantum HTTPS"</a> ". With the "
+                <code>"tls"</code> " feature, a renewed certificate is picked up without a "
+                "restart: the files are checked every minute, and on SIGHUP. A pair that does "
+                "not fit is logged and the current one kept."
             </p>
             <ul>
                 <li>"The plain port speaks HTTP/1.1 only, not HTTP/2 without TLS (h2c), so have the proxy talk HTTP/1.1 to the app."</li>
@@ -108,6 +111,12 @@ fn page() -> View {
                 <li>"Set " <code>"HOST"</code> " and " <code>"PORT"</code> " for your setup. The settings are explained under " <a href={Route::DocsConfiguration}>"configuration"</a> "."</li>
                 <li>"Terminate TLS with post-quantum key exchange and forward the protocol header."</li>
                 <li>"Install a tracing subscriber so errors reach your logs."</li>
+                <li>
+                    "Running several instances: enable the " <code>"redis"</code> " feature, set "
+                    <code>"COLDFORGE_REDIS_URL"</code> " and keep sessions in a "
+                    <code>"RedisStore"</code> ", so caches and sessions are shared. See "
+                    <a href={format!("{}#instances", Route::DocsStreaming)}>"Several instances"</a> "."
+                </li>
             </ul>
         </DocPage>
     }

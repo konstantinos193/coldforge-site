@@ -17,16 +17,16 @@ const TOC: &[(&str, &str)] = &[
 
 const SETUP: &str = r#"# islands/Cargo.toml: a crate of its own, so server code cannot reach the browser
 [dependencies]
-coldforge = { version = "0.0.7", default-features = false, features = ["island"] }
+coldforge = { version = "0.0.9", default-features = false, features = ["island"] }
 serde = { version = "1", features = ["derive"] }
 
 # Cargo.toml: the app uses the islands, and its build script compiles them to wasm
 [dependencies]
-coldforge = "0.0.7"
+coldforge = "0.0.9"
 my-app-islands = { path = "islands" }
 
 [build-dependencies]
-coldforge = { version = "0.0.7", default-features = false, features = ["build-islands"] }"#;
+coldforge = { version = "0.0.9", default-features = false, features = ["build-islands"] }"#;
 
 const NEW: &str = "coldforge new my-app --islands";
 
@@ -153,12 +153,12 @@ async fn page(Path(id): Path<u32>, form: FormState<request_booking>) -> View {
     }
 }"#;
 
-#[page]
+#[page(static)]
 fn page() -> View {
     view! {
         <DocPage section="Building your app" title="Islands" toc={TOC}
             prev={Some((Route::DocsComponents, "Components"))}
-            next={Some((Route::DocsActions, "Actions and forms"))}>
+            next={Some((Route::DocsNpm, "npm components"))}>
             <p class="lede">
                 "A page ships no JavaScript. The interactive parts are islands: "
                 <a href={Route::DocsComponents}>"components"</a> " the server renders into the page like any other, which then run in the browser as "
@@ -291,6 +291,10 @@ fn page() -> View {
                 "so a module cannot import another relative file such as " <code>"./x.js"</code>
                 ": the build fails and says so. Absolute URLs and bare names are left alone. Each "
                 "module adds a request the first time an island loads."
+            </p>
+            <p>
+                "For a whole component someone already wrote, such as a chart, bundle it from "
+                <a href={Route::DocsNpm}>"React or Preact packages on npm"</a> " instead."
             </p>
 
             <h2 id="without-javascript">"Without JavaScript"</h2>

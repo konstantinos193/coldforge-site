@@ -6,7 +6,7 @@ use coldforge::prelude::*;
 use crate::{GITHUB, Route};
 
 /// When this page last matched ROADMAP.md on `main`.
-const UPDATED: &str = "14 December 2026";
+const UPDATED: &str = "19 December 2026";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Status {
@@ -125,7 +125,7 @@ const MILESTONES: [Milestone; 9] = [
     Milestone {
         id: "M4",
         name: "Dev loop",
-        status: Status::InProgress,
+        status: Status::Done,
         summary: "The coldforge command: start a project, run it, and see your changes in the \
             browser as you save.",
         done: &[
@@ -133,16 +133,15 @@ const MILESTONES: [Milestone; 9] = [
             "The browser reloads after each save. Compile errors show over the page.",
             "A failed build keeps the last working version running.",
             "A badge on the page shows when a build runs, how long it took, and its errors.",
+            "Edits to HTML inside view! show without recompiling.",
+            "Measured on Linux: an HTML edit visible 160 ms after the save, a code edit in 1.6 s.",
         ],
-        left: &[
-            "Edits to HTML show without recompiling.",
-            "Targets: an HTML edit visible in under 0.3 s, a code edit in under 3 s.",
-        ],
+        left: &[],
     },
     Milestone {
         id: "M5",
         name: "Errors and streaming",
-        status: Status::InProgress,
+        status: Status::Done,
         summary: "Friendly error and not-found pages, then pages that show what is ready first \
             and fill in slow parts as they arrive.",
         done: &[
@@ -152,39 +151,43 @@ const MILESTONES: [Milestone; 9] = [
             "Streaming with <Await>: the page is sent at once, and slow parts follow in the \
              same response as they finish.",
             "loading.rs: a folder's loading view inside its layouts while its page renders.",
+            "Slow parts written in place, in document order, for readers without JavaScript.",
+            "A not-found page sees the address that was asked for.",
         ],
-        left: &[
-            "Slow parts written in place for readers without JavaScript.",
-            "Let a not-found page see the address that was asked for.",
-        ],
+        left: &[],
     },
     Milestone {
         id: "M6",
         name: "Components from npm",
-        status: Status::Planned,
+        status: Status::Done,
         summary: "Use JavaScript components from npm, like charts, as islands. Node is needed \
             only while building, never on your server.",
-        done: &[],
-        left: &[
-            "Choose the bundler and React or Preact as the default.",
-            "A chart from npm on a Coldforge page.",
+        done: &[
+            "esbuild bundles them, with Preact as the default and React through its \
+             compatibility layer.",
+            "<JsIsland> mounts a component over HTML the server rendered, now, when seen, when \
+             idle or on first use.",
+            "A Recharts chart on a Coldforge page, with a table for readers without JavaScript.",
+            "Rust islands hear a component's events, typed.",
+            "coldforge build prints what each component costs, and a budget fails the build.",
+            "coldforge new --js starts a project with a component and a Dockerfile stage for npm.",
         ],
+        left: &[],
     },
     Milestone {
         id: "M7",
         name: "Caching and static pages",
-        status: Status::InProgress,
+        status: Status::Done,
         summary: "Cache pages and data, refresh them when something changes, and build pages \
             that never change ahead of time.",
         done: &[
             "Cache a page or a piece of data for a set time, or until a tag says it changed.",
             "Forms on cached pages keep each visitor's own CSRF token.",
             "Static pages, rendered when the server starts and kept until a tag drops them.",
+            "Pages built ahead of time into a folder of HTML, for a CDN or any static host.",
+            "One cache shared by several instances of the app, through Redis.",
         ],
-        left: &[
-            "Pages built ahead of time into files, for a CDN.",
-            "One cache shared by several instances of the app.",
-        ],
+        left: &[],
     },
     Milestone {
         id: "M8",
@@ -193,7 +196,7 @@ const MILESTONES: [Milestone; 9] = [
         summary: "The first release meant for real use: one file to deploy with everything \
             inside, full docs, and an API that stops changing every week.",
         done: &[
-            "Early crates on crates.io (0.0.7), and cargo install coldforge-cli works.",
+            "Early crates on crates.io (0.0.9), and cargo install coldforge-cli works.",
             "This website, built with Coldforge.",
             "Every file embedded in the app binary, and a ready-made Dockerfile from coldforge new.",
             "A database starter, coldforge new --db sqlite, and Tailwind CSS without Node.",
@@ -203,7 +206,29 @@ const MILESTONES: [Milestone; 9] = [
 ];
 
 /// Shipped work, newest first: date, what it is, a link to read more.
-const SHIPPED: [(&str, &str, &str); 27] = [
+const SHIPPED: [(&str, &str, &str); 33] = [
+    (
+        "19 Dec",
+        "Version 0.0.9 on crates.io: npm components, markup hot reload and Redis",
+        "https://github.com/konstantinos193/coldforge/releases/tag/v0.0.9",
+    ),
+    ("19 Dec", "Components from npm, mounted with <JsIsland>", "/docs/npm"),
+    ("19 Dec", "Edits to HTML show without recompiling", "/docs/cli"),
+    (
+        "19 Dec",
+        "The whole site as a folder of HTML, and one cache across instances with Redis",
+        "/docs/streaming#export",
+    ),
+    (
+        "19 Dec",
+        "Revocable sessions, rate limits in coldforge.toml and certificates that reload",
+        "/docs/sessions#store",
+    ),
+    (
+        "18 Dec",
+        "Every open issue fixed, #84 to #99",
+        "https://github.com/konstantinos193/coldforge/pull/102",
+    ),
     (
         "14 Dec",
         "Version 0.0.7 on crates.io: loading.rs and static pages",
@@ -325,13 +350,6 @@ const SHIPPED: [(&str, &str, &str); 27] = [
     ("2 Dec", "The coldforge command and live reload", "/docs/cli"),
 ];
 
-/// What a real app still needs, outside the milestones.
-const BEFORE_FIRST_APP: [&str; 3] = [
-    "Content hashes for files in public/.",
-    "Rate limits you can set per app in coldforge.toml.",
-    "Sessions you can revoke from the server, and certificates that reload without a restart.",
-];
-
 /// Out of scope for 0.1, so nobody waits for them.
 const NOT_PLANNED: [&str; 6] = [
     "Image optimisation",
@@ -342,7 +360,7 @@ const NOT_PLANNED: [&str; 6] = [
     "A hosting platform",
 ];
 
-#[page]
+#[page(static)]
 fn page() -> View {
     let done = MILESTONES.iter().filter(|m| m.status == Status::Done).count();
     let active = MILESTONES.iter().filter(|m| m.status == Status::InProgress).count();
@@ -361,7 +379,7 @@ fn page() -> View {
             </p>
 
             <div class="stats">
-                <div><strong>"0.0.7"</strong><span>"on crates.io"</span></div>
+                <div><strong>"0.0.9"</strong><span>"on crates.io"</span></div>
                 <div><strong>{done} " of " {MILESTONES.len()}</strong><span>"milestones done"</span></div>
                 <div><strong>{active}</strong><span>"in progress"</span></div>
             </div>
@@ -376,11 +394,13 @@ fn page() -> View {
                 <code>"coldforge new"</code> ", and style it with Tailwind, no Node needed. Pages "
                 "send no JavaScript unless they use an island. Slow parts can stream in with "
                 <code>"<Await>"</code> ", a " <code>"loading.rs"</code> " shows while a slow page "
-                "renders, and pages and data can be kept in memory or rendered once at start."
+                "renders, and pages and data can be kept in memory or Redis, or written ahead "
+                "of time as a folder of HTML. A chart or a date picker can come from npm: Node "
+                "builds it, and the server never runs it."
             </p>
             <p>
-                "Not there yet: pages built ahead of time into files, components from npm and a "
-                "stable API. "
+                "Not there yet: a stable API, and islands with more room under their size "
+                "budget. "
                 <a href={Route::Docs}>"Start with the docs"</a> ", or see "
                 <a href={Route::Compare}>"which Rust framework to use until then"</a> "."
             </p>
@@ -423,12 +443,6 @@ fn page() -> View {
                 {SHIPPED.iter().map(|(date, what, link)| view! {
                     <li><time>{*date}</time><a href={*link}>{*what}</a></li>
                 }).collect::<Vec<_>>()}
-            </ul>
-
-            <h2 id="first-app">"Before the first real app"</h2>
-            <p>"Work outside the milestones that a production app needs, being done alongside islands:"</p>
-            <ul class="checks">
-                {BEFORE_FIRST_APP.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
             </ul>
 
             <h2 id="not-planned">"Not planned for 0.1"</h2>

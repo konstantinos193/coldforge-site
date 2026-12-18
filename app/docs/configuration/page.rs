@@ -21,11 +21,18 @@ mode = \"development\"
 shutdown_timeout_seconds = 30
 request_timeout_seconds = 60
 max_concurrent_requests = 64
-max_upload_bytes = 10485760";
+max_upload_bytes = 10485760
+streaming = \"out-of-order\"   # or \"in-order\", for readers without JavaScript
+
+[rate_limit]
+action_burst = 20
+action_per_second = 1.0
+handler_burst = 0
+handler_per_second = 1.0";
 
 /// Name, default and meaning. Each has a setting of the same meaning in coldforge.toml, except
-/// the secret, the TLS files, the trusted proxies and the Tailwind binary.
-const VARIABLES: [(&str, &str, &str); 12] = [
+/// the secret, the TLS files, the trusted proxies, the Tailwind binary, Redis and prerendering.
+const VARIABLES: [(&str, &str, &str); 20] = [
     ("HOST", "127.0.0.1", "The address to listen on. Use 0.0.0.0 to accept outside connections."),
     ("PORT", "3000", "The port to listen on."),
     ("COLDFORGE_SECRET", "random per process", "Signs CSRF tokens and encrypts sessions. At least 32 characters."),
@@ -34,6 +41,14 @@ const VARIABLES: [(&str, &str, &str); 12] = [
     ("COLDFORGE_REQUEST_TIMEOUT", "60", "Seconds an async handler may take in production before the answer is 504."),
     ("COLDFORGE_MAX_CONCURRENT_REQUESTS", "64", "Requests handled at once in production. More are answered 503."),
     ("COLDFORGE_MAX_UPLOAD_BYTES", "10485760", "The most a file upload may hold, all its fields together. A larger one is refused with 413."),
+    ("COLDFORGE_STREAMING", "out-of-order", "How <Await> blocks are sent. in-order writes each in place, in page order, without a script."),
+    ("COLDFORGE_ACTION_BURST", "20", "Action posts a visitor may send at once. 0 turns the action limit off."),
+    ("COLDFORGE_ACTION_PER_SECOND", "1.0", "Action posts per second a visitor gets back."),
+    ("COLDFORGE_HANDLER_BURST", "0", "Requests to route.rs handlers a visitor may send at once. 0, the default, is no limit."),
+    ("COLDFORGE_HANDLER_PER_SECOND", "1.0", "Handler requests per second a visitor gets back."),
+    ("COLDFORGE_REDIS_URL", "unset", "With the redis feature: share the page cache, shared_cached values and revalidate_tag across instances."),
+    ("COLDFORGE_REDIS_PREFIX", "cf:", "What every Redis key starts with, so apps can share one Redis."),
+    ("COLDFORGE_PRERENDER", "unset", "A folder: render the static pages into it as HTML files, with every embedded file, then exit."),
     ("COLDFORGE_TLS_CERT, COLDFORGE_TLS_KEY", "unset", "Serve HTTPS directly, with the tls feature. Both or neither."),
     ("COLDFORGE_TRUSTED_PROXIES", "none", "IP addresses and ranges whose X-Forwarded-For is believed."),
     ("COLDFORGE_TAILWIND", "found on PATH", "The Tailwind standalone CLI, when a stylesheet imports Tailwind."),
@@ -82,7 +97,7 @@ async fn main() -> std::io::Result<()> {
     coldforge::serve(my_app::router().with_state(state)).await
 }"#;
 
-#[page]
+#[page(static)]
 fn page() -> View {
     view! {
         <DocPage section="Going to production" title="Configuration" toc={TOC}
@@ -104,6 +119,13 @@ fn page() -> View {
             <p>
                 "Each can also come from an environment variable, which overrides the file. "
                 "Restart " <code>"coldforge dev"</code> " after changing the listen address."
+            </p>
+            <p>
+                <code>"[rate_limit]"</code> " counts per visitor (per " <code>"/64"</code>
+                " for IPv6). Over the limit, a request answers " <code>"429"</code> " with "
+                <code>"Retry-After"</code> " before its body is read. " <code>"route.rs"</code>
+                " handlers are not limited unless " <code>"handler_burst"</code> " is above 0. "
+                "Each instance counts on its own."
             </p>
             <div class="table">
                 <table>
