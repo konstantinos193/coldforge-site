@@ -34,7 +34,7 @@ pub struct Page {
 }
 
 /// Every indexable page, in the order of the docs.
-pub const PAGES: [Page; 29] = [
+pub const PAGES: [Page; 30] = [
     Page {
         route: Route::Home,
         heading: "Coldforge",
@@ -83,6 +83,14 @@ pub const PAGES: [Page; 29] = [
             life as WebAssembly. They show and repeat parts, wait to load, and call actions.",
     },
     Page {
+        route: Route::DocsNpm,
+        heading: "npm components",
+        title: "npm components: Preact and React parts in a Rust page",
+        section: "Building your app",
+        description: "Mount a component from npm with <JsIsland>. coldforge build bundles it \
+            with esbuild, server renders the first view and reports what each bundle costs.",
+    },
+    Page {
         route: Route::DocsActions,
         heading: "Actions and forms",
         title: "Server actions and forms without JavaScript",
@@ -104,7 +112,7 @@ pub const PAGES: [Page; 29] = [
         title: "Streaming with Await and loading.rs, and caching pages",
         section: "Building your app",
         description: "Stream slow parts with <Await>, show a loading.rs while a page renders, \
-            keep pages and data in memory, and render static pages at start.",
+            keep pages and data in memory or Redis, and export the site as a folder of HTML.",
     },
     Page {
         route: Route::DocsTesting,

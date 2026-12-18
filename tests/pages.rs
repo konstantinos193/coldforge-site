@@ -16,7 +16,7 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 32] = [
+const PAGES: [(Route, &str); 33] = [
     (Route::Home, "in one Rust binary"),
     (Route::Home, "not affiliated with or endorsed by Vercel"),
     (
@@ -28,6 +28,7 @@ const PAGES: [(Route, &str); 32] = [
     (Route::DocsRouteHandlers, "<h1>Route handlers</h1>"),
     (Route::DocsComponents, "<h1>Components</h1>"),
     (Route::DocsIslands, "<h1>Islands</h1>"),
+    (Route::DocsNpm, "<h1>npm components</h1>"),
     (Route::DocsActions, "<h1>Actions and forms</h1>"),
     (Route::DocsStreaming, "<h1>Streaming and caching</h1>"),
     (Route::DocsTesting, "<h1>Testing</h1>"),
@@ -43,7 +44,7 @@ const PAGES: [(Route, &str); 32] = [
     (Route::CompareAxumVsActixWeb, "<h1>Axum vs Actix Web</h1>"),
     (Route::CompareLeptosVsDioxus, "<h1>Leptos vs Dioxus</h1>"),
     (Route::Roadmap, "<h1>Roadmap</h1>"),
-    (Route::Roadmap, "3 of 9"),
+    (Route::Roadmap, "7 of 9"),
     (Route::Blog, "<h1>Blog</h1>"),
     (
         Route::BlogColdforge007,
@@ -126,7 +127,7 @@ async fn docs_pages_chain_from_installation_to_the_roadmap() {
         seen.push(path.clone());
     }
     assert_eq!(seen.last().unwrap(), &Route::Roadmap.href(), "{seen:?}");
-    assert_eq!(seen.len(), 14, "{seen:?}");
+    assert_eq!(seen.len(), 15, "{seen:?}");
 }
 
 #[tokio::test]
@@ -140,8 +141,8 @@ async fn roadmap_shows_every_milestone_and_the_latest_release() {
     }
     // The help-wanted issues (#17 to #22) are all done, so the list is gone.
     assert!(!html.contains("/coldforge/issues/"));
-    assert!(html.contains("<strong>0.0.7</strong>"));
-    assert!(html.contains("Updated 14 December 2026"));
+    assert!(html.contains("<strong>0.0.9</strong>"));
+    assert!(html.contains("Updated 19 December 2026"));
     // Details open without JavaScript.
     assert_eq!(
         html.matches(r#"<details class="milestone-more">"#).count(),

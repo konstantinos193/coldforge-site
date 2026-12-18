@@ -20,9 +20,9 @@ const MAPPING: [(&str, &str); 9] = [
 
 /// What you give up: what Next.js has, and where Coldforge stands.
 const MISSING: [(&str, &str); 6] = [
-    ("React and npm components", "Planned, not built. Islands are Rust"),
+    ("React and npm components", "Mounted in the browser with <JsIsland>; not rendered on the server"),
     ("Streaming", "<Await> streams slow parts; loading.rs shows while a page renders"),
-    ("Caching and revalidation", "Pages and data in memory, by tag; static pages rendered at start; one cache per instance"),
+    ("Caching and revalidation", "Pages and data in memory or Redis, by tag; static pages rendered at start or exported as HTML"),
     ("Image optimisation", "Not planned for 0.1"),
     ("Edge and serverless", "Not planned for 0.1"),
     ("Client-side navigation", "Links load the next page"),
@@ -109,7 +109,7 @@ fn page() -> View {
                 <h2 id="choose-next">"Choose Next.js if"</h2>
                 <ul>
                     <li>"Your team writes TypeScript, or you rely on React libraries."</li>
-                    <li>"You need image handling, a cache shared by many servers, or pages built ahead of time now."</li>
+                    <li>"You need image handling, components rendered on the server by React, or edge functions."</li>
                     <li>"You need something proven in production. Coldforge is pre-alpha."</li>
                 </ul>
 

@@ -8,6 +8,7 @@ const TOC: &[(&str, &str)] = &[
     ("flash", "Flash messages"),
     ("signing-in", "Signing in"),
     ("how", "How it is stored"),
+    ("store", "Revocable sessions"),
 ];
 
 const VALUES: &str = r#"#[action]
@@ -67,6 +68,8 @@ async fn sign_in(
         return Err(Invalid::message("Wrong email or password").into());
     };
     session.insert("user_id", user.id)?;
+    // A new CSRF token (and, with a store, a new session id) for the signed-in visitor.
+    session.renew();
     Ok(Redirect::to(Route::Account))
 }
 
@@ -81,7 +84,18 @@ async fn page(user: User) -> View {
     view! { <p>"Signed in as user " {user.id}</p> }
 }"#;
 
-#[page]
+const STORE: &str = r#"use coldforge::{MemoryStore, Sessions};
+
+let sessions = Sessions::new(MemoryStore::new());
+// Or, with the redis feature, shared by every instance:
+// let sessions = Sessions::new(coldforge::RedisStore::connect(&redis_url).await?);
+let state = AppState { sessions: sessions.clone(), db };
+coldforge::serve(app::router().with_state(state).layer(Extension(sessions))).await
+
+// After sign-in, keep session.id() with the user. To end it from anywhere:
+state.sessions.revoke(&id).await?;"#;
+
+#[page(static)]
 fn page() -> View {
     view! {
         <DocPage section="Building your app" title="Sessions" toc={TOC}
@@ -118,7 +132,9 @@ fn page() -> View {
             <Code file="src/lib.rs" code={USER} />
             <Code file="app/account/page.rs" code={SIGN_IN} />
             <p>
-                <code>"clear"</code> " signs out: it forgets everything and deletes the cookie. "
+                <code>"renew"</code> " on sign-in sends a new CSRF token, so a token seen "
+                "before signing in is worthless after it, and with a store moves the session to "
+                "a new id. " <code>"clear"</code> " signs out: it forgets everything and deletes the cookie. "
                 "Hash passwords with a slow hash such as Argon2, never store them as they are."
             </p>
 
@@ -137,8 +153,8 @@ fn page() -> View {
                 </li>
                 <li>
                     "It lasts 14 days after it was last written, and is renewed when used after "
-                    "half of that. The server cannot end it early: changing "
-                    <code>"COLDFORGE_SECRET"</code> " signs everyone out."
+                    "half of that. Without a " <a href="#store">"store"</a> " the server cannot "
+                    "end one early: changing " <code>"COLDFORGE_SECRET"</code> " signs everyone out."
                 </li>
                 <li>
                     "The cookie is " <code>"HttpOnly"</code> " and " <code>"SameSite=Lax"</code>
@@ -149,6 +165,16 @@ fn page() -> View {
                     "visitor's page to another."
                 </li>
             </ul>
+
+            <h2 id="store">"Revocable sessions"</h2>
+            <p>
+                "Install a " <code>"SessionStore"</code> " and the data moves to it: the cookie "
+                "then carries only a sealed random id. A session can be ended from the server, "
+                "say when a password changes, and may grow past 4 KB. "
+                <code>"MemoryStore"</code> " is for one instance; the " <code>"redis"</code>
+                " feature's " <code>"RedisStore"</code> " is shared by all of them."
+            </p>
+            <Code file="src/main.rs" code={STORE} />
         </DocPage>
     }
 }

@@ -2,6 +2,7 @@ use coldforge::prelude::*;
 
 use crate::Route;
 use crate::_components::ui::*;
+use crate::highlight::Lang;
 
 const TOC: &[(&str, &str)] = &[
     ("await", "Stream slow parts"),
@@ -12,6 +13,8 @@ const TOC: &[(&str, &str)] = &[
     ("data-cache", "Cache data"),
     ("revalidate", "Revalidate by tag"),
     ("what-is-kept", "What is kept"),
+    ("export", "A folder of HTML"),
+    ("instances", "Several instances"),
 ];
 
 const AWAIT: &str = r#"#[page]
@@ -52,6 +55,32 @@ async fn page(State(state): State<AppState>) -> View {
     view! { <article>{state.handbook().await}</article> }
 }"#;
 
+const STATIC_PARAMS: &str = r#"#[page(static(tags = ["guides"], params = guides))]
+async fn page(Path(slug): Path<String>) -> View {
+    view! { <h1>{slug}</h1> }
+}
+
+async fn guides() -> Vec<crate::Route> {
+    ["install", "deploy"]
+        .map(|slug| crate::Route::GuidesSlug { slug: slug.to_owned() })
+        .into()
+}"#;
+
+const EXPORT: &str = "coldforge build --prerender dist
+coldforge: built /home/me/my-app/target/release/my-app
+coldforge: exported 3 pages and 9 files to /home/me/my-app/dist";
+
+const REDIS: &str = r#"# Cargo.toml
+coldforge = { version = "0.0.9", features = ["redis"] }
+
+# every instance
+COLDFORGE_REDIS_URL=redis://cache.internal:6379"#;
+
+const SHARED: &str = r#"let report = shared_cached("report", &["bookings"], Duration::from_secs(300), || async {
+    db.monthly_report().await // a slow query, now run once for every instance
+})
+.await;"#;
+
 const PAGE_CACHE: &str = r#"#[page(cache(revalidate = "60s", tags = ["rooms"]))]
 async fn page(State(state): State<AppState>) -> View {
     view! {
@@ -79,7 +108,7 @@ async fn book(State(state): State<AppState>, Form(form): Form<Booking>) -> Resul
     Ok(Redirect::back())
 }"#;
 
-#[page]
+#[page(static)]
 fn page() -> View {
     view! {
         <DocPage section="Building your app" title="Streaming and caching" toc={TOC}
@@ -153,9 +182,10 @@ fn page() -> View {
             <Code file="app/about/page.rs" code={STATIC} />
             <ul>
                 <li>"Static pages without parameters are rendered by " <code>"serve()"</code> " once the port is open, before the first request: even the first visitor gets the copy. A page that fails then is logged, and renders on its first visit."</li>
-                <li>"A static page with parameters, such as " <code>"app/rooms/[id]/page.rs"</code> ", is rendered on each URL's first visit, then kept."</li>
+                <li>"A static page with parameters, such as " <code>"app/rooms/[id]/page.rs"</code> ", is rendered on each URL's first visit, then kept. Give it " <code>"params"</code> ", an async function listing URLs (any list of " <code>"Route"</code> "s or strings), and those render at start too."</li>
                 <li>"The rules in " <a href="#what-is-kept">"What is kept"</a> " apply: a page that is not a " <code>"200"</code> " or that showed a visitor's session is not kept."</li>
             </ul>
+            <Code file="app/guides/[slug]/page.rs" code={STATIC_PARAMS} />
 
             <h2 id="data-cache">"Cache data"</h2>
             <p>
@@ -184,8 +214,37 @@ fn page() -> View {
                 <li>"A page that looked at the session of a visitor without one, such as a layout checking for a flash message, is kept for visitors without a session only, and sent with " <code>"Vary: Cookie"</code> "."</li>
                 <li>"A page with " <code>"<Await>"</code> " parts or a " <code>"loading.rs"</code> " is rendered whole for the cache: the visitor on a miss waits for its parts, and every later one gets the copy at once."</li>
                 <li>"Forms work on cached pages: each visitor gets their own CSRF token and page field, and the CSP nonce is new on every response."</li>
-                <li>"The cache is in the process: at most 10,000 entries and 64 MiB of pages. Each instance of the app has its own, and a restart empties it."</li>
+                <li>"The cache is in the process: at most 10,000 entries and 64 MiB of pages. Each instance of the app has its own, and a restart empties it, unless " <a href="#instances">"Redis"</a> " is set."</li>
             </ul>
+
+            <h2 id="export">"A folder of HTML"</h2>
+            <p>
+                <code>"coldforge build --prerender <dir>"</code> " writes every static page as "
+                <code>"index.html"</code> " in its folder, with every embedded file (styles, "
+                "public/, islands, npm chunks) at its URL: a folder any CDN or static host "
+                "serves. A page with a form is left out, since its token and action need the "
+                "server. Tests can call " <code>"coldforge::cache::export_static"</code> "."
+            </p>
+            <Code lang={Lang::Plain} file="Terminal" code={EXPORT} />
+
+            <h2 id="instances">"Several instances"</h2>
+            <p>
+                "Each instance has its own cache. With the " <code>"redis"</code> " feature and "
+                <code>"COLDFORGE_REDIS_URL"</code> ", they share it: a page one instance renders "
+                "is served by all, and " <code>"revalidate_tag"</code> " reaches every one. Each "
+                "keeps its in-memory copies in front of Redis; a revalidation bumps the tag's "
+                "version in Redis and is published to the others, and a copy stored under an "
+                "older version is never served."
+            </p>
+            <Code lang={Lang::Shell} code={REDIS} />
+            <p>
+                <code>"cached"</code> " values stay in each instance, since they need not "
+                "serialize. For values worth computing once for all, "
+                <code>"shared_cached"</code> " keeps them in Redis as JSON; without Redis it is "
+                <code>"cached"</code> ". Sessions go to Redis with " <code>"RedisStore"</code>
+                " (see " <a href={Route::DocsSessions}>"Sessions"</a> ")."
+            </p>
+            <Code code={SHARED} />
         </DocPage>
     }
 }

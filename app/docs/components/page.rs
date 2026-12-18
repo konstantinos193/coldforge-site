@@ -58,7 +58,7 @@ const FOLDER: &[TreeRow] = &[
     (2, "page.rs", false, false),
 ];
 
-#[page]
+#[page(static)]
 fn page() -> View {
     view! {
         <DocPage section="Building your app" title="Components" toc={TOC}

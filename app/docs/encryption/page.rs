@@ -59,7 +59,7 @@ const NGINX: &str = "server {
 }";
 
 const FEATURE: &str = r#"[dependencies]
-coldforge = { version = "0.0.7", features = ["tls"] }"#;
+coldforge = { version = "0.0.9", features = ["tls"] }"#;
 
 const RUN: &str = "COLDFORGE_TLS_CERT=fullchain.pem COLDFORGE_TLS_KEY=privkey.pem ./my_app";
 
@@ -67,7 +67,7 @@ const CHECK: &str = "# Needs OpenSSL 3.5 or later
 openssl s_client -connect coldforge.app:443 -groups X25519MLKEM768 </dev/null | grep Negotiated
 Negotiated TLS1.3 group: X25519MLKEM768";
 
-#[page]
+#[page(static)]
 fn page() -> View {
     view! {
         <DocPage section="Going to production" title="Post-quantum HTTPS" toc={TOC}
