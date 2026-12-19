@@ -7,7 +7,7 @@ use crate::highlight::Lang;
 const TOC: &[(&str, &str)] = &[
     ("install", "Install"),
     ("new", "coldforge new"),
-    ("new-flags", "Islands, SQLite and Tailwind"),
+    ("new-flags", "Islands, npm, SQLite, Tailwind"),
     ("dev", "coldforge dev"),
     ("build", "coldforge build"),
     ("start", "coldforge start"),
@@ -15,14 +15,15 @@ const TOC: &[(&str, &str)] = &[
     ("binaries", "Several binaries"),
 ];
 
-const INSTALL: &str = "cargo install coldforge-cli";
+const INSTALL: [Run; 1] = [("cargo install coldforge-cli", "")];
 
 const NEW: &str = "coldforge new my-app
 
-# With a Rust island set up, with SQLite, or both:
+# With a Rust island, an npm component, SQLite, or any mix:
 coldforge new my-app --islands
+coldforge new my-app --js
 coldforge new my-app --db sqlite
-coldforge new my-app --islands --db sqlite
+coldforge new my-app --islands --js --db sqlite
 
 # Against a local checkout of Coldforge instead of crates.io:
 coldforge new my-app --coldforge-path ../coldforge/crates/coldforge
@@ -30,29 +31,38 @@ coldforge new my-app --coldforge-path ../coldforge/crates/coldforge
 # What a command takes:
 coldforge new --help";
 
-const DEV: &str = "coldforge dev
-coldforge dev: watching app/, src/ and public/ in /home/me/my-app
+/// From a real run on a new project: the first build, an edit to the h1, then a new page.
+const DEV: [Run; 1] = [(
+    "coldforge dev",
+    "coldforge dev: watching app/, src/ and public/ in /home/me/my-app
 coldforge dev: building...
-coldforge dev: ready on http://127.0.0.1:3000 in 13.0s
-coldforge dev: app/page.rs changed
+coldforge dev: ready on http://127.0.0.1:3000 in 175.7s
+coldforge dev: app/page.rs changed: markup updated without a rebuild (1 views differ from the build, 9 ms)
+coldforge dev: app/about and 2 more changed
 coldforge dev: building...
-coldforge dev: ready on http://127.0.0.1:3000 in 5.5s";
+coldforge dev: ready on http://127.0.0.1:3000 in 10.3s",
+)];
 
-const BUILD: &str = "coldforge build --prerender dist
-npm chunk                 size     gzipped
+const BUILD: [Run; 1] = [(
+    "coldforge build --prerender dist",
+    "npm chunk                 size     gzipped
 ./js/Chart.jsx        451.6 KB    134.4 KB
 framework              13.0 KB      5.5 KB
 loader                  1.7 KB      1.0 KB
 coldforge: built /home/me/my-app/target/release/my-app
-coldforge: exported 3 pages and 9 files to /home/me/my-app/dist";
+coldforge: exported 3 pages and 9 files to /home/me/my-app/dist",
+)];
 
-const START: &str = "PORT=8080 coldforge start";
+const START: [Run; 1] = [("PORT=8080 coldforge start", "")];
 
-const BIN: &str = "coldforge dev --bin site
-coldforge build . --bin site";
+const BIN: [Run; 2] = [
+    ("coldforge dev --bin site", ""),
+    ("coldforge build . --bin site", ""),
+];
 
-const ROUTES: &str = "coldforge routes
-METHOD  PATH  SOURCE
+const ROUTES: [Run; 1] = [(
+    "coldforge routes",
+    "METHOD  PATH  SOURCE
 GET, HEAD  /  app/page.rs
 error  /*  app/error.rs
 not_found  /*  app/not_found.rs
@@ -60,7 +70,8 @@ POST  /_cf/action/3de323734bba96e4  app/rooms/[id]/page.rs
 GET  /api/health  app/api/health/route.rs
 GET, HEAD  /rooms  app/rooms/page.rs
 not_found  /rooms/*  app/rooms/not_found.rs
-GET, HEAD  /rooms/{id}  app/rooms/[id]/page.rs";
+GET, HEAD  /rooms/{id}  app/rooms/[id]/page.rs",
+)];
 
 #[page(static)]
 fn page() -> View {
@@ -77,7 +88,7 @@ fn page() -> View {
             </p>
 
             <h2 id="install">"Install"</h2>
-            <Code lang={Lang::Shell} file="Terminal" code={INSTALL} />
+            {terminal(&INSTALL)}
 
             <h2 id="new">"coldforge new"</h2>
             <p>
@@ -94,18 +105,20 @@ fn page() -> View {
                 <code>"coldforge.toml"</code> " and a distroless " <code>"Dockerfile"</code> "."
             </p>
 
-            <h3 id="new-flags">"Islands, SQLite and Tailwind"</h3>
+            <h3 id="new-flags">"Islands, npm, SQLite and Tailwind"</h3>
             <ul>
                 <li><code>"--islands"</code> " adds an " <code>"islands/"</code> " crate with a " <code>"Counter"</code> " that the home page renders, and sets up the build with the " <code>"build-islands"</code> " feature. The Dockerfile adds the wasm target. The command prints the " <code>"rustup target add wasm32-unknown-unknown"</code> " line to run once. See " <a href={Route::DocsIslands}>"Islands"</a> "."</li>
                 <li><code>"--db sqlite"</code> " adds " <code>"sqlx"</code> " (an exact version, with runtime-checked queries), a " <code>"migrations/"</code> " folder that runs at startup, the connection pool in " <code>"AppState"</code> ", a page that reads a table and an action that writes it. See " <a href={format!("{}#database", Route::DocsConfiguration)}>"Configuration"</a> "."</li>
-                <li>"Together, the notes page also shows the counter."</li>
+                <li><code>"--js"</code> " adds a " <code>"package.json"</code> " (Preact and esbuild, at exact versions) and a " <code>"js/Hello.jsx"</code> " that the home page mounts with " <code>"<JsIsland>"</code> ". The command prints the " <code>"npm install"</code> " line to run once. Node is needed to build only: the Dockerfile runs " <code>"npm ci"</code> " in a stage of its own, so the final image has no Node. See " <a href={Route::DocsNpm}>"npm components"</a> "."</li>
+                <li>"The flags combine. With " <code>"--islands"</code> " and " <code>"--db sqlite"</code> " together, the notes page also shows the counter."</li>
                 <li>"Tailwind is not a flag. Put " <code>"@import \"tailwindcss\";"</code> " in a stylesheet under " <code>"styles/"</code> ", and Coldforge compiles it with Tailwind's standalone CLI, with no Node. See " <a href={format!("{}#styles", Route::DocsConfiguration)}>"Styles and Tailwind"</a> "."</li>
             </ul>
 
             <h2 id="dev">"coldforge dev"</h2>
             <p>
                 "Builds and runs the app, then watches app/, src/, public/, styles/, islands/, "
-                "migrations/, Cargo.toml, coldforge.toml and build.rs. On save it rebuilds, restarts "
+                "migrations/, js/, Cargo.toml, coldforge.toml, build.rs, package.json and the npm "
+                "lockfile. On save it rebuilds, restarts "
                 "the server and reloads every open tab. A folder created while it runs, such as a "
                 "first public/, is watched from then on."
             </p>
@@ -115,7 +128,7 @@ fn page() -> View {
                 "takes the new HTML without a rebuild and the tab reloads, in a fraction of a "
                 "second. Any change to Rust code, a new file, or islands/ rebuilds as before."
             </p>
-            <Code lang={Lang::Plain} file="Terminal" code={DEV} />
+            {terminal(&DEV)}
             <ul>
                 <li>"A failed build shows the compiler's errors over the page and keeps the last good version running."</li>
                 <li>"Reload works through server-sent events from the dev command itself, so tabs stay connected while the app restarts."</li>
@@ -132,21 +145,22 @@ fn page() -> View {
                 <code>"--prerender <dir>"</code> " also writes the static pages and files to a "
                 "folder; see " <a href={format!("{}#export", Route::DocsStreaming)}>"A folder of HTML"</a> "."
             </p>
-            <Code lang={Lang::Plain} file="Terminal" code={BUILD} />
+            {terminal(&BUILD)}
 
             <h2 id="start">"coldforge start"</h2>
             <p>"Builds the release binary if anything changed, then runs it."</p>
-            <Code lang={Lang::Shell} file="Terminal" code={START} />
+            {terminal(&START)}
 
             <h2 id="routes">"coldforge routes"</h2>
             <p>
                 "Prints every URL the app answers: pages, handlers from route.rs, and the stable "
                 "URL of each server action, with the file each one comes from. The "
-                <code>"error.rs"</code> " and " <code>"not_found.rs"</code> " pages are listed too, "
+                <code>"error.rs"</code> ", " <code>"not_found.rs"</code> " and "
+                <code>"loading.rs"</code> " pages are listed too, "
                 "each with the URLs it covers: " <code>"/rooms/*"</code> " is everything under "
                 <code>"/rooms/"</code> " that no route takes."
             </p>
-            <Code lang={Lang::Plain} file="Terminal" code={ROUTES} />
+            {terminal(&ROUTES)}
             <p>
                 "A handler in route.rs under " <code>"#[cfg(...)]"</code> " is mounted under the same "
                 "condition, and the listing shows it next to the method."
@@ -160,7 +174,7 @@ fn page() -> View {
                 ", or else Cargo's " <code>"default-run"</code> " under " <code>"[package]"</code>
                 ". With neither, they stop and list the binaries."
             </p>
-            <Code lang={Lang::Shell} file="Terminal" code={BIN} />
+            {terminal(&BIN)}
         </DocPage>
     }
 }

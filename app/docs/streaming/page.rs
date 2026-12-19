@@ -76,7 +76,10 @@ coldforge = { version = "0.0.9", features = ["redis"] }
 # every instance
 COLDFORGE_REDIS_URL=redis://cache.internal:6379"#;
 
-const SHARED: &str = r#"let report = shared_cached("report", &["bookings"], Duration::from_secs(300), || async {
+const SHARED: &str = r#"use coldforge::cache::shared_cached; // not in the prelude
+use std::time::Duration;
+
+let report = shared_cached("report", &["bookings"], Duration::from_secs(300), || async {
     db.monthly_report().await // a slow query, now run once for every instance
 })
 .await;"#;
@@ -137,13 +140,21 @@ fn page() -> View {
             <h2 id="how-streaming">"How a page streams"</h2>
             <ul>
                 <li>"Layouts, the page and " <code>"metadata()"</code> " finish before the first byte, so the status, headers, redirects, " <a href={format!("{}#errors", Route::DocsRouting)}>"error pages"</a> " and the head work as on any page. Only " <code>"<Await>"</code> " parts are sent later."</li>
-                <li>"Each part is sent when its future finishes, in any order, in the same response. A part inside a part streams too. A small script, carrying the page's CSP nonce, puts each one in place."</li>
+                <li>"By default each part is sent when its future finishes, in any order, in the same response. A part inside a part streams too. A small script, carrying the page's CSP nonce, puts each one in place."</li>
                 <li>"A future that is already done when the page is sent, for example because its data was " <a href="#data-cache">"cached"</a> ", is written in place with no fallback."</li>
                 <li>"A part handles its own errors: it can no longer change the status. A part that panics renders nothing and is logged."</li>
                 <li>"A streamed page is sent " <code>"private, no-store"</code> ", without compression, and with " <code>"X-Accel-Buffering: no"</code> " so nginx passes it through. In production the request deadline covers the whole body; parts still running then keep their fallbacks."</li>
                 <li>"Islands inside a part hydrate. An " <a href={format!("{}#fetch", Route::DocsActions)}>"<ActionForm> sent without a page load"</a> " puts the parts of the page it gets back in place too."</li>
-                <li>"Streaming needs JavaScript: without it, readers see the fallbacks."</li>
+                <li>"That default needs JavaScript: without it, readers see the fallbacks."</li>
             </ul>
+            <p>
+                "For readers without JavaScript, set " <code>"streaming = \"in-order\""</code>
+                " under " <code>"[server]"</code> " in " <a href={Route::DocsConfiguration}>"coldforge.toml"</a>
+                ", or " <code>"COLDFORGE_STREAMING=in-order"</code> ". Every part still starts at "
+                "once, but the page is written in document order, each part in place once it "
+                "finishes, with no placeholder and no script. The page then takes as long as its "
+                "slowest part."
+            </p>
 
             <h2 id="loading">"Show a loading view"</h2>
             <p>
@@ -176,7 +187,7 @@ fn page() -> View {
             <h2 id="static">"Static pages"</h2>
             <p>
                 <code>"#[page(static)]"</code> " keeps a page in memory until a tag drops it. It is "
-                "never stale. Give it " <code>"tags"</code> " to drop it from an action with "
+                "never stale; if the cache fills up, it renders again on its next visit. Give it " <code>"tags"</code> " to drop it from an action with "
                 <a href="#revalidate"><code>"revalidate_tag"</code></a> "."
             </p>
             <Code file="app/about/page.rs" code={STATIC} />
@@ -231,7 +242,8 @@ fn page() -> View {
             <p>
                 "Each instance has its own cache. With the " <code>"redis"</code> " feature and "
                 <code>"COLDFORGE_REDIS_URL"</code> ", they share it: a page one instance renders "
-                "is served by all, and " <code>"revalidate_tag"</code> " reaches every one. Each "
+                "is served by all for up to 7 days, and " <code>"revalidate_tag"</code> " reaches "
+                "every one. Each "
                 "keeps its in-memory copies in front of Redis; a revalidation bumps the tag's "
                 "version in Redis and is published to the others, and a copy stored under an "
                 "older version is never served."

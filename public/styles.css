@@ -420,6 +420,10 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; }
 /* Install guide. Numbered steps on a rail, with the home page's terminals and square frames. */
 .prose .forge-term, .prose .forge-code { margin: 20px 0; }
 .prose .forge-term { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Two panels side by side in a 740px column: a smaller size keeps 46 columns from scrolling. */
+.prose .forge-pair { gap: 12px; margin: 20px 0; }
+.prose .forge-pair .forge-code { margin: 0; }
+.prose .forge-pair .forge-code pre { font-size: 12.5px; }
 .prose .forge-code pre code { padding: 0; border: 0; background: none; font-size: inherit; }
 .prose .forge-list dt { color: var(--text); }
 .prose .forge-list dd { color: var(--body); }

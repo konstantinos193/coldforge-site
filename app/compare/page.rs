@@ -7,7 +7,7 @@ use crate::Route;
 use crate::_components::ui::*;
 
 /// The day the versions and descriptions below were last checked.
-const CHECKED: &str = "13 December 2026";
+const CHECKED: &str = "19 December 2026";
 
 /// One row: name, home, what it is, what to pick it for, latest stable version.
 type Row = (&'static str, &'static str, &'static str, &'static str, &'static str);
@@ -25,7 +25,7 @@ const FRAMEWORKS: [Row; 8] = [
         "https://actix.rs",
         "A web framework with its own middleware and WebSockets",
         "APIs and real-time services",
-        "4.23.0",
+        "4.24.2",
     ),
     (
         "Rocket",
@@ -139,12 +139,13 @@ fn page() -> View {
                 <ul>
                     <li>
                         "Topcoat translates marked Rust expressions to JavaScript. It comes from the "
-                        "Tokio project and covers more ground today: UI components, "
-                        "localization, mail. Islands and validation are on its roadmap."
+                        "Tokio project and ships a UI component library, Topcoat UI. Islands and "
+                        "validation are on its roadmap."
                     </li>
                     <li>
-                        "Coldforge sends no script at all until a page uses "
-                        <a href={Route::DocsIslands}>"a WebAssembly island"</a> ". Its "
+                        "Coldforge sends no script at all until a page uses an island: "
+                        <a href={Route::DocsIslands}>"Rust compiled to WebAssembly"</a> ", or "
+                        <a href={Route::DocsNpm}>"a component from npm"</a> ". Its "
                         <a href={Route::DocsActions}>"forms post without JavaScript"</a>
                         " and come back with field errors and what was typed. Routes are folders, "
                         "and a broken link does not compile."
@@ -191,7 +192,8 @@ fn page() -> View {
                 <h3>"How do I try it?"</h3>
                 <p>
                     <a href={Route::Docs}>"Install the CLI and create a project"</a>
-                    ". It takes a few commands, and the first page reloads as you save."
+                    ". It takes four commands, and an edit to a page's HTML shows in the "
+                    "browser without a rebuild."
                 </p>
             </article>
         </main>

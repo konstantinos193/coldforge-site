@@ -11,6 +11,7 @@ const TOC: &[(&str, &str)] = &[
     ("load", "When it starts"),
     ("actions", "Call an action"),
     ("javascript", "Use JavaScript"),
+    ("js-events", "Events from npm components"),
     ("without-javascript", "Without JavaScript"),
     ("limits", "Limits"),
 ];
@@ -63,6 +64,30 @@ pub fn Checklist(tasks: Vec<Task>) -> View {
                 })}
             </ul>
         })}
+    }
+}"#;
+
+/// From the doc comment of `each_item` in coldforge-island.
+const EACH_ITEM: &str = r#"let todos = signal(vec![Todo { id: 1, text: "Milk".into() }]);
+view! {
+    <ul>{each_item(move || todos.get(), |todo| todo.id, |todo| view! {
+        <li>
+            <input type="checkbox" />
+            {move || todo.with(|todo| todo.text.clone())}
+        </li>
+    })}</ul>
+}"#;
+
+/// From the doc comment of `on_js_event` in coldforge-island.
+const JS_EVENT: &str = r#"#[derive(serde::Deserialize)]
+struct Week { week: u32, percent: u32 }
+
+#[island]
+pub fn WeekPicked() -> View {
+    let picked = signal(None::<Week>);
+    on_js_event("occupancy-week", move |week: Week| picked.set(Some(week)));
+    view! {
+        <p>{move || picked.with(|w| w.as_ref().map(|w| format!("Week {}", w.week)))}</p>
     }
 }"#;
 
@@ -160,7 +185,7 @@ fn page() -> View {
             prev={Some((Route::DocsComponents, "Components"))}
             next={Some((Route::DocsNpm, "npm components"))}>
             <p class="lede">
-                "A page ships no JavaScript. The interactive parts are islands: "
+                "A page ships no JavaScript of its own. The interactive parts are islands: "
                 <a href={Route::DocsComponents}>"components"</a> " the server renders into the page like any other, which then run in the browser as "
                 "WebAssembly. The rest of the page stays plain HTML."
             </p>
@@ -170,7 +195,7 @@ fn page() -> View {
                 "Islands live in a crate of their own, " <code>"islands/"</code> ", which the app "
                 "depends on. The app's build script compiles it to WebAssembly and embeds the wasm "
                 "and a small script in the binary under content hashes. No other tool is needed, "
-                "and Node never is."
+                "and no Node, unless you also use " <a href={Route::DocsNpm}>"npm components"</a> "."
             </p>
             <Code lang={Lang::Toml} file="Cargo.toml" code={SETUP} />
             <Code lang={Lang::Shell} file="Terminal" code={TARGET} />
@@ -227,6 +252,13 @@ fn page() -> View {
                 "typed text, focus) and is moved into place, a new key gets a new row, and a row "
                 "whose key is gone is removed with its signals."
             </p>
+            <p>
+                <code>"each"</code> " builds a row once, from its item: an item edited in place "
+                "under the same key does not change its row. When items change in place, use "
+                <code>"each_item(items, key, view)"</code> ": the view gets the item as a signal "
+                "that follows the list, so the row shows the new data and keeps its state."
+            </p>
+            <Code file="islands/src/lib.rs" code={EACH_ITEM} />
             <Code file="islands/src/lib.rs" code={STRUCTURE} />
             <ul>
                 <li>"Only " <code>"items"</code> " is watched. Signals read while a row is built do not rebuild the list."</li>
@@ -297,6 +329,16 @@ fn page() -> View {
                 <a href={Route::DocsNpm}>"React or Preact packages on npm"</a> " instead."
             </p>
 
+            <h3 id="js-events">"Events from npm components"</h3>
+            <p>
+                "An " <a href={Route::DocsNpm}>"npm component"</a> " on the same page can tell an "
+                "island what happened. Its " <code>"emit(name, detail)"</code> " reaches "
+                <code>"on_js_event"</code> ", which reads the detail into a Rust type. A detail "
+                "that does not fit is reported in the console and skipped, and the listener goes "
+                "with the island."
+            </p>
+            <Code file="islands/src/lib.rs" code={JS_EVENT} />
+
             <h2 id="without-javascript">"Without JavaScript"</h2>
             <p>
                 "Put the island inside an " <code>"<ActionForm>"</code> " and the page works with "
@@ -333,8 +375,9 @@ fn page() -> View {
                 </li>
                 <li>
                     "All islands share one download. The hello example, with its counters, the "
-                    "list and the booking form, is 49.9 KB gzipped, script included, in a release "
-                    "build (measured 13 December 2026). In release builds " <code>"wasm-opt -Oz"</code>
+                    "list, the booking form and the chart's week, is 58.0 KB gzipped, script "
+                    "included, in a release build of 0.0.9. In release builds "
+                    <code>"wasm-opt -Oz"</code>
                     " runs when it is installed, for about 3% more. " <code>"COLDFORGE_WASM_OPT"</code>
                     " names the binary and " <code>"off"</code> " skips it. A release-only test "
                     "fails the build over 60 KB."

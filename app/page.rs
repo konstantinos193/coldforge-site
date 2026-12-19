@@ -5,7 +5,7 @@
 
 use coldforge::prelude::*;
 
-use crate::_components::ui::{Run, terminal};
+use crate::_components::ui::{Run, room_page_next, room_page_rust, terminal};
 use crate::highlight::{Lang, highlight};
 use crate::{GITHUB, Route};
 
@@ -48,36 +48,6 @@ view! {
             required />
         <button>"Subscribe"</button>
     </ActionForm>
-}"#;
-
-const NEXT_PAGE: &str = r#"export default async function Page({
-  params,
-}) {
-  const { id } = await params;
-  const room = await getRoom(Number(id));
-  if (!room) notFound();
-  return (
-    <>
-      <h1>{room.name}</h1>
-      <p>{room.description}</p>
-      <Link href="/rooms">All rooms</Link>
-    </>
-  );
-}"#;
-
-const RUST_PAGE: &str = r#"#[page]
-async fn page(
-    Path(id): Path<u32>,
-    State(state): State<AppState>,
-) -> Result<View> {
-    let room = state
-        .room(id)
-        .ok_or_else(Error::not_found)?;
-    Ok(view! {
-        <h1>{&room.name}</h1>
-        <p>{&room.description}</p>
-        <a href={Route::Rooms}>"All rooms"</a>
-    })
 }"#;
 
 /// Each Next.js App Router convention and its name in Coldforge.
@@ -216,8 +186,8 @@ fn page() -> View {
                     "process, instead of a Node server and a React bundle."
                 </p>
                 <div class="forge-pair">
-                    {panel("app/rooms/[id]/page.tsx", "Next.js", false, NEXT_PAGE)}
-                    {panel("app/rooms/[id]/page.rs", "Coldforge", true, RUST_PAGE)}
+                    {room_page_next()}
+                    {room_page_rust()}
                 </div>
                 <div class="forge-table">
                     <table>
