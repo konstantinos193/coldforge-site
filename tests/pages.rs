@@ -172,24 +172,20 @@ async fn unknown_urls_show_the_not_found_page() {
     }
 }
 
+/// The home page's own claim: under 20 KB of HTML, and the one script tag is JSON-LD, which
+/// browsers do not run. Raise the number in `app/page.rs` and here together, or trim the page.
 #[tokio::test]
-async fn foundation_cards_show_the_tokio_logo_and_monograms() {
+async fn home_is_small_and_runs_no_script() {
     let (status, html) = get("/").await;
     assert_eq!(status, StatusCode::OK);
-    assert!(
-        html.contains(r#"<img src="/tokio.svg""#),
-        "Tokio logo missing"
-    );
-    assert!(
-        !html.contains(r#"<span class="mono">Tk</span>"#),
-        "Tokio still a monogram"
-    );
-    for mono in ["Ax", "Sd"] {
-        assert!(
-            html.contains(&format!(r#"<span class="mono">{mono}</span>"#)),
-            "{mono}"
-        );
-    }
+    assert!(html.contains("It is under 20 KB of HTML"), "the claim");
+    assert!(html.len() < 20 * 1024, "home is {} bytes", html.len());
+    let scripts: Vec<&str> = html
+        .match_indices("<script")
+        .map(|(at, _)| &html[at..])
+        .collect();
+    assert_eq!(scripts.len(), 1, "one script tag");
+    assert!(scripts[0].starts_with(r#"<script type="application/ld+json">"#));
 }
 
 #[tokio::test]
@@ -210,7 +206,7 @@ async fn assets_are_served() {
 async fn home_and_nav_lead_to_the_latest_post() {
     let (_, html) = get("/").await;
     assert!(
-        html.contains(r#"<a class="announce" href="/blog/coldforge-0-0-9">"#),
+        html.contains(r#"<a class="forge-link" href="/blog/coldforge-0-0-9">Release notes</a>"#),
         "home announces the post"
     );
     assert!(html.contains(r#"<a class="" href="/blog">Blog</a>"#), "nav");
@@ -362,12 +358,19 @@ async fn fonts_are_self_hosted_and_preloaded() {
     assert!(css.contains(r#"src: url("/fonts/inter-latin.woff2") format("woff2");"#));
 }
 
+/// The first thing on the home page says what Coldforge is; Next.js comes second, as a comparison.
+/// The home page's headings are mono, so only the home page preloads the mono font.
 #[tokio::test]
-async fn hero_mark_reserves_its_space_and_loads_with_high_priority() {
+async fn only_home_preloads_the_mono_font() {
+    let tag = r#"<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2""#;
+    assert!(get("/").await.1.contains(tag), "home");
+    assert!(!get("/docs").await.1.contains(tag), "docs");
+}
+
+#[tokio::test]
+async fn home_leads_with_coldforge_not_nextjs() {
     let (_, html) = get("/").await;
-    assert!(
-        html.contains(
-            r#"<img class="hero-mark" src="/mark.svg" alt="" width="600" height="570" fetchpriority="high">"#
-        )
-    );
+    let h1 = html.find("<h1>").expect("a heading");
+    assert!(html[h1..].starts_with("<h1>Server-rendered web apps in Rust."));
+    assert!(!html[h1..html[h1..].find("</h1>").unwrap() + h1].contains("Next.js"));
 }
