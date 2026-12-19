@@ -130,9 +130,9 @@ fn page() -> View {
         <main class="home">
             <section class="hero">
                 <img class="hero-mark" src="/mark.svg" alt="" width="600" height="570" fetchpriority="high" />
-                <a class="announce" href={Route::BlogColdforge007}>
+                <a class="announce" href={Route::BlogColdforge009}>
                     <span class="announce-tag">"New"</span>
-                    "0.0.7: loading.rs and static pages"
+                    "0.0.9: npm components and HTML hot reload"
                 </a>
                 <h1>"Pages, layouts and server actions," <br /> "in one Rust binary"</h1>
                 <p class="hero-lede">

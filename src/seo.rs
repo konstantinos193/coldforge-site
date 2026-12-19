@@ -34,7 +34,7 @@ pub struct Page {
 }
 
 /// Every indexable page, in the order of the docs.
-pub const PAGES: [Page; 30] = [
+pub const PAGES: [Page; 31] = [
     Page {
         route: Route::Home,
         heading: "Coldforge",
@@ -215,6 +215,14 @@ pub const PAGES: [Page; 30] = [
         section: "Project",
         description: "Release notes and news from Coldforge, the server-first Rust web \
             framework: what each version adds, with code, and how to upgrade.",
+    },
+    Page {
+        route: Route::BlogColdforge009,
+        heading: "Coldforge 0.0.9: npm components, markup hot reload and Redis",
+        title: "Coldforge 0.0.9: npm components, HTML hot reload, Redis and export",
+        section: "Release",
+        description: "Mount Preact or React components from npm with <JsIsland>, see HTML edits \
+            in 160 ms without a rebuild, export the site as HTML, and share one cache via Redis.",
     },
     Page {
         route: Route::BlogColdforge007,

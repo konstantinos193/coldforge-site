@@ -210,7 +210,7 @@ const SHIPPED: [(&str, &str, &str); 33] = [
     (
         "19 Dec",
         "Version 0.0.9 on crates.io: npm components, markup hot reload and Redis",
-        "https://github.com/konstantinos193/coldforge/releases/tag/v0.0.9",
+        "/blog/coldforge-0-0-9",
     ),
     ("19 Dec", "Components from npm, mounted with <JsIsland>", "/docs/npm"),
     ("19 Dec", "Edits to HTML show without recompiling", "/docs/cli"),
