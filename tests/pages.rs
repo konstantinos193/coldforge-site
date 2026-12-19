@@ -16,7 +16,7 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 33] = [
+const PAGES: [(Route, &str); 34] = [
     (Route::Home, "in one Rust binary"),
     (Route::Home, "not affiliated with or endorsed by Vercel"),
     (
@@ -46,6 +46,10 @@ const PAGES: [(Route, &str); 33] = [
     (Route::Roadmap, "<h1>Roadmap</h1>"),
     (Route::Roadmap, "7 of 9"),
     (Route::Blog, "<h1>Blog</h1>"),
+    (
+        Route::BlogColdforge009,
+        "<h1>Coldforge 0.0.9: npm components, markup hot reload and Redis</h1>",
+    ),
     (
         Route::BlogColdforge007,
         "<h1>Coldforge 0.0.7: loading.rs and static pages</h1>",
@@ -206,17 +210,19 @@ async fn assets_are_served() {
 async fn home_and_nav_lead_to_the_latest_post() {
     let (_, html) = get("/").await;
     assert!(
-        html.contains(r#"<a class="announce" href="/blog/coldforge-0-0-7">"#),
+        html.contains(r#"<a class="announce" href="/blog/coldforge-0-0-9">"#),
         "home announces the post"
     );
     assert!(html.contains(r#"<a class="" href="/blog">Blog</a>"#), "nav");
 
     let (_, html) = get("/blog").await;
     assert!(html.contains(r#"<a class="active" href="/blog">Blog</a>"#));
-    assert!(html.contains(r#"<a class="post-card" href="/blog/coldforge-0-0-7">"#));
-    assert!(html.contains(r#"<time datetime="2026-12-14">14 December 2026</time>"#));
-    assert!(html.contains("<strong>0.0.7</strong>"), "the post's tile");
+    assert!(html.contains(r#"<a class="post-card" href="/blog/coldforge-0-0-9">"#));
+    assert!(html.contains(r#"<time datetime="2026-12-19">19 December 2026</time>"#));
+    assert!(html.contains("<strong>0.0.9</strong>"), "the post's tile");
+    let latest = html.find("/blog/coldforge-0-0-9").expect("0.0.9 is listed");
     let newest = html.find("/blog/coldforge-0-0-7").expect("0.0.7 is listed");
+    assert!(latest < newest, "0.0.9 first");
     let before = html.find("/blog/coldforge-0-0-6").expect("0.0.6 is listed");
     let previous = html.find("/blog/coldforge-0-0-5").expect("0.0.5 is listed");
     let middle = html.find("/blog/coldforge-0-0-4").expect("0.0.4 is listed");
