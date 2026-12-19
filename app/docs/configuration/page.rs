@@ -52,7 +52,7 @@ const VARIABLES: [(&str, &str, &str); 20] = [
     ("COLDFORGE_TLS_CERT, COLDFORGE_TLS_KEY", "unset", "Serve HTTPS directly, with the tls feature. Both or neither."),
     ("COLDFORGE_TRUSTED_PROXIES", "none", "IP addresses and ranges whose X-Forwarded-For is believed."),
     ("COLDFORGE_TAILWIND", "found on PATH", "The Tailwind standalone CLI, when a stylesheet imports Tailwind."),
-    ("COLDFORGE_SKIP_ISLANDS", "unset", "Set to 1 to build without compiling islands to WebAssembly."),
+    ("COLDFORGE_SKIP_ISLANDS", "unset", "Set to any value, such as 1, to build without compiling islands to WebAssembly."),
 ];
 
 const TAILWIND: &str = "@import \"tailwindcss\";";
@@ -79,9 +79,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 const SECRET: &str = "# Generate one, then keep it in your secret store
 openssl rand -hex 32
 
-COLDFORGE_SECRET=<64 hex characters> ./my_app";
+COLDFORGE_SECRET=<64 hex characters> ./my-app";
 
-const ADDRESS: &str = "HOST=0.0.0.0 PORT=8080 ./my_app";
+const ADDRESS: &str = "HOST=0.0.0.0 PORT=8080 ./my-app";
 
 const STATE: &str = r#"#[derive(Clone)]
 pub struct AppState {
@@ -113,19 +113,20 @@ fn page() -> View {
             <p>
                 <code>"coldforge::serve"</code> " reads " <code>"coldforge.toml"</code> " from the "
                 "folder it runs in, if the file is there. " <code>"coldforge new"</code> " writes "
-                "one. These are the " <code>"[server]"</code> " settings and their defaults:"
+                "one. These are the settings and their defaults:"
             </p>
             <Code lang={Lang::Toml} file="coldforge.toml" code={TOML} />
             <p>
                 "Each can also come from an environment variable, which overrides the file. "
                 "Restart " <code>"coldforge dev"</code> " after changing the listen address."
             </p>
-            <p>
+            <p id="rate-limits">
                 <code>"[rate_limit]"</code> " counts per visitor (per " <code>"/64"</code>
                 " for IPv6). Over the limit, a request answers " <code>"429"</code> " with "
                 <code>"Retry-After"</code> " before its body is read. " <code>"route.rs"</code>
                 " handlers are not limited unless " <code>"handler_burst"</code> " is above 0. "
-                "Each instance counts on its own."
+                "Each instance counts on its own. Behind a proxy, set "
+                <code>"COLDFORGE_TRUSTED_PROXIES"</code> ", or every visitor counts as the proxy."
             </p>
             <div class="table">
                 <table>
@@ -148,7 +149,7 @@ fn page() -> View {
             <Code lang={Lang::Shell} file="Terminal" code={SECRET} />
             <ul>
                 <li>"Not set: a random key is made when the server starts. Forms rendered before a restart, or by another instance, are refused, and sessions are lost on restart."</li>
-                <li>"Shorter than 32 characters: it is ignored with an error in the logs, and a random key is used instead."</li>
+                <li>"Shorter than 32 bytes: the server refuses to start and says why, in development too."</li>
                 <li>"No randomness available from the system: every action is refused. Protection fails closed, never open."</li>
             </ul>
 

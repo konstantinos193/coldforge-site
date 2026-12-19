@@ -17,12 +17,13 @@ const BUILD: &str = "coldforge build
 # The whole app, public/ included, is in one file:
 # coldforge: built /home/me/my-app/target/release/my-app";
 
-const RUN: &str = "COLDFORGE_SECRET=<your secret> HOST=0.0.0.0 PORT=8080 ./my_app";
+const RUN: &str = "COLDFORGE_SECRET=<your secret> HOST=0.0.0.0 PORT=8080 ./my-app";
 
 const PROXY: &str = "location / {
     proxy_pass http://127.0.0.1:8080;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 }";
 
 const TRACING: &str = r#"// Cargo.toml: tracing-subscriber = "0.3"
@@ -110,7 +111,9 @@ fn page() -> View {
                 <li>"Set " <code>"COLDFORGE_SECRET"</code> " to 32 or more random characters, the same on every instance."</li>
                 <li>"Set " <code>"HOST"</code> " and " <code>"PORT"</code> " for your setup. The settings are explained under " <a href={Route::DocsConfiguration}>"configuration"</a> "."</li>
                 <li>"Terminate TLS with post-quantum key exchange and forward the protocol header."</li>
-                <li>"Install a tracing subscriber so errors reach your logs."</li>
+                <li>"Install a tracing subscriber so errors reach your logs. Apps from " <code>"coldforge new"</code> " already have one."</li>
+                <li>"Behind a proxy, set " <code>"COLDFORGE_TRUSTED_PROXIES"</code> " to its address, so rate limits count each visitor and not the proxy."</li>
+                <li>"Point your liveness probe at " <code>"GET /_cf/health"</code> "."</li>
                 <li>
                     "Running several instances: enable the " <code>"redis"</code> " feature, set "
                     <code>"COLDFORGE_REDIS_URL"</code> " and keep sessions in a "

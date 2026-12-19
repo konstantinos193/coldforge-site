@@ -49,7 +49,7 @@ async fn page() -> View {
 
 const CONFIG: &str = r#"[js]
 framework = "react"            # "preact" by default
-esbuild = "tools/esbuild"      # by default: COLDFORGE_ESBUILD, node_modules, then PATH
+esbuild = "tools/esbuild"      # else node_modules, then PATH; COLDFORGE_ESBUILD wins over all
 budget_kb = 150                # fail the build when a component costs more, gzipped"#;
 
 const EVENTS: &str = r#"// islands/src/lib.rs
@@ -173,7 +173,11 @@ fn page() -> View {
                     <code>"coldforge dev"</code> " watches " <code>"js/"</code> " and the lockfile."
                 </li>
                 <li>
-                    "Coldforge never downloads esbuild. " <code>"COLDFORGE_SKIP_JS=1"</code>
+                    "Coldforge never downloads esbuild. It looks for "
+                    <code>"COLDFORGE_ESBUILD"</code> ", then " <code>"esbuild"</code> " under "
+                    <code>"[js]"</code> ", then the nearest " <code>"node_modules"</code>
+                    ", then PATH. A path that is set but missing is an error. "
+                    <code>"COLDFORGE_SKIP_JS=1"</code>
                     " builds without the bundle, and pages show their fallbacks."
                 </li>
             </ul>
@@ -192,9 +196,11 @@ fn page() -> View {
             <h2 id="deploy">"Deploying"</h2>
             <p>
                 "Install the packages in a stage of their own and hand " <code>"node_modules"</code>
-                " to the Rust build. The final image holds the binary alone."
+                " to the Rust build. The final image holds the binary alone. "
+                <code>"coldforge new --js"</code> " writes a Dockerfile with this stage; these "
+                "are the lines that concern npm."
             </p>
-            <Code file="Dockerfile" code={DOCKER} />
+            <Code file="Dockerfile, the npm part" code={DOCKER} />
         </DocPage>
     }
 }
