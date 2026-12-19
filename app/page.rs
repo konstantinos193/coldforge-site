@@ -1,19 +1,80 @@
+//! The home page. It leads with what Coldforge is, shows real code and measured numbers, says
+//! what it does not do, and sends each kind of visitor to the page written for them.
+//!
+//! Code samples are wrapped to 46 columns so they fit a 390 px phone without scrolling.
+
 use coldforge::prelude::*;
 
-use crate::_components::ui::*;
-use crate::highlight::Lang;
+use crate::highlight::{Lang, highlight};
 use crate::{GITHUB, Route};
 
-const PAGE: &str = r#"use coldforge::prelude::*;
+/// This site's own repository, for "read the source of this page".
+const SITE_SOURCE: &str = "https://github.com/konstantinos193/coldforge-site";
 
-use crate::{AppState, Route};
+/// The home page's HTML stays under this many KB before compression. `tests/pages.rs` checks it.
+const HOME_KB: usize = 20;
 
-#[page(static)]
+/// A command and what it prints, for the terminal blocks. A command may continue with `\`.
+type Run = (&'static str, &'static str);
+
+const INSTALL: [Run; 3] = [
+    ("cargo install coldforge-cli", ""),
+    ("coldforge new my-app && cd my-app", ""),
+    ("coldforge dev", ""),
+];
+
+/// Commands anyone can run against this site, and what they print.
+const CHECKS: [Run; 2] = [
+    (
+        "curl -s https://coldforge.app/ \\\n    | grep -o '<script[^>]*>'",
+        "<script type=\"application/ld+json\">",
+    ),
+    (
+        "openssl s_client \\\n    -connect coldforge.app:443 \\\n    -groups X25519MLKEM768 </dev/null \\\n    | grep group",
+        "Negotiated TLS1.3 group: X25519MLKEM768",
+    ),
+];
+
+const ACTION: &str = r#"#[action]
+async fn subscribe(
+    Form(form): Form<Subscribe>,
+) -> Result<Redirect> {
+    newsletter::add(&form.email).await?;
+    Ok(Redirect::back())
+}
+
+// A plain form. Works with JavaScript off.
+view! {
+    <ActionForm action={subscribe}>
+        <input type="email" name="email"
+            required />
+        <button>"Subscribe"</button>
+    </ActionForm>
+}"#;
+
+const NEXT_PAGE: &str = r#"export default async function Page({
+  params,
+}) {
+  const { id } = await params;
+  const room = await getRoom(Number(id));
+  if (!room) notFound();
+  return (
+    <>
+      <h1>{room.name}</h1>
+      <p>{room.description}</p>
+      <Link href="/rooms">All rooms</Link>
+    </>
+  );
+}"#;
+
+const RUST_PAGE: &str = r#"#[page]
 async fn page(
     Path(id): Path<u32>,
     State(state): State<AppState>,
 ) -> Result<View> {
-    let room = state.room(id).ok_or_else(Error::not_found)?;
+    let room = state
+        .room(id)
+        .ok_or_else(Error::not_found)?;
     Ok(view! {
         <h1>{&room.name}</h1>
         <p>{&room.description}</p>
@@ -21,257 +82,272 @@ async fn page(
     })
 }"#;
 
-const ROUTING_TREE: &[TreeRow] = &[
-    (0, "app", true, false),
-    (1, "layout.rs", false, false),
-    (1, "rooms", true, false),
-    (2, "[id]", true, false),
-    (3, "page.rs", false, true),
+/// Each Next.js App Router convention and its name in Coldforge.
+const MAPPING: [(&str, &str); 7] = [
+    ("app/page.tsx", "app/page.rs"),
+    ("layout.tsx", "layout.rs"),
+    ("route.ts", "route.rs"),
+    ("not-found.tsx", "not_found.rs"),
+    ("generateMetadata", "metadata()"),
+    ("'use server'", "#[action]"),
+    ("'use client'", "#[island], compiled to WebAssembly"),
 ];
 
-/// This site's own handshake, as OpenSSL 3.5 reports it.
-const HANDSHAKE: &str = "openssl s_client -connect coldforge.app:443 \\
-  -groups X25519MLKEM768 </dev/null | grep -E 'group|Cipher is'
-Negotiated TLS1.3 group: X25519MLKEM768
-New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256";
+/// What Next.js has that Coldforge does not, said plainly.
+const DOES_NOT: [(&str, &str); 5] = [
+    ("Image optimisation", "Not planned for 0.1."),
+    (
+        "Edge and serverless",
+        "Not planned for 0.1. Coldforge runs as one long-lived process.",
+    ),
+    (
+        "Client-side navigation",
+        "Links load the next page from the server.",
+    ),
+    (
+        "Instant reloads",
+        "Every save recompiles the app, which takes seconds. Next.js swaps one module.",
+    ),
+    (
+        "A stable API",
+        "It is pre-alpha. Expect breaking changes between releases.",
+    ),
+];
 
-/// Smaller features: title, one line, and where to read more.
-fn features() -> [(&'static str, &'static str, String); 5] {
-    [
-        (
-            "Parallel layouts",
-            "Every layout and the page of a route load at the same time. No request waterfalls.",
-            format!("{}#layouts", Route::DocsRouting),
-        ),
-        (
-            "Metadata",
-            "Titles, descriptions and Open Graph tags merge from the outer layout down to the page.",
-            format!("{}#metadata", Route::DocsRouting),
-        ),
-        (
-            "Middleware",
-            "Reject, redirect or rewrite any request before it reaches a route, in plain Axum.",
-            format!("{}#middleware", Route::DocsRouting),
-        ),
-        (
-            "Typed components",
-            "Components are functions with props, checked by the compiler. Everything in view! \
-             is HTML-escaped unless you mark it as trusted.",
-            Route::DocsComponents.href(),
-        ),
-        (
-            "Rust islands",
-            "Interactive parts compiled to WebAssembly. They load when needed, show and repeat \
-             parts of the page, and call server actions with checked types.",
-            Route::DocsIslands.href(),
-        ),
-    ]
-}
-
-/// What sits at the top of a foundation card: the crate's own logo where it
-/// has one, a two-letter monogram where it does not (Axum and serde have none).
-enum Badge {
-    Logo(&'static str),
-    Monogram(&'static str),
-}
-
-fn badge(badge: &Badge) -> View {
-    match badge {
-        Badge::Logo(src) => view! {
-            <span class="mono"><img src={*src} alt="" width="24" height="22" loading="lazy" /></span>
-        },
-        Badge::Monogram(text) => view! { <span class="mono">{*text}</span> },
+/// A code sample in a square frame, with its file name and whose code it is. Orange marks
+/// Coldforge on this page, so a sample from another framework gets a grey label.
+fn panel(file: &'static str, note: &'static str, ours: bool, code: &'static str) -> View {
+    let (lang, note_class) = if ours {
+        (Lang::Rust, "forge-code-note")
+    } else {
+        (Lang::Plain, "forge-code-note cold")
+    };
+    view! {
+        <figure class="forge-code">
+            <figcaption><span>{file}</span><span class={note_class}>{note}</span></figcaption>
+            <pre><code>{highlight(code, lang)}</code></pre>
+        </figure>
     }
 }
 
-const FOUNDATION: [(Badge, &str, &str, &str); 3] = [
-    (
-        Badge::Monogram("Ax"),
-        "Axum",
-        "The router underneath. Pages, layouts and actions take Axum extractors as they are.",
-        "https://docs.rs/axum",
-    ),
-    (
-        Badge::Logo("/tokio.svg"),
-        "Tokio",
-        "The async runtime. The layouts and page of a route run concurrently on it.",
-        "https://tokio.rs",
-    ),
-    (
-        Badge::Monogram("Sd"),
-        "serde",
-        "Form input and action arguments are plain serde types, validated in plain Rust.",
-        "https://serde.rs",
-    ),
-];
+/// A terminal: each command after an orange prompt, its output under it in grey.
+fn terminal(class: &'static str, runs: &'static [Run]) -> View {
+    view! {
+        <pre class={class}><code>
+            {runs.iter().enumerate().map(|(i, (command, output))| view! {
+                {(i > 0 && !output.is_empty()).then_some("\n")}
+                {(i > 0).then_some("\n")}
+                <span class="forge-prompt">"$ "</span>{*command}
+                {(!output.is_empty()).then(|| view! { "\n" <span class="forge-out">{*output}</span> })}
+            }).collect::<Vec<_>>()}
+        </code></pre>
+    }
+}
 
-/// The comparisons, for people still choosing: page, title, the short answer.
-const COMPARISONS: [(Route, &str, &str); 3] = [
-    (
-        Route::Compare,
-        "Rust web frameworks compared",
-        "Axum, Actix Web, Leptos, Dioxus, Topcoat and more: which one fits which job.",
-    ),
-    (
-        Route::CompareLeptos,
-        "Coldforge or Leptos",
-        "Plain HTML with islands, or a reactive app that runs in the browser.",
-    ),
-    (
-        Route::CompareNextjs,
-        "Coming from Next.js",
-        "The app folder, layouts and server actions you know. No React, no Node.",
-    ),
-];
+/// One row of a plain list of links: a short label on the left, where it goes on the right.
+fn link_row(label: &'static str, text: &'static str, route: Route) -> View {
+    view! {
+        <a class="forge-row" href={route}>
+            <span class="forge-row-label">{label}</span>
+            <span>{text}</span>
+        </a>
+    }
+}
 
 #[page(static)]
 fn page() -> View {
+    let posts = crate::blog::POSTS.iter().take(3).map(|post| {
+        let title = crate::seo::page(&post.route.href()).map_or("", |page| page.heading);
+        view! {
+            <a class="forge-row" href={post.route.clone()}>
+                <span class="forge-row-label">{post.date}</span>
+                <span>{title}</span>
+            </a>
+        }
+    });
     view! {
-        <main class="home">
-            <section class="hero">
-                <img class="hero-mark" src="/mark.svg" alt="" width="600" height="570" fetchpriority="high" />
-                <a class="announce" href={Route::BlogColdforge009}>
-                    <span class="announce-tag">"New"</span>
-                    "0.0.9: npm components and HTML hot reload"
-                </a>
-                <h1>"Pages, layouts and server actions," <br /> "in one Rust binary"</h1>
-                <p class="hero-lede">
-                    "If you know the " <a href={Route::CompareNextjs}>"Next.js App Router"</a>
-                    ", you already know how Coldforge works: an app/ folder becomes typed routes, "
-                    "every page renders to HTML on the server, and forms post to server actions. "
-                    <strong>"No Node in production"</strong> " and "
-                    <strong>"no JavaScript"</strong> " unless you ask for it."
+        <main class="forge">
+            <div class="forge-band"></div>
+
+            <section class="forge-wrap forge-hero">
+                <p class="forge-release">
+                    <span class="forge-prompt">"$"</span>
+                    " 0.0.9: npm components and HTML hot reload. "
+                    <a class="forge-link" href={Route::BlogColdforge009}>"Release notes"</a>
                 </p>
-                <div class="hero-actions">
-                    <a class="button light" href={Route::Docs}>"Get started"</a>
-                    <Command command="coldforge new my-app" />
+                <div class="forge-split">
+                    <div class="forge-hero-text">
+                        <h1>"Server-rendered web apps in Rust. " <span>"No JavaScript unless you add it."</span></h1>
+                        <p class="forge-lead">
+                            "Files in " <code>"app/"</code> " become " <a class="forge-link" href={Route::DocsRouting}>"typed routes"</a>
+                            ", pages render to HTML on the server, and the app compiles into "
+                            <a class="forge-link" href={Route::DocsDeploying}>"one binary"</a>
+                            ". A link to a missing page will not compile."
+                        </p>
+                        <p class="forge-body">
+                            "Coming from the " <a class="forge-link" href={Route::CompareNextjs}>"Next.js App Router"</a>
+                            "? You already know the folder layout."
+                        </p>
+                        <div class="forge-actions">
+                            <a class="forge-button" href={Route::Docs}>"Read the install guide"</a>
+                            <a class="forge-button ghost" href={Route::Compare}>"Compare Rust frameworks"</a>
+                        </div>
+                    </div>
+                    <div class="forge-hero-code">
+                        {panel("app/newsletter/page.rs", "works without JavaScript", true, ACTION)}
+                        {terminal("forge-term", &INSTALL)}
+                        <p class="forge-small">"Needs Rust 1.100 or newer. The first install compiles the CLI from source."</p>
+                    </div>
                 </div>
             </section>
 
-            <section class="section">
-                <h2 class="section-title">"Everything you need for" <br /> "server-rendered apps"</h2>
+            <section class="forge-wrap">
+                <figure class="forge-chart">
+                    <figcaption>
+                        <strong>"JavaScript sent with a two-line about page"</strong>
+                        <span>"Production builds served locally, 14 December 2026"</span>
+                    </figcaption>
+                    <div class="forge-measure">
+                        <div class="forge-measure-head"><span>"Next.js 16.5.1"</span><strong>"449.6 KB"</strong></div>
+                        <div class="forge-track"><span class="forge-fill"></span></div>
+                    </div>
+                    <div class="forge-measure ours">
+                        <div class="forge-measure-head"><span>"Coldforge"</span><strong>"0 KB"</strong></div>
+                        <div class="forge-track"><span class="forge-fill"></span></div>
+                        <p>"Nothing to download. The whole page, HTML and CSS, is 0.8 KB gzipped."</p>
+                    </div>
+                    <p class="forge-chart-foot">
+                        "Where Next.js won: on a page with one counter button it painted first, 300 ms "
+                        "against 616 ms. The Coldforge button answered a click first, 957 ms against "
+                        "1,327 ms (Slow 4G, CPU slowed 4 times, median of 7 runs). "
+                        <a class="forge-link" href={Route::BlogPagesWithoutJavascript}>"Every file both frameworks sent"</a>
+                    </p>
+                </figure>
+            </section>
 
-                <div class="cards">
-                    <a class="card" href={Route::DocsRouting}>
-                        <div class="card-visual">
-                            <FileTree rows={ROUTING_TREE} url="/rooms/1" />
-                        </div>
-                        <h3>"File-system routing"</h3>
-                        <p>"Folders become URLs. Dynamic segments, catch-alls, route groups and nested layouts, all from app/."</p>
-                    </a>
-                    <a class="card" href={format!("{}#typed-links", Route::DocsRouting)}>
-                        <div class="card-visual">
-                            <div class="mini-code">
-                                <code>
-                                    <span class="tok-tag">"<a"</span> " href={" <span class="tok-type">"Route"</span>
-                                    "::" <span class="tok-type">"RoomsId"</span> " { " <span class="squiggle">"idd"</span> ": "
-                                    <span class="tok-num">"1"</span> " }}>"
-                                </code>
-                                <div class="mini-error">
-                                    <strong>"error[E0559]"</strong>
-                                    ": variant `Route::RoomsId` has no field named `idd`"
-                                </div>
+            <section class="forge-wrap forge-section">
+                <h2>"If you know the App Router, you know where the files go"</h2>
+                <p class="forge-sub">
+                    "The same room page in both. What changes is what ships: HTML from one Rust "
+                    "process, instead of a Node server and a React bundle."
+                </p>
+                <div class="forge-pair">
+                    {panel("app/rooms/[id]/page.tsx", "Next.js", false, NEXT_PAGE)}
+                    {panel("app/rooms/[id]/page.rs", "Coldforge", true, RUST_PAGE)}
+                </div>
+                <div class="forge-table">
+                    <table>
+                        <thead><tr><th>"Next.js"</th><th>"Coldforge"</th></tr></thead>
+                        <tbody>
+                            {MAPPING.iter().map(|(next, ours)| view! {
+                                <tr><td>{*next}</td><td>{*ours}</td></tr>
+                            }).collect::<Vec<_>>()}
+                        </tbody>
+                    </table>
+                </div>
+                <p><a class="forge-link" href={Route::CompareNextjs}>"The full comparison with Next.js, including what you give up"</a></p>
+            </section>
+
+            <section class="forge-wrap forge-section">
+                <div class="forge-two">
+                    <div>
+                        <h2 class="forge-h3">"What it does"</h2>
+                        <dl class="forge-list">
+                            <div>
+                                <dt>"Typed links"</dt>
+                                <dd>
+                                    "Every page gets a Route variant, checked by the compiler. "
+                                    <a class="forge-link" href={format!("{}#typed-links", Route::DocsRouting)}>"How routes are typed"</a>
+                                    <code class="forge-error">"error[E0559]: variant `Route::RoomsId` has no field named `idd`"</code>
+                                </dd>
                             </div>
-                        </div>
-                        <h3>"Typed links"</h3>
-                        <p>"Every page gets a Route variant. A broken link or a missing parameter is a compile error, not a 404."</p>
-                    </a>
-                    <a class="card" href={Route::DocsActions}>
-                        <div class="card-visual">
-                            <div class="flow">
-                                <div class="flow-step"><span class="tok-tag">"<form"</span> " method=" <span class="tok-str">"\"post\""</span> ">"</div>
-                                <span class="flow-line"></span>
-                                <div class="flow-step accent">"POST /_cf/action/42adbdff"</div>
-                                <span class="flow-line"></span>
-                                <div class="flow-step">"303 See Other"</div>
+                            <div>
+                                <dt>"Server actions"</dt>
+                                <dd>
+                                    "Forms post to " <a class="forge-link" href={Route::DocsActions}>"#[action] functions"</a>
+                                    ". A signed CSRF token is checked on every one."
+                                </dd>
                             </div>
-                        </div>
-                        <h3>"Server actions"</h3>
-                        <p>"Forms post to #[action] functions with CSRF protection, field errors and redirects. JavaScript optional."</p>
-                    </a>
-                </div>
-
-                <div class="features">
-                    {features().into_iter().map(|(title, text, href)| view! {
-                        <a class="feature" href={href}>
-                            <h3>{title}</h3>
-                            <p>{text}</p>
-                        </a>
-                    }).collect::<Vec<_>>()}
-                    <a class="feature highlight" href={Route::DocsCli}>
-                        <h3 class="big">"coldforge dev"</h3>
-                        <p>"Rebuild on save, live reload, and compiler errors right in the browser."</p>
-                    </a>
-                </div>
-            </section>
-
-            <section class="section split">
-                <div class="split-text">
-                    <h2 class="section-title">"A page is an" <br /> "async function"</h2>
-                    <p>
-                        "Arguments are Axum extractors. The folder rooms/[id] and the "
-                        <code>"Path<u32>"</code> " extractor give you "
-                        <code>"Route::RoomsId { id: u32 }"</code> ", checked everywhere you link to it."
-                    </p>
-                    <p>
-                        "The layouts around it render at the same time, then everything streams out "
-                        "as plain HTML."
-                    </p>
-                    <a class="text-link" href={Route::DocsRouting}>"Learn about routing"</a>
-                </div>
-                <Code file="app/rooms/[id]/page.rs" code={PAGE} />
-            </section>
-
-            <section class="section split">
-                <div class="split-text">
-                    <h2 class="section-title">"Post-quantum HTTPS," <br /> "built in"</h2>
-                    <p>
-                        "Traffic recorded today can be decrypted once quantum computers are big "
-                        "enough. Coldforge serves HTTPS with " <code>"X25519MLKEM768"</code>
-                        ", the hybrid of ML-KEM and X25519 standardised in RFC 10024, which "
-                        "current browsers choose. One feature flag, no proxy needed."
-                    </p>
-                    <p>
-                        "Sessions and CSRF tokens use 256-bit symmetric keys, which quantum "
-                        "computers do not break. This site is served the same way."
-                    </p>
-                    <a class="text-link" href={Route::DocsEncryption}>"Read about post-quantum HTTPS"</a>
-                </div>
-                <Code lang={Lang::Shell} file="Terminal" code={HANDSHAKE} />
-            </section>
-
-            <section class="section">
-                <h2 class="section-title">"Built on crates" <br /> "you already know"</h2>
-                <div class="foundation">
-                    {FOUNDATION.iter().map(|(mark, name, text, href)| view! {
-                        <a class="card plain" href={*href}>
-                            {badge(mark)}
-                            <h3>{*name}</h3>
-                            <p>{*text}</p>
-                        </a>
-                    }).collect::<Vec<_>>()}
-                </div>
-                <a class="text-link" href={Route::CompareAxum}>"What Coldforge adds to Axum"</a>
-            </section>
-
-            <section class="section">
-                <h2 class="section-title">"Is it the right" <br /> "Rust framework for you?"</h2>
-                <div class="foundation">
-                    {COMPARISONS.iter().map(|(route, title, text)| view! {
-                        <a class="card plain" href={route.clone()}>
-                            <h3>{*title}</h3>
-                            <p>{*text}</p>
-                        </a>
-                    }).collect::<Vec<_>>()}
+                            <div>
+                                <dt>"Streaming"</dt>
+                                <dd>
+                                    "Wrap a slow part in " <a class="forge-link" href={Route::DocsStreaming}>"<Await>"</a>
+                                    " and the rest of the page goes out first. In "
+                                    <a class="forge-link" href={Route::BlogStreamingMeasured}>"our test"</a>
+                                    " first paint went from 2.23 s to 0.10 s."
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>"Islands and npm components"</dt>
+                                <dd>
+                                    "Interactive parts in Rust " <a class="forge-link" href={Route::DocsIslands}>"compiled to WebAssembly"</a>
+                                    ", or a React or Preact widget with "
+                                    <a class="forge-link" href={Route::DocsNpm}>"<JsIsland>"</a> ". Only where you put them."
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>"Post-quantum HTTPS"</dt>
+                                <dd>
+                                    "One feature flag serves "
+                                    <a class="forge-link" href={Route::DocsEncryption}>"X25519MLKEM768"</a>
+                                    ", the hybrid key exchange current browsers choose."
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div>
+                        <h2 class="forge-h3">"What it does not do"</h2>
+                        <dl class="forge-list">
+                            {DOES_NOT.iter().map(|(what, state)| view! {
+                                <div><dt>{*what}</dt><dd>{*state}</dd></div>
+                            }).collect::<Vec<_>>()}
+                        </dl>
+                    </div>
                 </div>
             </section>
 
-            <section class="closing">
-                <h2>"Start forging."</h2>
-                <p>"Install the CLI, create a project, and watch your first page reload as you save."</p>
-                <div class="hero-actions">
-                    <a class="button light" href={Route::Docs}>"Get started"</a>
-                    <a class="button dark" href={GITHUB}>"Star on GitHub"</a>
+            <section class="forge-wrap forge-section">
+                <div class="forge-proof">
+                    <div>
+                        <h2>"This page is a Coldforge app"</h2>
+                        <p>
+                        {format!(
+                            "It is under {HOME_KB} KB of HTML, before compression. The one script \
+                             tag is structured data for search engines, and nothing runs. Run the \
+                             commands to check."
+                        )}
+                        </p>
+                        <p><a class="forge-link" href={SITE_SOURCE}>"Source of this site"</a></p>
+                    </div>
+                    {terminal("forge-term", &CHECKS)}
+                </div>
+            </section>
+
+            <section class="forge-wrap forge-section">
+                <h2 class="forge-h3">"Where to go from here"</h2>
+                {link_row("From Next.js", "What carries over, and what you give up", Route::CompareNextjs)}
+                {link_row("Using Axum", "What Coldforge adds on top, and when plain Axum is enough", Route::CompareAxum)}
+                {link_row("Want reactivity", "Coldforge or Leptos: plain HTML, or an app in the browser", Route::CompareLeptos)}
+                {link_row("Still choosing", "Axum, Actix Web, Leptos, Dioxus, Loco and more, by the job they fit", Route::Compare)}
+                {link_row("Ready to try", "Install the CLI and build your first page", Route::Docs)}
+            </section>
+
+            <section class="forge-wrap forge-section">
+                <div class="forge-heading-row">
+                    <h2 class="forge-h3">"Recent posts"</h2>
+                    <a class="forge-link" href="/blog/feed.xml">"RSS feed"</a>
+                </div>
+                {posts.collect::<Vec<_>>()}
+            </section>
+
+            <section class="forge-wrap forge-section">
+                <div class="forge-end">
+                    <p>"Built by one developer, in the open. Issues are the fastest way to change what comes next."</p>
+                    <div class="forge-actions">
+                        <a class="forge-button" href={GITHUB}>"Star on GitHub"</a>
+                        <a class="forge-link" href={format!("{GITHUB}/issues")}>"Open an issue"</a>
+                        <a class="forge-link" href={Route::Roadmap}>"Roadmap"</a>
+                    </div>
                 </div>
             </section>
         </main>

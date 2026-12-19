@@ -19,10 +19,26 @@ pub fn metadata(uri: Uri, error: Option<Extension<PageError>>) -> Metadata {
 #[layout]
 async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>>) -> View {
     let path = uri.path();
-    let docs = if path.starts_with("/docs") { "active" } else { "" };
-    let compare = if path.starts_with(&Route::Compare.href()) { "active" } else { "" };
-    let roadmap = if path == Route::Roadmap.href() { "active" } else { "" };
-    let blog = if path.starts_with(&Route::Blog.href()) { "active" } else { "" };
+    let docs = if path.starts_with("/docs") {
+        "active"
+    } else {
+        ""
+    };
+    let compare = if path.starts_with(&Route::Compare.href()) {
+        "active"
+    } else {
+        ""
+    };
+    let roadmap = if path == Route::Roadmap.href() {
+        "active"
+    } else {
+        ""
+    };
+    let blog = if path.starts_with(&Route::Blog.href()) {
+        "active"
+    } else {
+        ""
+    };
     // Open Graph's article dates, which `Metadata` cannot write (it prefixes `og:`).
     let published = error
         .is_none()
@@ -34,6 +50,13 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
     let font_preload = Html::trusted(
         r#"<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin media="(width > 640px)">"#,
     );
+    // The home page's headings are set in JetBrains Mono, and fonts here only show if they arrive
+    // in time (font-display: optional). Without this a first visit often gets the fallback font.
+    let mono_preload = (path == Route::Home.href()).then(|| {
+        Html::trusted(
+            r#"<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>"#,
+        )
+    });
     view! {
         <!DOCTYPE html>
         <html lang="en">
@@ -49,6 +72,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
                 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
                 {font_preload}
+                {mono_preload}
                 <link rel="stylesheet" href="/styles.css" />
             </head>
             <body>
