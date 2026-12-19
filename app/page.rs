@@ -5,6 +5,7 @@
 
 use coldforge::prelude::*;
 
+use crate::_components::ui::{Run, terminal};
 use crate::highlight::{Lang, highlight};
 use crate::{GITHUB, Route};
 
@@ -13,9 +14,6 @@ const SITE_SOURCE: &str = "https://github.com/konstantinos193/coldforge-site";
 
 /// The home page's HTML stays under this many KB before compression. `tests/pages.rs` checks it.
 const HOME_KB: usize = 20;
-
-/// A command and what it prints, for the terminal blocks. A command may continue with `\`.
-type Run = (&'static str, &'static str);
 
 const INSTALL: [Run; 3] = [
     ("cargo install coldforge-cli", ""),
@@ -130,20 +128,6 @@ fn panel(file: &'static str, note: &'static str, ours: bool, code: &'static str)
     }
 }
 
-/// A terminal: each command after an orange prompt, its output under it in grey.
-fn terminal(class: &'static str, runs: &'static [Run]) -> View {
-    view! {
-        <pre class={class}><code>
-            {runs.iter().enumerate().map(|(i, (command, output))| view! {
-                {(i > 0 && !output.is_empty()).then_some("\n")}
-                {(i > 0).then_some("\n")}
-                <span class="forge-prompt">"$ "</span>{*command}
-                {(!output.is_empty()).then(|| view! { "\n" <span class="forge-out">{*output}</span> })}
-            }).collect::<Vec<_>>()}
-        </code></pre>
-    }
-}
-
 /// One row of a plain list of links: a short label on the left, where it goes on the right.
 fn link_row(label: &'static str, text: &'static str, route: Route) -> View {
     view! {
@@ -195,7 +179,7 @@ fn page() -> View {
                     </div>
                     <div class="forge-hero-code">
                         {panel("app/newsletter/page.rs", "works without JavaScript", true, ACTION)}
-                        {terminal("forge-term", &INSTALL)}
+                        {terminal(&INSTALL)}
                         <p class="forge-small">"Needs Rust 1.100 or newer. The first install compiles the CLI from source."</p>
                     </div>
                 </div>
@@ -319,7 +303,7 @@ fn page() -> View {
                         </p>
                         <p><a class="forge-link" href={SITE_SOURCE}>"Source of this site"</a></p>
                     </div>
-                    {terminal("forge-term", &CHECKS)}
+                    {terminal(&CHECKS)}
                 </div>
             </section>
 

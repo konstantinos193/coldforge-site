@@ -417,6 +417,42 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; }
   .forge-lead { font-size: 17px; }
 }
 
+/* Install guide. Numbered steps on a rail, with the home page's terminals and square frames. */
+.prose .forge-term, .prose .forge-code { margin: 20px 0; }
+.prose .forge-term { white-space: pre-wrap; overflow-wrap: anywhere; }
+.prose .forge-code pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+.prose .forge-list dt { color: var(--text); }
+.prose .forge-list dd { color: var(--body); }
+.prose .forge-list :not(pre) > code { font-size: 0.85em; }
+.prose .forge-table { margin: 20px 0; }
+.prose .forge-table th { background: none; padding: 10px 24px 10px 0; }
+.prose .forge-table td { border-top: 0; font: 14px/1.55 var(--sans); color: var(--body); white-space: normal; vertical-align: top; }
+.prose .forge-table td:first-child { white-space: nowrap; color: var(--text); }
+.prose .start-save td:first-child { white-space: normal; width: 38%; }
+.tree-guide { color: var(--dim); }
+.start-req { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin-top: 16px; }
+.prose .start-problems dt code { padding: 0; border: 0; background: none; color: var(--error); font-size: 14px; }
+
+.steps { margin-top: 56px; }
+.step { position: relative; margin-left: 15px; padding: 0 0 48px 36px; border-left: 1px solid var(--border-2); }
+.step:last-child { padding-bottom: 8px; }
+.prose .step h2 { margin: 0; line-height: 32px; }
+.step-n { position: absolute; left: -16px; top: 0; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--accent); background: var(--bg); color: var(--accent); font: 500 14px var(--mono); }
+.start-next { margin: 20px 0 0; border-bottom: 1px solid var(--border-2); }
+.start-next .forge-row { color: var(--text); }
+
+@media (max-width: 520px) {
+  .step { margin-left: 13px; padding-left: 26px; }
+  .step-n { left: -14px; width: 28px; height: 28px; font-size: 13px; }
+  .prose .step h2 { line-height: 28px; font-size: 22px; }
+  .prose .forge-table td:first-child { white-space: normal; }
+  .start-req { grid-template-columns: minmax(0, 1fr); }
+  .start-flags thead { display: none; }
+  .start-flags tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .prose .start-flags td { display: block; padding: 2px 0; border: 0; }
+  .start-flags td:last-child::before { content: "Needs, once: "; color: var(--muted); }
+}
+
 /* Code */
 
 .code {
