@@ -276,6 +276,7 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; }
 .text-link:hover { color: var(--accent); }
 
 .foundation { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+.foundation.two { grid-template-columns: repeat(2, 1fr); }
 .card.plain > h3:first-child { margin-top: 0; }
 .card.plain {
   padding: 28px;
@@ -906,7 +907,7 @@ td:first-child { white-space: nowrap; }
   .sidebar { display: none; }
   .docs-menu { display: block; }
   .doc { padding-top: 28px; }
-  .cards, .features, .foundation, .split { grid-template-columns: 1fr; }
+  .cards, .features, .foundation, .foundation.two, .split { grid-template-columns: 1fr; }
   .features { gap: 36px; }
   .feature.highlight { margin: 0; }
   .split { gap: 32px; }

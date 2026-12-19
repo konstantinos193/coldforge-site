@@ -124,6 +124,22 @@ const COMPARISONS: [(Route, &str, &str); 3] = [
     ),
 ];
 
+/// Measured results, for visitors who want proof before the docs: figure, what it means, post.
+const MEASURED: [(Route, &str, &str); 2] = [
+    (
+        Route::BlogPagesWithoutJavascript,
+        "0 KB of JavaScript",
+        "A text-only page in Next.js ships 449.6 KB of JavaScript. The same page in Coldforge \
+         ships none: 0.8 KB in all, HTML and CSS.",
+    ),
+    (
+        Route::BlogStreamingMeasured,
+        "0.10 s to first paint",
+        "A post waiting on slow comments leaves the tab blank for 2.23 s. Streamed with \
+         <Await>, the article is on screen in 0.10 s.",
+    ),
+];
+
 #[page(static)]
 fn page() -> View {
     view! {
@@ -252,6 +268,18 @@ fn page() -> View {
                     }).collect::<Vec<_>>()}
                 </div>
                 <a class="text-link" href={Route::CompareAxum}>"What Coldforge adds to Axum"</a>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title">"Measured," <br /> "not promised"</h2>
+                <div class="foundation two">
+                    {MEASURED.iter().map(|(route, title, text)| view! {
+                        <a class="card plain" href={route.clone()}>
+                            <h3>{*title}</h3>
+                            <p>{*text}</p>
+                        </a>
+                    }).collect::<Vec<_>>()}
+                </div>
             </section>
 
             <section class="section">
