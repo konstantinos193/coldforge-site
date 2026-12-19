@@ -166,6 +166,43 @@ jobs:
           echo "https://coldforge.app/no-such-page -> $code"
           [ "$code" = 404 ] || exit 1
 
+      # IndexNow tells Bing, Yandex, Seznam, Naver and Yep that pages changed, instead of
+      # waiting for their crawlers: in the Traefik log of 4 to 19/12/2026 Googlebot fetched 179
+      # pages and bingbot 3. DuckDuckGo, Yahoo and Ecosia answer from Bing's index. The key is
+      # public by design: search engines fetch it from public/<key>.txt to check the sender.
+      # A push sends the pages whose sitemap date is in the last two days (their own last
+      # commit); a manual run sends every page. Never fails the deploy.
+      - name: Tell search engines what changed (IndexNow)
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: 4f1a6b3a751cb1333a7fa319a9683286
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, re, urllib.request
+          xml = urllib.request.urlopen("https://coldforge.app/sitemap.xml", timeout=15).read().decode()
+          since = (datetime.date.today() - datetime.timedelta(days=2)).isoformat()
+          every = os.environ["EVENT"] == "workflow_dispatch"
+          pages = re.findall(r"<loc>(.*?)</loc>\s*(?:<lastmod>(.*?)</lastmod>)?", xml)
+          urls = [loc for loc, date in pages if every or (date and date >= since)]
+          if not urls:
+              print("no page changed since", since)
+              raise SystemExit
+          key = os.environ["INDEXNOW_KEY"]
+          body = json.dumps({
+              "host": "coldforge.app",
+              "key": key,
+              "keyLocation": f"https://coldforge.app/{key}.txt",
+              "urlList": urls,
+          }).encode()
+          request = urllib.request.Request(
+              "https://api.indexnow.org/indexnow", data=body,
+              headers={"Content-Type": "application/json; charset=utf-8"})
+          with urllib.request.urlopen(request, timeout=20) as response:
+              print("IndexNow answered", response.status, "for", len(urls), "pages:")
+          print("\n".join(urls))
+          PY
+
       - name: Forget the key
         if: always()
         run: rm -f ~/.ssh/deploy

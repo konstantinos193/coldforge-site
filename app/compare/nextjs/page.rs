@@ -89,6 +89,22 @@ fn page() -> View {
                     </li>
                 </ul>
 
+                <h2 id="measured">"Measured side by side"</h2>
+                <ul class="facts">
+                    <li><strong>"449.6 KB"</strong><span>"of JavaScript with a text-only page in Next.js 16.5.1"</span></li>
+                    <li><strong class="accent">"0 KB"</strong><span>"of JavaScript with the same page in Coldforge"</span></li>
+                    <li><strong>"957 ms"</strong><span>"until a counter button worked on a slow phone, against 1,327 ms"</span></li>
+                    <li><strong>"0.10 s"</strong><span>"to first paint with slow comments streamed, against 2.23 s"</span></li>
+                </ul>
+                <p>
+                    "Next.js painted the counter page first (300 ms against 616 ms); the button "
+                    "answered sooner in Coldforge. Every file and both builds are in "
+                    <a href={Route::BlogPagesWithoutJavascript}>"the Next.js page-weight measurement"</a>
+                    ". Streaming works like Suspense: "
+                    <a href={Route::BlogStreamingMeasured}>"how <Await> took first paint from 2.23 s to 0.10 s"</a>
+                    "."
+                </p>
+
                 <h2 id="give-up">"What you give up"</h2>
                 <div class="table">
                     <table>

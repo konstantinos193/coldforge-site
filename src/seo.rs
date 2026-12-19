@@ -191,14 +191,14 @@ pub const PAGES: [Page; 31] = [
         heading: "Axum vs Actix Web",
         title: "Axum vs Actix Web (2026): choosing a Rust web framework",
         section: "Compare",
-        description: "Axum and Actix Web side by side: routing, Tower or Actix middleware,             state, WebSockets, HTTPS and testing, with the same handler in both.",
+        description: "Axum and Actix Web side by side: routing, Tower or Actix middleware, state, WebSockets, HTTPS and testing, with the same handler in both.",
     },
     Page {
         route: Route::CompareLeptosVsDioxus,
         heading: "Leptos vs Dioxus",
         title: "Leptos vs Dioxus (2026): choosing a Rust UI framework",
         section: "Compare",
-        description: "Leptos and Dioxus compared: signals or a virtual DOM, web only or             desktop and mobile too, server rendering, tooling and the same counter in both.",
+        description: "Leptos and Dioxus compared: signals or a virtual DOM, web only or desktop and mobile too, server rendering, tooling and the same counter in both.",
     },
     Page {
         route: Route::Roadmap,
