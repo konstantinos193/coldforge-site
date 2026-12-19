@@ -1,0 +1,31 @@
+# Traefik route that sends www.coldforge.app to the apex with a 301, path and
+# query kept. Lives on the server as /etc/traefik/dynamic/coldforge-redirects.yml.
+# It is not part of a deploy: remote.sh rewrites only coldforge.yml, so this
+# file is copied by hand when it changes.
+#
+# Why: Google had crawled http:// and https://www.coldforge.app/ before the
+# domain was ours and kept them as "Crawled - currently not indexed". A
+# permanent redirect tells it the apex is the one page.
+#
+# The router gets its own Let's Encrypt certificate, so https://www. lands on the redirect, not a certificate
+# error. That needs DNS for www pointing at this box, DNS only (grey cloud),
+# because the TLS-ALPN challenge must reach Traefik directly.
+
+http:
+  routers:
+    coldforge-www:
+      rule: "Host(`www.coldforge.app`)"
+      service: noop@internal
+      middlewares:
+        - to-coldforge-app
+      # Same as websecure's default; named here so a change to this file
+      # makes Traefik ask Let's Encrypt again after a failed attempt.
+      tls:
+        certResolver: le
+
+  middlewares:
+    to-coldforge-app:
+      redirectRegex:
+        regex: "^https?://[^/]+(.*)$"
+        replacement: "https://coldforge.app${1}"
+        permanent: true
