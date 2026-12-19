@@ -16,7 +16,7 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 34] = [
+const PAGES: [(Route, &str); 33] = [
     (Route::Home, "in one Rust binary"),
     (Route::Home, "not affiliated with or endorsed by Vercel"),
     (
@@ -43,8 +43,7 @@ const PAGES: [(Route, &str); 34] = [
     (Route::CompareNextjs, "<h1>Coldforge vs Next.js</h1>"),
     (Route::CompareAxumVsActixWeb, "<h1>Axum vs Actix Web</h1>"),
     (Route::CompareLeptosVsDioxus, "<h1>Leptos vs Dioxus</h1>"),
-    (Route::Roadmap, "<h1>Roadmap</h1>"),
-    (Route::Roadmap, "7 of 9"),
+    (Route::Roadmap, "<h1>Roadmap: 7 of 9 milestones done. "),
     (Route::Blog, "<h1>Blog</h1>"),
     (
         Route::BlogColdforge009,
@@ -142,16 +141,44 @@ async fn roadmap_shows_every_milestone_and_the_latest_release() {
             html.contains(&format!(r#"<p class="milestone-id">M{id}</p>"#)),
             "M{id}"
         );
+        assert!(
+            html.contains(&format!(r##"<a href="#m{id}">"##)),
+            "strip M{id}"
+        );
     }
     // The help-wanted issues (#17 to #22) are all done, so the list is gone.
     assert!(!html.contains("/coldforge/issues/"));
-    assert!(html.contains("<strong>0.0.9</strong>"));
+    assert!(html.contains("<h1>Roadmap: 7 of 9 milestones done. <span>"));
+    assert!(html.contains("8 releases on crates.io in 16 days"));
+    assert!(html.contains(r#"<span class="forge-row-label">0.0.9  19 Dec</span>"#));
     assert!(html.contains("Updated 19 December 2026"));
-    // Details open without JavaScript.
+    // Details open without JavaScript, and the milestone in progress starts open.
     assert_eq!(
-        html.matches(r#"<details class="milestone-more">"#).count(),
+        html.matches(r#"<details class="milestone-more""#).count(),
         9
     );
+    assert_eq!(
+        html.matches(r#"<details class="milestone-more" open>"#)
+            .count(),
+        1
+    );
+}
+
+/// Every day from the first shipped change to the last is a column, release days in orange.
+#[tokio::test]
+async fn roadmap_chart_has_a_column_per_day() {
+    let (_, html) = get(&Route::Roadmap.href()).await;
+    assert_eq!(
+        html.matches(r#"<div class="rm-day"#).count(),
+        18,
+        "2 to 19 December"
+    );
+    assert_eq!(
+        html.matches(r#"<div class="rm-day release">"#).count(),
+        7,
+        "seven release days"
+    );
+    assert!(html.contains(r#"<span class="rm-day-version">0.0.6 0.0.7</span>"#));
 }
 
 #[tokio::test]
@@ -372,11 +399,12 @@ async fn install_guide_has_four_steps_and_current_facts() {
     assert!(!html.contains("without a recompile are the next step"));
 }
 
-/// The home page's headings are mono, so only the home page preloads the mono font.
+/// Home and the roadmap set headings in mono, so only they preload the mono font.
 #[tokio::test]
-async fn only_home_preloads_the_mono_font() {
+async fn only_mono_headed_pages_preload_the_mono_font() {
     let tag = r#"<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2""#;
     assert!(get("/").await.1.contains(tag), "home");
+    assert!(get("/roadmap").await.1.contains(tag), "roadmap");
     assert!(!get("/docs").await.1.contains(tag), "docs");
 }
 

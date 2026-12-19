@@ -18,9 +18,9 @@ enum Status {
 impl Status {
     fn class(self) -> &'static str {
         match self {
-            Self::Done => "milestone done",
-            Self::InProgress => "milestone active",
-            Self::Planned => "milestone",
+            Self::Done => "rm-done",
+            Self::InProgress => "rm-active",
+            Self::Planned => "rm-planned",
         }
     }
 
@@ -112,13 +112,14 @@ const MILESTONES: [Milestone; 9] = [
             "Any form is sent without a page load when an island's script is on the page, with no \
              island code.",
             "coldforge new --islands starts a project with islands set up.",
-            "A smaller download: the example's islands went from 58.8 KB to 49.9 KB compressed, \
-             lists included, against a 60 KB budget.",
+            "A smaller download: serde_json left the browser, and the islands script went from \
+             10.0 to 8.0 KB compressed.",
             "JavaScript from an island, inline or from a file.",
             "A form sent without a page load brings the next page's stylesheets and head tags.",
         ],
         left: &[
-            "Smaller still: panic messages and the allocator are most of what is left to cut.",
+            "Room under the size budget: the example's islands download is 58.0 KB of 60, so \
+             the next island needs space made first.",
             "A way to opt one form out of being sent without a page load.",
         ],
     },
@@ -201,17 +202,29 @@ const MILESTONES: [Milestone; 9] = [
             "Every file embedded in the app binary, and a ready-made Dockerfile from coldforge new.",
             "A database starter, coldforge new --db sqlite, and Tailwind CSS without Node.",
         ],
-        left: &["Release 0.1."],
+        left: &["Tag and publish 0.1."],
     },
 ];
 
-/// Shipped work, newest first: date, what it is, a link to read more.
-const SHIPPED: [(&str, &str, &str); 33] = [
+/// Versions on crates.io, newest first: version, date, what it brought, its notes.
+const RELEASES: [(&str, &str, &str, &str); 8] = [
+    ("0.0.9", "19 Dec", "npm components, markup hot reload and Redis", "/blog/coldforge-0-0-9"),
+    ("0.0.7", "14 Dec", "loading.rs and static pages", "/blog/coldforge-0-0-7"),
+    ("0.0.6", "14 Dec", "Streaming, caching and 26 fixes", "/blog/coldforge-0-0-6"),
     (
-        "19 Dec",
-        "Version 0.0.9 on crates.io: npm components, markup hot reload and Redis",
-        "/blog/coldforge-0-0-9",
+        "0.0.5",
+        "13 Dec",
+        "Lists in islands, SQLite and Tailwind, a security audit",
+        "/blog/coldforge-0-0-5",
     ),
+    ("0.0.4", "8 Dec", "Every dependency current, Rust 1.91", "/blog/coldforge-0-0-4"),
+    ("0.0.3", "7 Dec", "Islands that wait and call actions", "https://crates.io/crates/coldforge/0.0.3"),
+    ("0.0.2", "5 Dec", "Islands and the hardening", "https://crates.io/crates/coldforge/0.0.2"),
+    ("0.0.1", "4 Dec", "The first release", "https://crates.io/crates/coldforge/0.0.1"),
+];
+
+/// Shipped work, newest first: date, what it is, a link to read more. Releases are in RELEASES.
+const SHIPPED: [(&str, &str, &str); 25] = [
     ("19 Dec", "Components from npm, mounted with <JsIsland>", "/docs/npm"),
     ("19 Dec", "Edits to HTML show without recompiling", "/docs/cli"),
     (
@@ -231,44 +244,17 @@ const SHIPPED: [(&str, &str, &str); 33] = [
     ),
     (
         "14 Dec",
-        "Version 0.0.7 on crates.io: loading.rs and static pages",
-        "/blog/coldforge-0-0-7",
-    ),
-    (
-        "14 Dec",
         "loading.rs, and static pages rendered when the server starts",
         "/docs/streaming#loading",
     ),
-    (
-        "14 Dec",
-        "Version 0.0.6 on crates.io: streaming, caching and 26 fixes",
-        "/blog/coldforge-0-0-6",
-    ),
-    (
-        "14 Dec",
-        "Streaming with <Await>, and pages and data kept in memory",
-        "/docs/streaming",
-    ),
-    (
-        "14 Dec",
-        "Every open issue fixed, #49 to #75",
-        "/blog/coldforge-0-0-6#fixes",
-    ),
-    (
-        "13 Dec",
-        "Version 0.0.5 on crates.io: lists in islands, SQLite and Tailwind, a security audit",
-        "/blog/coldforge-0-0-5",
-    ),
+    ("14 Dec", "Streaming with <Await>, and pages and data kept in memory", "/docs/streaming"),
+    ("14 Dec", "Every open issue fixed, #49 to #75", "/blog/coldforge-0-0-6#fixes"),
     (
         "13 Dec",
         "Nine fixes from an audit against Next.js advisory classes",
         "/blog/coldforge-0-0-5#security",
     ),
-    (
-        "13 Dec",
-        "Islands show, hide and repeat parts of the page",
-        "/docs/islands#structure",
-    ),
+    ("13 Dec", "Islands show, hide and repeat parts of the page", "/docs/islands#structure"),
     (
         "13 Dec",
         "A smaller islands download, and forms sent without a page load",
@@ -286,30 +272,11 @@ const SHIPPED: [(&str, &str, &str); 33] = [
     ),
     (
         "8 Dec",
-        "Version 0.0.4 on crates.io: every dependency current, Rust 1.91",
-        "/blog/coldforge-0-0-4",
-    ),
-    (
-        "8 Dec",
         "Answers sent before a request was read now arrive",
         "/blog/coldforge-0-0-4#lingering-close",
     ),
-    (
-        "7 Dec",
-        "Version 0.0.3 on crates.io, with islands that wait and call actions",
-        "https://crates.io/crates/coldforge",
-    ),
     ("7 Dec", "Islands call server actions, typed", "/docs/islands#actions"),
-    (
-        "5 Dec",
-        "Islands that load when seen, when idle or on first use",
-        "/docs/islands#load",
-    ),
-    (
-        "5 Dec",
-        "Version 0.0.2 on crates.io, with islands and the hardening",
-        "https://crates.io/crates/coldforge",
-    ),
+    ("5 Dec", "Islands that load when seen, when idle or on first use", "/docs/islands#load"),
     (
         "5 Dec",
         "Islands: a counter that runs in the browser",
@@ -325,28 +292,15 @@ const SHIPPED: [(&str, &str, &str); 33] = [
         "Hardening from real attack traffic",
         "https://github.com/konstantinos193/coldforge/pull/26",
     ),
-    (
-        "4 Dec",
-        "Version 0.0.1 on crates.io",
-        "https://crates.io/crates/coldforge",
-    ),
     ("4 Dec", "HTTPS with post-quantum key exchange", "/docs/encryption"),
     (
         "2 Dec",
         "Stylesheets with long-lived caching",
         "https://github.com/konstantinos193/coldforge/pull/14",
     ),
-    (
-        "2 Dec",
-        "File uploads",
-        "https://github.com/konstantinos193/coldforge/pull/13",
-    ),
+    ("2 Dec", "File uploads", "https://github.com/konstantinos193/coldforge/pull/13"),
     ("2 Dec", "Encrypted sessions and flash messages", "/docs/sessions"),
-    (
-        "2 Dec",
-        "Error and not-found pages",
-        "https://github.com/konstantinos193/coldforge/pull/10",
-    ),
+    ("2 Dec", "Error and not-found pages", "https://github.com/konstantinos193/coldforge/pull/10"),
     ("2 Dec", "The coldforge command and live reload", "/docs/cli"),
 ];
 
@@ -360,96 +314,226 @@ const NOT_PLANNED: [&str; 6] = [
     "A hosting platform",
 ];
 
+/// What works today, each with the page that explains it.
+const TODAY: [(&str, &str, Route); 8] = [
+    ("Pages from folders", "Layouts, dynamic URLs and links the compiler checks.", Route::DocsRouting),
+    ("Forms without JavaScript", "Actions with typed input and CSRF protection always on.", Route::DocsActions),
+    ("Sign-in and uploads", "Encrypted sessions, flash messages and file uploads.", Route::DocsSessions),
+    ("Islands in Rust", "Interactive parts of a page, the rest stays plain HTML.", Route::DocsIslands),
+    ("Components from npm", "A chart or a date picker. Node builds it, the server never runs it.", Route::DocsNpm),
+    ("Streaming and caching", "Slow parts stream in, pages are kept in memory or Redis.", Route::DocsStreaming),
+    ("SQLite and Tailwind", "From coldforge new, with no Node for Tailwind.", Route::DocsCli),
+    ("One binary to deploy", "Every file inside, HTTPS, a config file and a Dockerfile.", Route::DocsDeploying),
+];
+
+/// The day of December in a date written like "19 Dec".
+fn day(date: &str) -> Option<u32> {
+    date.split_whitespace().next()?.parse().ok()
+}
+
+/// One column per day from the first shipped change to the last: how many changes went out,
+/// and the versions released that day.
+fn days() -> Vec<(u32, usize, Vec<&'static str>)> {
+    let shipped: Vec<u32> = SHIPPED.iter().filter_map(|(date, _, _)| day(date)).collect();
+    let (Some(&first), Some(&last)) = (shipped.iter().min(), shipped.iter().max()) else {
+        return Vec::new();
+    };
+    (first..=last)
+        .map(|d| {
+            let changes = shipped.iter().filter(|&&s| s == d).count();
+            let versions = RELEASES
+                .iter()
+                .filter(|(_, date, _, _)| day(date) == Some(d))
+                .map(|(version, _, _, _)| *version)
+                .collect();
+            (d, changes, versions)
+        })
+        .collect()
+}
+
 #[page(static)]
 fn page() -> View {
     let done = MILESTONES.iter().filter(|m| m.status == Status::Done).count();
-    let active = MILESTONES.iter().filter(|m| m.status == Status::InProgress).count();
-    let percent = done * 100 / MILESTONES.len();
+    let days = days();
+    let busiest = days.iter().map(|(_, n, _)| *n).max().unwrap_or(1).max(1);
+    let release_days = |version: &str| {
+        RELEASES.iter().find(|(v, _, _, _)| *v == version).and_then(|(_, date, _, _)| day(date))
+    };
+    let span = match (release_days(RELEASES[RELEASES.len() - 1].0), release_days(RELEASES[0].0)) {
+        (Some(first), Some(last)) => last - first + 1,
+        _ => 0,
+    };
+    let left: Vec<(&str, &str)> = MILESTONES
+        .iter()
+        .flat_map(|m| m.left.iter().map(move |item| (m.name, *item)))
+        .collect();
     view! {
-        <main class="roadmap">
-            <p class="crumbs">"Project"</p>
-            <h1>"Roadmap"</h1>
-            <p class="lede">
-                "What works today, what is being built and what comes next. Coldforge is "
-                "pre-alpha: you can build with it, but expect breaking changes before 0.1."
-            </p>
-            <p class="updated">
-                "Updated " {UPDATED} ". The detailed checklist is "
-                <a href={format!("{GITHUB}/blob/main/ROADMAP.md")}>"ROADMAP.md"</a> " on GitHub."
-            </p>
+        <main class="forge roadmap">
+            <div class="forge-band"></div>
+            <div class="forge-wrap">
+                <section class="forge-hero rm-hero">
+                    <p class="forge-release">"Updated " {UPDATED} "."</p>
+                    <h1>
+                        "Roadmap: " {done} " of " {MILESTONES.len()} " milestones done. "
+                        <span>"Next is 0.1."</span>
+                    </h1>
+                    <p class="forge-lead">
+                        "0.1 is the first release meant for real use. Until then Coldforge is "
+                        "pre-alpha: you can build with it, but expect breaking changes."
+                    </p>
+                    <div class="forge-actions">
+                        <a class="forge-button" href={Route::Docs}>"Start with the docs"</a>
+                        <a class="forge-button ghost" href={format!("{GITHUB}/blob/main/ROADMAP.md")}>"The full checklist on GitHub"</a>
+                    </div>
+                    <ol class="rm-strip" aria-label="Milestones">
+                        {MILESTONES.iter().map(|m| view! {
+                            <li class={m.status.class()}>
+                                <a href={format!("#{}", m.id.to_lowercase())}>
+                                    <span class="rm-strip-id">{m.id}</span>
+                                    <span class="rm-strip-name">{m.name}</span>
+                                    <span class="rm-strip-status">{m.status.label()}</span>
+                                </a>
+                            </li>
+                        }).collect::<Vec<_>>()}
+                    </ol>
+                </section>
 
-            <div class="stats">
-                <div><strong>"0.0.9"</strong><span>"on crates.io"</span></div>
-                <div><strong>{done} " of " {MILESTONES.len()}</strong><span>"milestones done"</span></div>
-                <div><strong>{active}</strong><span>"in progress"</span></div>
+                <section class="forge-section" id="releases">
+                    <h2>{RELEASES.len()} " releases on crates.io in " {span} " days"</h2>
+                    <p class="forge-sub">
+                        "Changes shipped each day. On the orange days a version went to crates.io."
+                    </p>
+                    <figure class="rm-days" aria-hidden="true">
+                        {days.iter().map(|(d, changes, versions)| {
+                            let class = if versions.is_empty() { "rm-day" } else { "rm-day release" };
+                            // The tallest bar takes three quarters of the track, leaving room for its versions.
+                            let height = format!("height: {}%", changes * 75 / busiest);
+                            let versions: Vec<&str> = versions.iter().rev().copied().collect();
+                            view! {
+                                <div class={class}>
+                                    <span class="rm-day-track">
+                                        <span class="rm-day-version">{versions.join(" ")}</span>
+                                        <span class="rm-day-bar" style={height}></span>
+                                    </span>
+                                    <span class="rm-day-date">{*d}</span>
+                                </div>
+                            }
+                        }).collect::<Vec<_>>()}
+                    </figure>
+                    <p class="rm-days-axis">"December 2026"</p>
+                    <div class="rm-releases">
+                        {RELEASES.iter().map(|(version, date, what, link)| view! {
+                            <a class="forge-row" href={*link}>
+                                <span class="forge-row-label">{*version} "  " {*date}</span>
+                                <span>{*what}</span>
+                            </a>
+                        }).collect::<Vec<_>>()}
+                    </div>
+                    <p class="forge-small rm-note">"0.0.8 never went to crates.io: its fixes went out in 0.0.9."</p>
+                </section>
+
+                <section class="forge-section rm-split" id="left">
+                    <div>
+                        <h2>"What is left before 0.1"</h2>
+                        <p class="forge-sub">"The open items on the checklist, as of " {UPDATED} "."</p>
+                    </div>
+                    <ul class="rm-todo">
+                        {left.iter().map(|(milestone, item)| view! {
+                            <li><span class="forge-row-label">{*milestone}</span><span>{*item}</span></li>
+                        }).collect::<Vec<_>>()}
+                    </ul>
+                </section>
+
+                <section class="forge-section" id="today">
+                    <h2>"What you can build today"</h2>
+                    <p class="forge-sub">
+                        "A server-rendered website or app in Rust, shipped as one binary. Pages send "
+                        "no JavaScript unless they use an island."
+                    </p>
+                    <div class="rm-today">
+                        {TODAY.iter().map(|(name, what, route)| view! {
+                            <a href={route.clone()}>
+                                <strong>{*name}</strong>
+                                <span>{*what}</span>
+                            </a>
+                        }).collect::<Vec<_>>()}
+                    </div>
+                    <p class="rm-not-yet">
+                        "Not there yet: a stable API. Until then, see "
+                        <a class="forge-link" href={Route::Compare}>"which Rust framework fits"</a> "."
+                    </p>
+                </section>
+
+                <section class="forge-section" id="milestones">
+                    <h2>"Milestones"</h2>
+                    <ol class="rm-milestones">
+                        {MILESTONES.iter().map(|m| {
+                            let open = m.status == Status::InProgress;
+                            view! {
+                                <li class={m.status.class()} id={m.id.to_lowercase()}>
+                                    <div class="rm-milestone-head">
+                                        <p class="milestone-id">{m.id}</p>
+                                        <span class="milestone-status">{m.status.label()}</span>
+                                    </div>
+                                    <div class="rm-milestone-body">
+                                        <h3>{m.name}</h3>
+                                        <p>{m.summary}</p>
+                                        <details class="milestone-more" open={open}>
+                                            <summary>"What is done and what is left"</summary>
+                                            {(!m.done.is_empty()).then(|| view! {
+                                                <p class="list-title">"Done"</p>
+                                                <ul class="checks done">
+                                                    {m.done.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
+                                                </ul>
+                                            })}
+                                            {(!m.left.is_empty()).then(|| view! {
+                                                <p class="list-title">"Left"</p>
+                                                <ul class="checks">
+                                                    {m.left.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
+                                                </ul>
+                                            })}
+                                        </details>
+                                    </div>
+                                </li>
+                            }
+                        }).collect::<Vec<_>>()}
+                    </ol>
+                </section>
+
+                <section class="forge-section rm-split" id="not-planned">
+                    <div>
+                        <h2>"Not planned for 0.1"</h2>
+                        <p class="forge-sub">"So nobody waits for them."</p>
+                    </div>
+                    <ul class="not-planned">
+                        {NOT_PLANNED.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
+                    </ul>
+                </section>
+
+                <section class="forge-section" id="shipped">
+                    <details class="rm-log">
+                        <summary>"Every change, day by day (" {SHIPPED.len()} ")"</summary>
+                        <div class="rm-log-list">
+                            {SHIPPED.iter().map(|(date, what, link)| view! {
+                                <a class="forge-row" href={*link}>
+                                    <span class="forge-row-label">{*date}</span>
+                                    <span>{*what}</span>
+                                </a>
+                            }).collect::<Vec<_>>()}
+                        </div>
+                    </details>
+                </section>
+
+                <section class="forge-section">
+                    <div class="forge-end">
+                        <p>"Each release gets a post with what changed and what it measured."</p>
+                        <div class="forge-actions">
+                            <a class="forge-button" href="/blog/feed.xml">"Follow the RSS feed"</a>
+                            <a class="forge-button ghost" href={GITHUB}>"Star on GitHub"</a>
+                        </div>
+                    </div>
+                </section>
             </div>
-            <div class="progress"><span style={format!("width: {percent}%")}></span></div>
-
-            <h2 id="today">"What you can build today"</h2>
-            <p>
-                "A server-rendered website or app in Rust, shipped as one binary: pages and "
-                "layouts from folders, forms that work without JavaScript, sign-in with "
-                "sessions, file uploads, error pages and HTTPS, with a config file and a "
-                "Dockerfile to deploy it. Start with islands or a SQLite database from "
-                <code>"coldforge new"</code> ", and style it with Tailwind, no Node needed. Pages "
-                "send no JavaScript unless they use an island. Slow parts can stream in with "
-                <code>"<Await>"</code> ", a " <code>"loading.rs"</code> " shows while a slow page "
-                "renders, and pages and data can be kept in memory or Redis, or written ahead "
-                "of time as a folder of HTML. A chart or a date picker can come from npm: Node "
-                "builds it, and the server never runs it."
-            </p>
-            <p>
-                "Not there yet: a stable API, and islands with more room under their size "
-                "budget. "
-                <a href={Route::Docs}>"Start with the docs"</a> ", or see "
-                <a href={Route::Compare}>"which Rust framework to use until then"</a> "."
-            </p>
-
-            <h2 id="milestones">"Milestones"</h2>
-            <ol class="milestones">
-                {MILESTONES.iter().map(|m| {
-                    let class = m.status.class();
-                    view! {
-                        <li class={class}>
-                            <span class="milestone-dot"></span>
-                            <div class="milestone-body">
-                                <p class="milestone-id">{m.id}</p>
-                                <h3>{m.name}</h3>
-                                <p>{m.summary}</p>
-                                <details class="milestone-more">
-                                    <summary>"What is done and what is left"</summary>
-                                    {(!m.done.is_empty()).then(|| view! {
-                                        <p class="list-title">"Done"</p>
-                                        <ul class="checks done">
-                                            {m.done.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
-                                        </ul>
-                                    })}
-                                    {(!m.left.is_empty()).then(|| view! {
-                                        <p class="list-title">"Left"</p>
-                                        <ul class="checks">
-                                            {m.left.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
-                                        </ul>
-                                    })}
-                                </details>
-                            </div>
-                            <span class="milestone-status">{m.status.label()}</span>
-                        </li>
-                    }
-                }).collect::<Vec<_>>()}
-            </ol>
-
-            <h2 id="shipped">"Recently shipped"</h2>
-            <ul class="shipped">
-                {SHIPPED.iter().map(|(date, what, link)| view! {
-                    <li><time>{*date}</time><a href={*link}>{*what}</a></li>
-                }).collect::<Vec<_>>()}
-            </ul>
-
-            <h2 id="not-planned">"Not planned for 0.1"</h2>
-            <p>"So nobody waits for them:"</p>
-            <ul class="not-planned">
-                {NOT_PLANNED.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}
-            </ul>
         </main>
     }
 }
