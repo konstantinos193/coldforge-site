@@ -37,6 +37,58 @@ pub fn terminal(runs: &'static [Run]) -> View {
     }
 }
 
+/// The same room page in Next.js and in Coldforge, wrapped to 46 columns so it fits a phone. The
+/// home page and the Next.js comparison show it side by side.
+const NEXT_ROOM_PAGE: &str = r#"export default async function Page({
+  params,
+}) {
+  const { id } = await params;
+  const room = await getRoom(Number(id));
+  if (!room) notFound();
+  return (
+    <>
+      <h1>{room.name}</h1>
+      <p>{room.description}</p>
+      <Link href="/rooms">All rooms</Link>
+    </>
+  );
+}"#;
+
+const RUST_ROOM_PAGE: &str = r#"#[page]
+async fn page(
+    Path(id): Path<u32>,
+    State(state): State<AppState>,
+) -> Result<View> {
+    let room = state
+        .room(id)
+        .ok_or_else(Error::not_found)?;
+    Ok(view! {
+        <h1>{&room.name}</h1>
+        <p>{&room.description}</p>
+        <a href={Route::Rooms}>"All rooms"</a>
+    })
+}"#;
+
+/// The Next.js room page, in a square frame.
+pub fn room_page_next() -> View {
+    view! {
+        <figure class="forge-code">
+            <figcaption><span>"app/rooms/[id]/page.tsx"</span><span class="forge-code-note cold">"Next.js"</span></figcaption>
+            <pre><code>{highlight(NEXT_ROOM_PAGE, Lang::Plain)}</code></pre>
+        </figure>
+    }
+}
+
+/// The same room page in Coldforge.
+pub fn room_page_rust() -> View {
+    view! {
+        <figure class="forge-code">
+            <figcaption><span>"app/rooms/[id]/page.rs"</span><span class="forge-code-note">"Coldforge"</span></figcaption>
+            <pre><code>{highlight(RUST_ROOM_PAGE, Lang::Rust)}</code></pre>
+        </figure>
+    }
+}
+
 /// A one-line shell command in a pill.
 #[component]
 pub fn Command(command: &'static str) -> View {

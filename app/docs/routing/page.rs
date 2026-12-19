@@ -246,7 +246,10 @@ fn page() -> View {
                 "Files in public/ get content types, ETags and conditional requests. A request "
                 "for a single byte range gets " <code>"206"</code> " and that part, so audio and "
                 "video can seek. Routes win over files with the same path. Hidden files are "
-                "skipped and symlinks rejected."
+                "skipped, except " <code>"public/.well-known/"</code> " for files such as "
+                <code>"security.txt"</code> ", and symlinks are rejected. The build fails, naming "
+                "the file, when public/ holds what looks like a secret, a key, a database or a "
+                "backup, such as " <code>".env"</code> " or " <code>"backup.sql"</code> "."
             </p>
             <p>
                 <code>"asset!"</code> " gives a file's URL with a hash of its contents in the "

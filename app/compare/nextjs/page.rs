@@ -4,6 +4,7 @@
 use coldforge::prelude::*;
 
 use crate::Route;
+use crate::_components::ui::{room_page_next, room_page_rust};
 
 /// What each Next.js App Router convention is called in Coldforge.
 const MAPPING: [(&str, &str); 9] = [
@@ -21,7 +22,11 @@ const MAPPING: [(&str, &str); 9] = [
 /// What you give up: what Next.js has, and where Coldforge stands.
 const MISSING: [(&str, &str); 6] = [
     ("React and npm components", "Mounted in the browser with <JsIsland>; not rendered on the server"),
-    ("Streaming", "<Await> streams slow parts; loading.rs shows while a page renders"),
+    (
+        "Streaming",
+        "<Await> streams slow parts, loading.rs shows while a page renders, and an in-order \
+         mode works without JavaScript",
+    ),
     ("Caching and revalidation", "Pages and data in memory or Redis, by tag; static pages rendered at start or exported as HTML"),
     ("Image optimisation", "Not planned for 0.1"),
     ("Edge and serverless", "Not planned for 0.1"),
@@ -39,6 +44,21 @@ fn page() -> View {
                     "Coldforge borrows the Next.js App Router's shape (an app folder, nested "
                     "layouts, server actions) and drops React and Node. It suits a Rust team that "
                     "serves pages and forms. If you need React's ecosystem, stay with Next.js."
+                </p>
+
+                <h2 id="same-page">"The same page in both"</h2>
+                <p>
+                    "A room page that reads its id from the URL, loads the room, answers 404 "
+                    "when there is none and links back to the list:"
+                </p>
+                <div class="forge-pair">
+                    {room_page_next()}
+                    {room_page_rust()}
+                </div>
+                <p>
+                    "In the Rust version the id arrives as a " <code>"u32"</code> ", and the link "
+                    "is checked when it compiles: a link to a page that does not exist is a "
+                    "build error."
                 </p>
 
                 <h2 id="carries-over">"What carries over"</h2>
@@ -70,7 +90,8 @@ fn page() -> View {
                     <li>
                         <strong>"What the browser gets."</strong> " A Next.js page loads React to "
                         "run Client Components and navigation. A Coldforge page is HTML and CSS, "
-                        "unless it holds " <a href={Route::DocsIslands}>"an interactive island"</a> "."
+                        "unless it holds " <a href={Route::DocsIslands}>"an interactive island"</a>
+                        ", in Rust or " <a href={Route::DocsNpm}>"from npm"</a> "."
                     </li>
                     <li>
                         <strong>"Links."</strong> " Next.js can check them in TypeScript when you turn "
@@ -78,14 +99,17 @@ fn page() -> View {
                         "to turn on."
                     </li>
                     <li>
-                        <strong>"Forms."</strong> " Server actions work without JavaScript in both. "
+                        <strong>"Forms."</strong> " Server actions work without JavaScript in both, "
+                        "when Next.js renders the form in a Server Component. "
                         "Next.js compares the request's origin with the host; Coldforge checks "
                         <a href={format!("{}#csrf", Route::DocsActions)}>"a signed CSRF token"</a>
                         " on every one."
                     </li>
                     <li>
-                        <strong>"Waiting."</strong> " Rust compiles. Every save rebuilds the app, "
-                        "which takes seconds, where Next.js swaps the changed module."
+                        <strong>"Waiting."</strong> " Rust compiles. A change to Rust code rebuilds "
+                        "the app, which takes seconds, where Next.js swaps the changed module. A "
+                        "change to the HTML inside " <code>"view!"</code> " reaches the browser "
+                        "without a rebuild."
                     </li>
                 </ul>
 
