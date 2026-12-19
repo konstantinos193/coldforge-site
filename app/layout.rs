@@ -34,14 +34,11 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
     let font_preload = Html::trusted(
         r#"<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin media="(width > 640px)">"#,
     );
-    // The home page's and the roadmap's headings are set in JetBrains Mono, and fonts here only
-    // show if they arrive in time (font-display: optional). Without this a first visit often gets
-    // the fallback font.
-    let mono_preload = [Route::Home, Route::Roadmap].iter().any(|r| r.href() == path).then(|| {
-        Html::trusted(
-            r#"<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>"#,
-        )
-    });
+    // Headings on every page are set in JetBrains Mono, and fonts here only show if they arrive in
+    // time (font-display: optional). Without this a first visit often gets the fallback font.
+    let mono_preload = Html::trusted(
+        r#"<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>"#,
+    );
     view! {
         <!DOCTYPE html>
         <html lang="en">

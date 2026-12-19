@@ -13,7 +13,7 @@ pub fn Code(
     view! {
         <figure class="code">
             {(!file.is_empty()).then(|| view! {
-                <figcaption><span class="file-icon"></span>{file}</figcaption>
+                <figcaption>{file}</figcaption>
             })}
             <pre><code>{highlight(code, lang)}</code></pre>
         </figure>
