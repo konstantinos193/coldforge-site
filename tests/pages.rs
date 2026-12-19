@@ -399,13 +399,20 @@ async fn install_guide_has_four_steps_and_current_facts() {
     assert!(!html.contains("without a recompile are the next step"));
 }
 
-/// Home and the roadmap set headings in mono, so only they preload the mono font.
+/// Headings everywhere are mono, so every kind of page preloads the mono font.
 #[tokio::test]
-async fn only_mono_headed_pages_preload_the_mono_font() {
+async fn every_page_preloads_the_mono_font() {
     let tag = r#"<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2""#;
-    assert!(get("/").await.1.contains(tag), "home");
-    assert!(get("/roadmap").await.1.contains(tag), "roadmap");
-    assert!(!get("/docs").await.1.contains(tag), "docs");
+    for path in [
+        "/",
+        "/docs",
+        "/roadmap",
+        "/compare",
+        "/blog",
+        "/blog/streaming-measured",
+    ] {
+        assert!(get(path).await.1.contains(tag), "{path}");
+    }
 }
 
 #[tokio::test]
