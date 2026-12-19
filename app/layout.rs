@@ -19,26 +19,10 @@ pub fn metadata(uri: Uri, error: Option<Extension<PageError>>) -> Metadata {
 #[layout]
 async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>>) -> View {
     let path = uri.path();
-    let docs = if path.starts_with("/docs") {
-        "active"
-    } else {
-        ""
-    };
-    let compare = if path.starts_with(&Route::Compare.href()) {
-        "active"
-    } else {
-        ""
-    };
-    let roadmap = if path == Route::Roadmap.href() {
-        "active"
-    } else {
-        ""
-    };
-    let blog = if path.starts_with(&Route::Blog.href()) {
-        "active"
-    } else {
-        ""
-    };
+    let docs = if path.starts_with("/docs") { "active" } else { "" };
+    let compare = if path.starts_with(&Route::Compare.href()) { "active" } else { "" };
+    let roadmap = if path == Route::Roadmap.href() { "active" } else { "" };
+    let blog = if path.starts_with(&Route::Blog.href()) { "active" } else { "" };
     // Open Graph's article dates, which `Metadata` cannot write (it prefixes `og:`).
     let published = error
         .is_none()
