@@ -20,6 +20,23 @@ pub fn Code(
     }
 }
 
+/// A command and what it prints, for the terminal blocks. A command may continue with `\`.
+pub type Run = (&'static str, &'static str);
+
+/// A terminal: each command after an orange prompt, its output under it in grey.
+pub fn terminal(runs: &'static [Run]) -> View {
+    view! {
+        <pre class="forge-term"><code>
+            {runs.iter().enumerate().map(|(i, (command, output))| view! {
+                {(i > 0 && !output.is_empty()).then_some("\n")}
+                {(i > 0).then_some("\n")}
+                <span class="forge-prompt">"$ "</span>{*command}
+                {(!output.is_empty()).then(|| view! { "\n" <span class="forge-out">{*output}</span> })}
+            }).collect::<Vec<_>>()}
+        </code></pre>
+    }
+}
+
 /// A one-line shell command in a pill.
 #[component]
 pub fn Command(command: &'static str) -> View {

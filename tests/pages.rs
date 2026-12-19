@@ -359,6 +359,19 @@ async fn fonts_are_self_hosted_and_preloaded() {
 }
 
 /// The first thing on the home page says what Coldforge is; Next.js comes second, as a comparison.
+/// The install guide walks four numbered steps, names every `coldforge new` flag, and no longer
+/// says markup edits need a recompile (0.0.9 applies them without one).
+#[tokio::test]
+async fn install_guide_has_four_steps_and_current_facts() {
+    let (_, html) = get("/docs").await;
+    assert_eq!(html.matches(r#"<section class="step">"#).count(), 4);
+    for flag in ["--islands", "--js", "--db sqlite"] {
+        assert!(html.contains(&format!("<code>{flag}</code>")), "{flag}");
+    }
+    assert!(html.contains("markup updated without a rebuild"));
+    assert!(!html.contains("without a recompile are the next step"));
+}
+
 /// The home page's headings are mono, so only the home page preloads the mono font.
 #[tokio::test]
 async fn only_home_preloads_the_mono_font() {
