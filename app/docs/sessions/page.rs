@@ -84,13 +84,14 @@ async fn page(user: User) -> View {
     view! { <p>"Signed in as user " {user.id}</p> }
 }"#;
 
-const STORE: &str = r#"use coldforge::{MemoryStore, Sessions};
+const STORE: &str = r#"use coldforge::axum::Extension;
+use coldforge::{MemoryStore, Sessions};
 
 let sessions = Sessions::new(MemoryStore::new());
 // Or, with the redis feature, shared by every instance:
 // let sessions = Sessions::new(coldforge::RedisStore::connect(&redis_url).await?);
 let state = AppState { sessions: sessions.clone(), db };
-coldforge::serve(app::router().with_state(state).layer(Extension(sessions))).await
+coldforge::serve(my_app::router().with_state(state).layer(Extension(sessions))).await
 
 // After sign-in, keep session.id() with the user. To end it from anywhere:
 state.sessions.revoke(&id).await?;"#;
@@ -141,14 +142,16 @@ fn page() -> View {
             <h2 id="how">"How it is stored"</h2>
             <ul>
                 <li>
-                    "The session lives in the " <code>"cf_session"</code> " cookie, encrypted "
+                    "The session lives in the " <code>"cf_session"</code> " cookie ("
+                    <code>"__Host-cf_session"</code> " over HTTPS), encrypted "
                     "with XChaCha20-Poly1305 under a key derived from "
                     <a href={format!("{}#secret", Route::DocsConfiguration)}>"the app's secret"</a>
                     ". The visitor can neither read nor change it, "
                     "and every instance with the same secret reads it, so there is no store to run."
                 </li>
                 <li>
-                    "A cookie holds about 4 KB. Keep ids in the session, not records: a session "
+                    "A cookie holds about 4 KB (4,000 bytes, name and attributes included). Keep "
+                    "ids in the session, not records: a session "
                     "that grows past that fails the request with a 500 rather than losing data."
                 </li>
                 <li>
@@ -161,7 +164,7 @@ fn page() -> View {
                     ", and " <code>"Secure"</code> " behind "
                     <a href={Route::DocsEncryption}>"HTTPS"</a> ". It is written only when the "
                     "session changes, and any page that uses the session is sent "
-                    <code>"Cache-Control: private"</code> " so a shared cache never shows one "
+                    <code>"Cache-Control: private, no-store"</code> " so a shared cache never shows one "
                     "visitor's page to another."
                 </li>
             </ul>

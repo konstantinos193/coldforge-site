@@ -187,8 +187,10 @@ fn page() -> View {
                     "feature, stops the server with an error instead of falling back to plain HTTP."
                 </li>
                 <li>
-                    "The feature builds aws-lc, so it needs a C compiler. Certificates are read "
-                    "at start-up: restart after renewing them."
+                    "The feature builds aws-lc, so it needs a C compiler. Certificates reload "
+                    "without a restart: the files are checked every 60 seconds, and on "
+                    <code>"SIGHUP"</code> ". A renewal whose key and certificate do not fit is "
+                    "logged and the current pair kept. Open connections keep theirs."
                 </li>
             </ul>
 

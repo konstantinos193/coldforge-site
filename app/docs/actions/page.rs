@@ -115,6 +115,7 @@ fn page() -> View {
                 <li>"The answer replaces the body, the title, the description, the canonical URL, Open Graph tags and stylesheets. New stylesheets load before the body is swapped. The islands in the new body start; the WebAssembly is not fetched again."</li>
                 <li>"After " <code>"Invalid"</code> ", the address and the scroll position stay, and the first field marked " <code>"aria-invalid"</code> " gets focus. After a redirect, the address becomes the final URL and the page scrolls to the top."</li>
                 <li>"A network error, an answer that is not HTML, or a 403 or 413 sends the form natively instead, with the pressed button's name and value."</li>
+                <li>"A form or button aimed at another tab or frame, with " <code>"target"</code> ", " <code>"formtarget"</code> " or " <code>"<base target>"</code> ", is left to the browser. A button's " <code>"formaction"</code> " and " <code>"formenctype"</code> " are honoured, and the new page's " <code>"lang"</code> " and " <code>"dir"</code> " replace the old ones."</li>
                 <li>"A form that is sending has " <code>"aria-busy=\"true\""</code> ", and submitting it again does nothing, so a double click posts once. Other forms on the page can still be sent; the answer to the last one submitted becomes the page."</li>
                 <li>"A submit that an island already handled is left alone. Back and forward across pages the script swapped in reload the page for that address."</li>
                 <li>"Not yet: an opt-out for a single form."</li>
@@ -144,8 +145,10 @@ fn page() -> View {
             <p>
                 <code>"Redirect::back()"</code> " returns to the page the form was on. "
                 <code>"Redirect::to(Route::Rooms)"</code> " goes to a typed route. Both answer 303, "
-                "so reloading does not post again. " <code>"Redirect::to_url"</code>
-                " takes a string when you need one. Leading slashes collapse to one, so a route whose "
+                "so reloading does not post again. " <code>"Redirect::permanent(route)"</code>
+                " answers 308, for a page that moved for good, and " <code>"Redirect::to_url"</code>
+                " takes a string when you need one. In " <code>"to"</code> " and "
+                <code>"permanent"</code> ", leading slashes collapse to one, so a route whose "
                 "first segment is empty cannot send the visitor to " <code>"//other.example"</code>
                 ". To tell the visitor it worked, leave "
                 <a href={format!("{}#flash", Route::DocsSessions)}>"a flash message"</a>
@@ -178,7 +181,10 @@ fn page() -> View {
                 "HTTPS the cookie is named " <code>"__Host-cf_csrf"</code> " (and the session "
                 "cookie " <code>"__Host-cf_session"</code> "), which a sibling cannot set; plain "
                 "HTTP in development keeps " <code>"cf_csrf"</code> ". Scripts can send the token in an " <code>"x-cf-csrf"</code> " header. "
-                "Calls from other sites, such as payment webhooks, go to "
+                "Actions are also rate limited per visitor: a burst of 20 posts, then one a "
+                "second, and " <code>"429"</code> " past that. "
+                <a href={format!("{}#rate-limits", Route::DocsConfiguration)}>"[rate_limit] in coldforge.toml"</a>
+                " changes it. Calls from other sites, such as payment webhooks, go to "
                 <a href={format!("{}#webhooks", Route::DocsRouteHandlers)}>"a webhook handler in route.rs"</a>
                 " instead."
             </p>

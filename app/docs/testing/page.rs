@@ -38,7 +38,8 @@ async fn room_page_shows_the_room() {
 
 const FORM: &str = r#"// 1. Load the page as a browser would, and keep the cookie it sets.
 let page = get(&state, "/rooms/1", None).await;
-let cookie = page.set_cookie.unwrap();
+let set_cookie = page.set_cookie.unwrap();
+let cookie = set_cookie.split(';').next().unwrap(); // name=value, without the attributes
 
 // 2. Send the form back with its hidden fields.
 let fields = [
@@ -53,7 +54,8 @@ let request = Request::post(action(&page.html))
     .body(Body::from(serde_urlencoded::to_string(fields).unwrap()))
     .unwrap();
 
-// 3. A good post redirects with 303; a bad one renders the page again with 422.
+// 3. Both a good and a bad post answer 303. A bad one keeps the post in the session
+//    cookie, and the page it goes back to answers 422 with the field errors.
 let reply = send(&state, request).await;
 assert_eq!(reply.status, StatusCode::SEE_OTHER);"#;
 
@@ -96,8 +98,11 @@ fn page() -> View {
             <Code file="tests/booking.rs" code={FORM} />
             <p>
                 "The same approach tests the failure paths: a missing cookie or a token from "
-                "another session answers 403, and invalid input renders the page again with 422 "
-                "and the field errors."
+                "another session answers 403. Invalid input answers 303 back to the form's page "
+                "and sets the session cookie; fetch that page with both cookies, joined as "
+                <code>"cf_csrf=...; cf_session=..."</code> ", to get the 422 and the field "
+                "errors. Actions are rate limited at a burst of 20 posts per visitor, so a test "
+                "that posts many times from one client can meet a 429."
             </p>
 
             <h2 id="compile-errors">"What the compiler covers"</h2>

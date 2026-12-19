@@ -92,7 +92,8 @@ fn page() -> View {
             <p>
                 "A URL is either a page or a handler. A folder with both " <code>"page.rs"</code>
                 " and " <code>"route.rs"</code> " fails the build. Pages answer GET and HEAD with "
-                "HTML inside their layouts; handlers answer exactly the methods they define."
+                "HTML inside their layouts; handlers answer the methods they define (a "
+                <code>"get"</code> " also answers HEAD, without a body)."
             </p>
 
             <h2 id="webhooks">"Webhooks and other callers"</h2>
@@ -105,8 +106,11 @@ fn page() -> View {
             <Note>
                 <p>
                     <strong>"Good to know: "</strong>
-                    "app/middleware.rs runs before handlers too, so authentication or rate limits "
-                    "written there also cover your API."
+                    "app/middleware.rs runs before handlers too, so authentication written there "
+                    "also covers your API. Handlers have a per-visitor rate limit of their own, "
+                    "off by default: set " <code>"handler_burst"</code> " under "
+                    <a href={format!("{}#rate-limits", Route::DocsConfiguration)}>"[rate_limit]"</a>
+                    " to turn it on."
                 </p>
             </Note>
         </DocPage>
