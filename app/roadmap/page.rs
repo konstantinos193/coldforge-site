@@ -12,6 +12,7 @@ const UPDATED: &str = "21 December 2026";
 enum Status {
     Done,
     InProgress,
+    Planned,
 }
 
 impl Status {
@@ -19,6 +20,7 @@ impl Status {
         match self {
             Self::Done => "rm-done",
             Self::InProgress => "rm-active",
+            Self::Planned => "rm-planned",
         }
     }
 
@@ -26,6 +28,7 @@ impl Status {
         match self {
             Self::Done => "Done",
             Self::InProgress => "In progress",
+            Self::Planned => "Planned",
         }
     }
 }
@@ -40,7 +43,7 @@ struct Milestone {
     left: &'static [&'static str],
 }
 
-const MILESTONES: [Milestone; 9] = [
+const MILESTONES: [Milestone; 15] = [
     Milestone {
         id: "M0",
         name: "Foundations",
@@ -202,6 +205,87 @@ const MILESTONES: [Milestone; 9] = [
         ],
         left: &[],
     },
+    Milestone {
+        id: "M9",
+        name: "Faster links",
+        status: Status::Planned,
+        summary: "The browser fetches the page behind a link before you click it, so it opens at once. No script of ours: a browser that cannot do it follows links as today.",
+        done: &[],
+        left: &[
+            "Pages fetched ahead by the browser itself.",
+            "Fetching ahead changes nothing: no message is used up and no session renewed.",
+            "No stale page after signing out or sending a form.",
+            "A way to leave a link or a page out.",
+            "Page transitions with CSS only.",
+        ],
+    },
+    Milestone {
+        id: "M10",
+        name: "Forms, part two",
+        status: Status::Planned,
+        summary: "State a form's rules once, on the Rust struct. The browser checks them first and the server always checks them again, so the two never disagree.",
+        done: &[],
+        left: &[
+            "Rules on the struct: required, length, range, email and your own.",
+            "The same rules as HTML attributes.",
+            "Messages you can reword or translate.",
+            "Uploads written to disk as they arrive, with a limit per action.",
+        ],
+    },
+    Milestone {
+        id: "M11",
+        name: "Data, email and jobs",
+        status: Status::Planned,
+        summary: "Send an email or run slow work after the page has answered. Jobs live in your own database and survive a restart, with no extra server to run.",
+        done: &[],
+        left: &[
+            "coldforge new --db postgres, next to sqlite.",
+            "Background jobs, typed and tried again when they fail.",
+            "Jobs on a schedule, run once across servers.",
+            "Emails written with view!, shown on a local page while you develop.",
+        ],
+    },
+    Milestone {
+        id: "M12",
+        name: "Accounts",
+        status: Status::Planned,
+        summary: "Sign-up, sign-in, password reset and pages only signed-in people see, written into your project as code you can change.",
+        done: &[],
+        left: &[
+            "coldforge new --auth, working with JavaScript off.",
+            "The signed-in user as an argument of any page or action.",
+            "A guard for a whole folder of pages.",
+            "Hashed passwords, and sign-in limits per account.",
+            "Sign out everywhere.",
+            "After that: passkeys, and signing in with another provider.",
+        ],
+    },
+    Milestone {
+        id: "M13",
+        name: "Live pages",
+        status: Status::Planned,
+        summary: "When someone changes the data, every open page showing it updates by itself, with no WebAssembly and no code in the action.",
+        done: &[],
+        left: &[
+            "A block that updates when its cache tag is dropped.",
+            "Rendered for each visitor, so private data stays private.",
+            "Works across servers with Redis.",
+            "Limits on open streams per visitor.",
+        ],
+    },
+    Milestone {
+        id: "M14",
+        name: "Dev loop, part two",
+        status: Status::Planned,
+        summary: "Less waiting: a code edit on the page in under a second, down from 1.6, and a coldforge command that installs without compiling.",
+        done: &[],
+        left: &[
+            "Ready-made coldforge binaries for Linux, Windows and macOS.",
+            "Faster linking and less generated code in every project.",
+            "An experiment with replacing Rust code in the running app.",
+            "A shorter first build.",
+        ],
+    },
 ];
 
 /// Versions on crates.io, newest first: version, date, what it brought, its notes.
@@ -310,7 +394,7 @@ const SHIPPED: [(&str, &str, &str); 28] = [
     ("2 Dec", "The coldforge command and live reload", "/docs/cli"),
 ];
 
-/// Out of scope for 0.1, so nobody waits for them.
+/// Not planned, so nobody waits for them.
 const NOT_PLANNED: [&str; 6] = [
     "Image optimisation",
     "Routing by language (i18n)",
@@ -369,10 +453,8 @@ fn page() -> View {
         (Some(first), Some(last)) => last - first + 1,
         _ => 0,
     };
-    let left: Vec<(&str, &str)> = MILESTONES
-        .iter()
-        .flat_map(|m| m.left.iter().map(move |item| (m.name, *item)))
-        .collect();
+    // One line for each milestone to come; its items are in the list of milestones below.
+    let next = MILESTONES.iter().filter(|m| m.status == Status::Planned);
     view! {
         <main class="forge roadmap">
             <div class="forge-band"></div>
@@ -441,11 +523,11 @@ fn page() -> View {
                 <section class="forge-section rm-split" id="left">
                     <div>
                         <h2>"What comes next"</h2>
-                        <p class="forge-sub">"The open items on the checklist, as of " {UPDATED} "."</p>
+                        <p class="forge-sub">"In this order, in releases that keep your app working. Each one builds on those before it."</p>
                     </div>
                     <ul class="rm-todo">
-                        {left.iter().map(|(milestone, item)| view! {
-                            <li><span class="forge-row-label">{*milestone}</span><span>{*item}</span></li>
+                        {next.map(|m| view! {
+                            <li><span class="forge-row-label">{m.name}</span><span>{m.summary}</span></li>
                         }).collect::<Vec<_>>()}
                     </ul>
                 </section>
@@ -508,8 +590,8 @@ fn page() -> View {
 
                 <section class="forge-section rm-split" id="not-planned">
                     <div>
-                        <h2>"Not planned for 0.1"</h2>
-                        <p class="forge-sub">"So nobody waits for them."</p>
+                        <h2>"Not planned"</h2>
+                        <p class="forge-sub">"So nobody waits for them. If your app needs one, open an issue and say why."</p>
                     </div>
                     <ul class="not-planned">
                         {NOT_PLANNED.iter().map(|item| view! { <li>{*item}</li> }).collect::<Vec<_>>()}

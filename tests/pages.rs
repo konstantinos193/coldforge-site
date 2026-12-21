@@ -43,7 +43,7 @@ const PAGES: [(Route, &str); 34] = [
     (Route::CompareNextjs, "<h1>Coldforge vs Next.js</h1>"),
     (Route::CompareAxumVsActixWeb, "<h1>Axum vs Actix Web</h1>"),
     (Route::CompareLeptosVsDioxus, "<h1>Leptos vs Dioxus</h1>"),
-    (Route::Roadmap, "<h1>Roadmap: 9 of 9 milestones done. "),
+    (Route::Roadmap, "<h1>Roadmap: 9 of 15 milestones done. "),
     (Route::Blog, "<h1>Blog</h1>"),
     (
         Route::BlogColdforge010,
@@ -140,7 +140,7 @@ async fn docs_pages_chain_from_installation_to_the_roadmap() {
 #[tokio::test]
 async fn roadmap_shows_every_milestone_and_the_latest_release() {
     let (_, html) = get(&Route::Roadmap.href()).await;
-    for id in 0..=8 {
+    for id in 0..=14 {
         assert!(
             html.contains(&format!(r#"<p class="milestone-id">M{id}</p>"#)),
             "M{id}"
@@ -152,14 +152,14 @@ async fn roadmap_shows_every_milestone_and_the_latest_release() {
     }
     // The help-wanted issues (#17 to #22) are all done, so the list is gone.
     assert!(!html.contains("/coldforge/issues/"));
-    assert!(html.contains("<h1>Roadmap: 9 of 9 milestones done. <span>"));
+    assert!(html.contains("<h1>Roadmap: 9 of 15 milestones done. <span>"));
     assert!(html.contains("9 releases on crates.io in 18 days"));
     assert!(html.contains(r#"<span class="forge-row-label">0.1.0  21 Dec</span>"#));
     assert!(html.contains("Updated 21 December 2026"));
     // Details open without JavaScript, and a milestone in progress would start open: none is.
     assert_eq!(
         html.matches(r#"<details class="milestone-more""#).count(),
-        9
+        15
     );
     assert_eq!(
         html.matches(r#"<details class="milestone-more" open>"#)
