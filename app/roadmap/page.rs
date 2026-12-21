@@ -523,7 +523,7 @@ fn page() -> View {
                 <section class="forge-section rm-split" id="left">
                     <div>
                         <h2>"What comes next"</h2>
-                        <p class="forge-sub">"In this order, in releases that keep your app working. Each one builds on those before it."</p>
+                        <p class="forge-sub">"In this order, in releases that keep your app working."</p>
                     </div>
                     <ul class="rm-todo">
                         {next.map(|m| view! {
