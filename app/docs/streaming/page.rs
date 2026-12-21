@@ -71,7 +71,7 @@ coldforge: built /home/me/my-app/target/release/my-app
 coldforge: exported 3 pages and 9 files to /home/me/my-app/dist";
 
 const REDIS: &str = r#"# Cargo.toml
-coldforge = { version = "0.0.9", features = ["redis"] }
+coldforge = { version = "0.1.0", features = ["redis"] }
 
 # every instance
 COLDFORGE_REDIS_URL=redis://cache.internal:6379"#;
@@ -193,7 +193,7 @@ fn page() -> View {
             <Code file="app/about/page.rs" code={STATIC} />
             <ul>
                 <li>"Static pages without parameters are rendered by " <code>"serve()"</code> " once the port is open, before the first request: even the first visitor gets the copy. A page that fails then is logged, and renders on its first visit."</li>
-                <li>"A static page with parameters, such as " <code>"app/rooms/[id]/page.rs"</code> ", is rendered on each URL's first visit, then kept. Give it " <code>"params"</code> ", an async function listing URLs (any list of " <code>"Route"</code> "s or strings), and those render at start too."</li>
+                <li>"A static page with parameters, such as " <code>"app/rooms/[id]/page.rs"</code> ", is rendered on each URL's first visit, then kept. Give it " <code>"params"</code> ", an async function listing URLs (any list of " <code>"Route"</code> "s or strings), and those render at start too. The function may take " <code>"State"</code> " and return a " <code>"Result"</code> "; if it fails, the server logs why and renders those pages on their first visit, and an export stops."</li>
                 <li>"The rules in " <a href="#what-is-kept">"What is kept"</a> " apply: a page that is not a " <code>"200"</code> " or that showed a visitor's session is not kept."</li>
             </ul>
             <Code file="app/guides/[slug]/page.rs" code={STATIC_PARAMS} />
@@ -237,6 +237,12 @@ fn page() -> View {
                 "server. Tests can call " <code>"coldforge::cache::export_static"</code> "."
             </p>
             <Code lang={Lang::Plain} file="Terminal" code={EXPORT} />
+            <p>
+                "Exporting into the same folder again removes the pages and files that are gone from "
+                "the app. The export lists what it wrote in " <code>".coldforge-export.json"</code>
+                ", so files you added yourself stay. Two outputs for one path stop it before it "
+                "writes anything."
+            </p>
 
             <h2 id="instances">"Several instances"</h2>
             <p>
@@ -246,7 +252,8 @@ fn page() -> View {
                 "every one. Each "
                 "keeps its in-memory copies in front of Redis; a revalidation bumps the tag's "
                 "version in Redis and is published to the others, and a copy stored under an "
-                "older version is never served."
+                "older version is never served. Pages are shared within one build only, so a new "
+                "release never serves HTML that points at the last one's stylesheet."
             </p>
             <Code lang={Lang::Shell} code={REDIS} />
             <p>

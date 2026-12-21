@@ -118,7 +118,7 @@ fn page() -> View {
                 <li>"A form or button aimed at another tab or frame, with " <code>"target"</code> ", " <code>"formtarget"</code> " or " <code>"<base target>"</code> ", is left to the browser. A button's " <code>"formaction"</code> " and " <code>"formenctype"</code> " are honoured, and the new page's " <code>"lang"</code> " and " <code>"dir"</code> " replace the old ones."</li>
                 <li>"A form that is sending has " <code>"aria-busy=\"true\""</code> ", and submitting it again does nothing, so a double click posts once. Other forms on the page can still be sent; the answer to the last one submitted becomes the page."</li>
                 <li>"A submit that an island already handled is left alone. Back and forward across pages the script swapped in reload the page for that address."</li>
-                <li>"Not yet: an opt-out for a single form."</li>
+                <li>"To keep one form out of this, such as one that signs out, write " <code>"<ActionForm action={sign_out} enhance={false}>"</code> ". It always loads the next page."</li>
             </ul>
 
             <h2 id="validation">"Validation"</h2>

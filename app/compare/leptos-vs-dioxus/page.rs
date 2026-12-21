@@ -145,7 +145,7 @@ fn page() -> View {
                     "If most pages are read or filled in and sent, a reactive app may be more than "
                     "you need. Coldforge renders plain HTML on the server and adds "
                     <a href={Route::DocsIslands}>"WebAssembly islands"</a>
-                    " only where a page needs them. It is pre-alpha, and "
+                    " only where a page needs them. It is new, and "
                     <a href={Route::CompareLeptos}>"Coldforge vs Leptos"</a>
                     " is honest about what it cannot do. Or see "
                     <a href={Route::Compare}>"all the Rust web frameworks we compared"</a> "."

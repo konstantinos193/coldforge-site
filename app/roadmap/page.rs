@@ -6,7 +6,7 @@ use coldforge::prelude::*;
 use crate::{GITHUB, Route};
 
 /// When this page last matched ROADMAP.md on `main`.
-const UPDATED: &str = "19 December 2026";
+const UPDATED: &str = "21 December 2026";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Status {
@@ -94,7 +94,7 @@ const MILESTONES: [Milestone; 9] = [
     Milestone {
         id: "M3",
         name: "Islands",
-        status: Status::InProgress,
+        status: Status::Done,
         summary: "Small interactive parts of a page, like a counter or a form, that run in the \
             browser while the rest of the page stays plain HTML. Islands work today: they can \
             wait to load, call server actions, and show, hide and repeat parts of the page.",
@@ -116,11 +116,11 @@ const MILESTONES: [Milestone; 9] = [
              10.0 to 8.0 KB compressed.",
             "JavaScript from an island, inline or from a file.",
             "A form sent without a page load brings the next page's stylesheets and head tags.",
+            "enhance={false} keeps one form out of that.",
         ],
         left: &[
             "Room under the size budget: the example's islands download is 58.0 KB of 60, so \
              the next island needs space made first.",
-            "A way to opt one form out of being sent without a page load.",
         ],
     },
     Milestone {
@@ -193,21 +193,23 @@ const MILESTONES: [Milestone; 9] = [
     Milestone {
         id: "M8",
         name: "Version 0.1",
-        status: Status::Planned,
+        status: Status::Done,
         summary: "The first release meant for real use: one file to deploy with everything \
             inside, full docs, and an API that stops changing every week.",
         done: &[
-            "Early crates on crates.io (0.0.9), and cargo install coldforge-cli works.",
+            "The crates on crates.io, and cargo install coldforge-cli.",
+            "A public API that every 0.1 release keeps working.",
             "This website, built with Coldforge.",
             "Every file embedded in the app binary, and a ready-made Dockerfile from coldforge new.",
             "A database starter, coldforge new --db sqlite, and Tailwind CSS without Node.",
         ],
-        left: &["Tag and publish 0.1."],
+        left: &[],
     },
 ];
 
 /// Versions on crates.io, newest first: version, date, what it brought, its notes.
-const RELEASES: [(&str, &str, &str, &str); 8] = [
+const RELEASES: [(&str, &str, &str, &str); 9] = [
+    ("0.1.0", "21 Dec", "An API that 0.1 releases keep, and 13 fixes", "/blog/coldforge-0-1-0"),
     ("0.0.9", "19 Dec", "npm components, markup hot reload and Redis", "/blog/coldforge-0-0-9"),
     ("0.0.7", "14 Dec", "loading.rs and static pages", "/blog/coldforge-0-0-7"),
     ("0.0.6", "14 Dec", "Streaming, caching and 26 fixes", "/blog/coldforge-0-0-6"),
@@ -224,7 +226,14 @@ const RELEASES: [(&str, &str, &str, &str); 8] = [
 ];
 
 /// Shipped work, newest first: date, what it is, a link to read more. Releases are in RELEASES.
-const SHIPPED: [(&str, &str, &str); 25] = [
+const SHIPPED: [(&str, &str, &str); 28] = [
+    ("21 Dec", "An API that every 0.1 release keeps working", "/blog/coldforge-0-1-0#stable"),
+    (
+        "21 Dec",
+        "Every open issue fixed, #107 to #119",
+        "https://github.com/konstantinos193/coldforge/pull/121",
+    ),
+    ("21 Dec", "Forms that opt out of being sent without a page load", "/docs/actions#fetch"),
     ("19 Dec", "Components from npm, mounted with <JsIsland>", "/docs/npm"),
     ("19 Dec", "Edits to HTML show without recompiling", "/docs/cli"),
     (
@@ -375,11 +384,11 @@ fn page() -> View {
                     <p class="forge-release">"Updated " {UPDATED} "."</p>
                     <h1>
                         "Roadmap: " {done} " of " {MILESTONES.len()} " milestones done. "
-                        <span>"Next is 0.1."</span>
+                        <span>"0.1 is out."</span>
                     </h1>
                     <p class="forge-lead">
-                        "0.1 is the first release meant for real use. Until then Coldforge is "
-                        "pre-alpha: you can build with it, but expect breaking changes."
+                        "0.1 is the first release meant for real use: updates within 0.1 keep your app "
+                        "working, and a breaking change waits for 0.2."
                     </p>
                     <div class="forge-actions">
                         <a class="forge-button" href={Route::Docs}>"Start with the docs"</a>
@@ -434,7 +443,7 @@ fn page() -> View {
 
                 <section class="forge-section rm-split" id="left">
                     <div>
-                        <h2>"What is left before 0.1"</h2>
+                        <h2>"What comes next"</h2>
                         <p class="forge-sub">"The open items on the checklist, as of " {UPDATED} "."</p>
                     </div>
                     <ul class="rm-todo">
@@ -459,8 +468,8 @@ fn page() -> View {
                         }).collect::<Vec<_>>()}
                     </div>
                     <p class="rm-not-yet">
-                        "Not there yet: a stable API. Until then, see "
-                        <a class="forge-link" href={Route::Compare}>"which Rust framework fits"</a> "."
+                        "Not sure it fits? See "
+                        <a class="forge-link" href={Route::Compare}>"which Rust framework to pick"</a> "."
                     </p>
                 </section>
 

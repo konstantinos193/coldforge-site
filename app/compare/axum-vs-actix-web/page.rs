@@ -192,7 +192,7 @@ fn page() -> View {
                     "validation, and CSRF are yours to assemble. "
                     <a href={Route::CompareAxum}>"Coldforge adds those on top of Axum"</a>
                     ", with folders for routes and forms that work without JavaScript. It is "
-                    "pre-alpha, so weigh that. "
+                    "young (0.1 came out in December 2026), so weigh that. "
                     <a href={Route::Compare}>"All the Rust web frameworks we compared"</a>
                     " covers the rest, and if the browser should run the app instead, "
                     <a href={Route::CompareLeptosVsDioxus}>"compare Leptos and Dioxus"</a> "."
