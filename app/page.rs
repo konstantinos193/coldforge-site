@@ -77,8 +77,8 @@ const DOES_NOT: [(&str, &str); 5] = [
         "Every save recompiles the app, which takes seconds. Next.js swaps one module.",
     ),
     (
-        "A stable API",
-        "It is pre-alpha. Expect breaking changes between releases.",
+        "Years in production",
+        "0.1 is new. Its API holds through 0.1, but few apps run on it yet.",
     ),
 ];
 
@@ -126,8 +126,8 @@ fn page() -> View {
             <section class="forge-wrap forge-hero">
                 <p class="forge-release">
                     <span class="forge-prompt">"$"</span>
-                    " 0.0.9: npm components and HTML hot reload. "
-                    <a class="forge-link" href={Route::BlogColdforge009}>"Release notes"</a>
+                    " 0.1.0: an API you can build on. "
+                    <a class="forge-link" href={Route::BlogColdforge010}>"Release notes"</a>
                 </p>
                 <div class="forge-split">
                     <div class="forge-hero-text">

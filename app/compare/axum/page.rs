@@ -107,7 +107,7 @@ fn page() -> View {
                 <ul>
                     <li>"The server only speaks JSON, or gRPC through Tonic."</li>
                     <li>"You already have a template setup you like, and few forms."</li>
-                    <li>"You need an API that will not change under you. Coldforge is pre-alpha; Axum is used everywhere."</li>
+                    <li>"You need years of production use behind it. Coldforge reached 0.1 in December 2026; Axum is used everywhere."</li>
                 </ul>
                 <p>
                     "Still choosing the router itself? "

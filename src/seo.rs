@@ -34,7 +34,7 @@ pub struct Page {
 }
 
 /// Every indexable page, in the order of the docs.
-pub const PAGES: [Page; 31] = [
+pub const PAGES: [Page; 32] = [
     Page {
         route: Route::Home,
         heading: "Coldforge",
@@ -48,7 +48,7 @@ pub const PAGES: [Page; 31] = [
         title: "Installation and your first project",
         section: "Getting started",
         description: "Install the coldforge command, create a project and run it with live \
-            reload. Coldforge is pre-alpha, so expect the API to change between releases.",
+            reload. Four steps, from an empty folder to a page that updates when you save.",
     },
     Page {
         route: Route::DocsRouting,
@@ -215,6 +215,14 @@ pub const PAGES: [Page; 31] = [
         section: "Project",
         description: "Release notes and news from Coldforge, the server-first Rust web \
             framework: what each version adds, with code, and how to upgrade.",
+    },
+    Page {
+        route: Route::BlogColdforge010,
+        heading: "Coldforge 0.1.0: an API you can build on",
+        title: "Coldforge 0.1.0: a Rust web framework with a stable API",
+        section: "Release",
+        description: "From 0.1.0 on, updates within 0.1 keep your app working. Also: 13 fixes for \
+            npm components and static export, and static pages listed from your database.",
     },
     Page {
         route: Route::BlogColdforge009,
@@ -534,13 +542,13 @@ pub fn sitemap() -> String {
 pub fn llms_txt() -> String {
     let mut text = format!(
         "# Coldforge\n\n> {SUMMARY}\n\n\
-         Coldforge is pre-alpha: the API changes between releases. The source is at {GITHUB}, \
+         Coldforge 0.1 is young; releases within 0.1 do not break apps. The source is at {GITHUB}, \
          the crate at https://crates.io/crates/coldforge and the API reference at \
          https://docs.rs/coldforge.\n\n\
          Good fit: server-rendered sites and form-driven apps in Rust, deployed as one binary, \
          that should work without JavaScript. Poor fit: JSON-only APIs (plain Axum is enough), \
-         highly interactive browser apps (Leptos or Dioxus) and teams that need a stable API \
-         today.\n"
+         highly interactive browser apps (Leptos or Dioxus) and teams that need a framework \
+         with years in production.\n"
     );
     let mut section = "";
     for page in PAGES.iter().filter(|page| page.route != Route::Home) {

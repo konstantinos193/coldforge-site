@@ -134,7 +134,7 @@ fn page() -> View {
                 <ul>
                     <li>"Your team writes TypeScript, or you rely on React libraries."</li>
                     <li>"You need image handling, components rendered on the server by React, or edge functions."</li>
-                    <li>"You need something proven in production. Coldforge is pre-alpha."</li>
+                    <li>"You need something proven in production. Coldforge reached 0.1 in December 2026."</li>
                 </ul>
 
                 <h2 id="choose-coldforge">"Choose Coldforge if"</h2>

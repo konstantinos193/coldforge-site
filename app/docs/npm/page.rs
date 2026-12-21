@@ -170,7 +170,7 @@ fn page() -> View {
                 </li>
                 <li>
                     "Editing a component, or " <code>"npm install"</code> ", rebuilds; "
-                    <code>"coldforge dev"</code> " watches " <code>"js/"</code> " and the lockfile."
+                    <code>"coldforge dev"</code> " watches every file the components are made of, and the lockfile of npm, pnpm, Yarn or Bun."
                 </li>
                 <li>
                     "Coldforge never downloads esbuild. It looks for "

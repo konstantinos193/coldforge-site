@@ -200,8 +200,7 @@ fn page() -> View {
             next={Some((Route::DocsRouting, "Routing"))}>
             <p class="lede">
                 "Four steps take you from an empty folder to a page that updates when you save. "
-                "Coldforge is pre-alpha, so expect the API to change between releases. Not sure "
-                "it fits? " <a href={Route::Compare}>"Compare Rust web frameworks"</a> " first."
+                "Updates within 0.1 keep your app working. Not sure it fits? " <a href={Route::Compare}>"Compare Rust web frameworks"</a> " first."
             </p>
 
             <h2 id="requirements" class="start-req-title">"Requirements"</h2>

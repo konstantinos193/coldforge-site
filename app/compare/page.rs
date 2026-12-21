@@ -65,9 +65,9 @@ const FRAMEWORKS: [Row; 8] = [
     (
         "Coldforge",
         "https://github.com/konstantinos193/coldforge",
-        "Server-rendered, with file-based routes and forms that need no JavaScript. Pre-alpha",
+        "Server-rendered, with file-based routes and forms that need no JavaScript. Released in December 2026",
         "Content sites and form-driven apps, as an early adopter",
-        "0.0.9",
+        "0.1.0",
     ),
 ];
 
@@ -184,8 +184,9 @@ fn page() -> View {
                 </p>
                 <h3>"Is Coldforge ready for production?"</h3>
                 <p>
-                    "Not for most teams. It is pre-alpha: the API still changes from one release to "
-                    "the next. It runs this site. "
+                    "For a small app you can keep an eye on, yes: updates within 0.1 do not break it, "
+                    "and it runs this site. It is new, though, so for anything critical pick a "
+                    "framework with more years behind it. "
                     <a href={Route::Roadmap}>"What works today and what is left"</a>
                     " is written down, milestone by milestone."
                 </p>

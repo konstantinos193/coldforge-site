@@ -63,7 +63,7 @@ async fn layout(children: Children, uri: Uri, error: Option<Extension<PageError>
                         <a class="brand" href={Route::Home}>
                             <img src="/logo.svg" alt="" width="24" height="24" />
                             <span>"Coldforge"</span>
-                            <span class="version">"pre-alpha"</span>
+                            <span class="version">"0.1"</span>
                         </a>
                         <nav class="site-nav">
                             <a class={docs} href={Route::Docs}>"Docs"</a>
