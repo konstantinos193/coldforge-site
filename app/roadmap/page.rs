@@ -12,7 +12,6 @@ const UPDATED: &str = "21 December 2026";
 enum Status {
     Done,
     InProgress,
-    Planned,
 }
 
 impl Status {
@@ -20,7 +19,6 @@ impl Status {
         match self {
             Self::Done => "rm-done",
             Self::InProgress => "rm-active",
-            Self::Planned => "rm-planned",
         }
     }
 
@@ -28,7 +26,6 @@ impl Status {
         match self {
             Self::Done => "Done",
             Self::InProgress => "In progress",
-            Self::Planned => "Planned",
         }
     }
 }
