@@ -126,8 +126,8 @@ fn page() -> View {
             <section class="forge-wrap forge-hero">
                 <p class="forge-release">
                     <span class="forge-prompt">"$"</span>
-                    " 0.1.0: an API you can build on. "
-                    <a class="forge-link" href={Route::BlogColdforge010}>"Release notes"</a>
+                    " 0.1.1: accounts in one command. "
+                    <a class="forge-link" href={Route::BlogColdforge011}>"Release notes"</a>
                 </p>
                 <div class="forge-split">
                     <div class="forge-hero-text">

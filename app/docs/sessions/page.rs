@@ -101,7 +101,7 @@ fn page() -> View {
     view! {
         <DocPage section="Building your app" title="Sessions" toc={TOC}
             prev={Some((Route::DocsActions, "Actions and forms"))}
-            next={Some((Route::DocsStreaming, "Streaming and caching"))}>
+            next={Some((Route::DocsAccounts, "Accounts and guards"))}>
             <p class="lede">
                 "A session keeps a little data per visitor across requests: who signed in, a "
                 "chosen currency, a message for the next page. Take " <code>"Session"</code>
@@ -126,9 +126,10 @@ fn page() -> View {
 
             <h2 id="signing-in">"Signing in"</h2>
             <p>
-                "Coldforge has no user model: you check the password, then keep the user's id in "
-                "the session. An extractor turns that id into a user, and sends anyone without "
-                "one to the sign-in page."
+                <code>"coldforge new --auth"</code> " writes all of this for you: see "
+                <a href={Route::DocsAccounts}>"Accounts and guards"</a> ". By hand, you check the "
+                "password, then keep the user's id in the session. An extractor turns that id into "
+                "a user, and sends anyone without one to the sign-in page."
             </p>
             <Code file="src/lib.rs" code={USER} />
             <Code file="app/account/page.rs" code={SIGN_IN} />
@@ -136,7 +137,8 @@ fn page() -> View {
                 <code>"renew"</code> " on sign-in sends a new CSRF token, so a token seen "
                 "before signing in is worthless after it, and with a store moves the session to "
                 "a new id. " <code>"clear"</code> " signs out: it forgets everything and deletes the cookie. "
-                "Hash passwords with a slow hash such as Argon2, never store them as they are."
+                "Hash passwords with " <a href={format!("{}#tools", Route::DocsAccounts)}>"hash_password"</a>
+                ", never store them as they are."
             </p>
 
             <h2 id="how">"How it is stored"</h2>

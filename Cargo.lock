@@ -9,6 +9,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
+name = "adler32furious"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5a7de6b57eacbfc41e2b56113b8ddc1e884ec7f65c10f8613d90923444f195bc"
+
+[[package]]
 name = "aead"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -204,9 +210,9 @@ checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
 
 [[package]]
 name = "coldforge"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aeeebb7e92a4048d88ce23854da45f136ce71d14f478a11b4a1655c0f726252a"
+checksum = "40de2770f4a2a33c53cd12673c34ab5920652ec17aea6add990e40830fb0e63f"
 dependencies = [
  "axum",
  "coldforge-macros",
@@ -218,9 +224,9 @@ dependencies = [
 
 [[package]]
 name = "coldforge-bridge"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "120e526a7960606f431f029323275a263cd5e8939bfca725ae4da222f3e2994b"
+checksum = "0ffbdc1f8dcbeffce30cfaa8b5e84f52a6f1704fea9f7a141e3d0a76130bd0f4"
 dependencies = [
  "flate2",
  "proc-macro2",
@@ -232,23 +238,24 @@ dependencies = [
 
 [[package]]
 name = "coldforge-macros"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "740c4bbd288d47080f926455e3a52ee5b3cd137f1ab997aaea05b7031be751f3"
+checksum = "ba670b91748652f8c758b0db16b2a8ed28c02f78c75b604ab1c1c328443a0e8a"
 dependencies = [
  "coldforge-bridge",
  "coldforge-markup",
  "proc-macro2",
  "quote",
+ "regex-lite",
  "sha2",
  "syn",
 ]
 
 [[package]]
 name = "coldforge-markup"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0c3b64d8fab63332ea83bdf2a058fbbb663efbe163d1aa85c39e6303cfd7325a"
+checksum = "e1464a510282c87427b927d6771888ed37edf9bb19e5b01aee9413c3ed3af98c"
 dependencies = [
  "coldforge-bridge",
  "proc-macro2",
@@ -259,9 +266,9 @@ dependencies = [
 
 [[package]]
 name = "coldforge-router"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "48a5f56c8b628e7103b5f27e8cf50cea38c6dd8f32054d9597289893d3d91183"
+checksum = "64cdb9cfda9fca4f54142eec1078858f94fc7a3eee526271e1d175c6151189e0"
 dependencies = [
  "coldforge-bridge",
  "proc-macro2",
@@ -273,9 +280,9 @@ dependencies = [
 
 [[package]]
 name = "coldforge-server"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "955fa79441f667f57f2d1eef1a493e08def6bb20699ebd38aafc2184435c24bf"
+checksum = "389e9950b7c5e65e198038b405abd502ec603d7643211efd4d6b2ed13fb15a1e"
 dependencies = [
  "axum",
  "base64",
@@ -290,12 +297,14 @@ dependencies = [
  "mime_guess",
  "multer",
  "percent-encoding",
+ "regex-lite",
  "serde",
  "serde_json",
  "serde_path_to_error",
  "serde_urlencoded",
  "sha2",
  "subtle",
+ "tempfile",
  "tokio",
  "toml",
  "tower",
@@ -305,9 +314,9 @@ dependencies = [
 
 [[package]]
 name = "coldforge-view"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f0245a6c7a41ad98abf00682e5dc8871cc61de3dad0e2b8579a4daa780315c99"
+checksum = "bffb12b8545f910ee2408958ad8d87e091ea9b9252a81081cb3b30dacfe97e39"
 
 [[package]]
 name = "color_quant"
@@ -454,12 +463,13 @@ dependencies = [
 
 [[package]]
 name = "flate2"
-version = "1.1.11"
+version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4"
+checksum = "975a0ab832310b6b56696e262b2e54af2f39ef6bdf51a5b82a2f559d5e3986c7"
 dependencies = [
  "crc32fast",
  "miniz_oxide 0.9.1",
+ "sirocco",
  "zlib-rs",
 ]
 
@@ -949,9 +959,9 @@ dependencies = [
 
 [[package]]
 name = "proc-macro2"
-version = "1.0.107"
+version = "1.0.113"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
+checksum = "00f528c9ee4b908f08eb962dc889d0131b4f10de6eecd9e83c18fbaee1bef229"
 dependencies = [
  "unicode-ident",
 ]
@@ -1002,6 +1012,12 @@ dependencies = [
  "smallvec",
  "yoke",
 ]
+
+[[package]]
+name = "regex-lite"
+version = "0.1.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cab834c73d247e67f4fae452806d17d3c7501756d98c8808d7c9c7aa7d18f973"
 
 [[package]]
 name = "resvg"
@@ -1196,8 +1212,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "33f4fe9184a62d842c9ef383018f3306d8ba224fd9d836f56d7288308847c256"
 
 [[package]]
+name = "sirocco"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fe0bb60b4d32f2b470fe03345e9595395ea33f6ae1e41d2b2d83a8d7efe03fab"
+dependencies = [
+ "adler32furious",
+ "crc32fast",
+]
+
+[[package]]
 name = "site"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "coldforge",
  "serde_json",
@@ -1289,9 +1315,9 @@ dependencies = [
 
 [[package]]
 name = "syn"
-version = "3.0.10"
+version = "3.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79"
+checksum = "b72eeaa69e2cd64084ba427a92c2838858189ee7942021345e2e5cedf20f3ae5"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1382,9 +1408,9 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokio"
-version = "1.55.0"
+version = "1.55.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ecb21a858e7bdbe77dd1bc4a733743458aa1264d26f127ee7de297c57de2af1e"
+checksum = "a24fcb985fb3225094813ef0a31bf46ac93c9cae3c875f0930cf111b55c347ec"
 dependencies = [
  "bytes",
  "libc",
