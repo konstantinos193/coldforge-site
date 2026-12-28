@@ -71,7 +71,7 @@ coldforge: built /home/me/my-app/target/release/my-app
 coldforge: exported 3 pages and 9 files to /home/me/my-app/dist";
 
 const REDIS: &str = r#"# Cargo.toml
-coldforge = { version = "0.1.0", features = ["redis"] }
+coldforge = { version = "0.1.1", features = ["redis"] }
 
 # every instance
 COLDFORGE_REDIS_URL=redis://cache.internal:6379"#;
@@ -115,8 +115,8 @@ async fn book(State(state): State<AppState>, Form(form): Form<Booking>) -> Resul
 fn page() -> View {
     view! {
         <DocPage section="Building your app" title="Streaming and caching" toc={TOC}
-            prev={Some((Route::DocsSessions, "Sessions"))}
-            next={Some((Route::DocsTesting, "Testing"))}>
+            prev={Some((Route::DocsJobs, "Jobs and email"))}
+            next={Some((Route::DocsLive, "Live pages"))}>
             <p class="lede">
                 "A page does not have to wait for its slowest part. " <code>"<Await>"</code>
                 " sends the page at once and streams slow parts in as they finish, and a "
@@ -242,6 +242,10 @@ fn page() -> View {
                 "the app. The export lists what it wrote in " <code>".coldforge-export.json"</code>
                 ", so files you added yourself stay. Two outputs for one path stop it before it "
                 "writes anything."
+            </p>
+
+            <p>
+                "To update pages that are already open, use a " <a href={Route::DocsLive}>"live block"</a> "."
             </p>
 
             <h2 id="instances">"Several instances"</h2>

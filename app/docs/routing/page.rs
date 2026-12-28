@@ -126,7 +126,7 @@ fn page() -> View {
     view! {
         <DocPage section="Building your app" title="Routing" toc={TOC}
             prev={Some((Route::Docs, "Installation"))}
-            next={Some((Route::DocsRouteHandlers, "Route handlers"))}>
+            next={Some((Route::DocsLinks, "Faster links"))}>
             <p class="lede">
                 "Coldforge uses file-system routing: folders and files in app/ define the URLs. "
                 "A build script reads the folder and generates an Axum router and a "
@@ -264,6 +264,10 @@ fn page() -> View {
                     "files in public/ are embedded in the binary, so changing one needs a rebuild."
                 </p>
             </Note>
+            <p>
+                "In Chromium browsers a page is " <a href={Route::DocsLinks}>"fetched before the click"</a>
+                ", without a script."
+            </p>
         </DocPage>
     }
 }

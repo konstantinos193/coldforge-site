@@ -23,16 +23,25 @@ request_timeout_seconds = 60
 max_concurrent_requests = 64
 max_upload_bytes = 10485760
 streaming = \"out-of-order\"   # or \"in-order\", for readers without JavaScript
+# url = \"https://example.com\"
 
 [rate_limit]
 action_burst = 20
 action_per_second = 1.0
 handler_burst = 0
-handler_per_second = 1.0";
+handler_per_second = 1.0
+
+[links]
+prefetch = \"moderate\"
+exclude = []
+transitions = false
+
+# [mail]
+# from = \"My app <hello@example.com>\"";
 
 /// Name, default and meaning. Each has a setting of the same meaning in coldforge.toml, except
-/// the secret, the TLS files, the trusted proxies, the Tailwind binary, Redis and prerendering.
-const VARIABLES: [(&str, &str, &str); 20] = [
+/// the secret, the TLS files, the trusted proxies, the SMTP server, the Tailwind binary, Redis and prerendering.
+const VARIABLES: [(&str, &str, &str); 25] = [
     ("HOST", "127.0.0.1", "The address to listen on. Use 0.0.0.0 to accept outside connections."),
     ("PORT", "3000", "The port to listen on."),
     ("COLDFORGE_SECRET", "random per process", "Signs CSRF tokens and encrypts sessions. At least 32 characters."),
@@ -46,6 +55,11 @@ const VARIABLES: [(&str, &str, &str); 20] = [
     ("COLDFORGE_ACTION_PER_SECOND", "1.0", "Action posts per second a visitor gets back."),
     ("COLDFORGE_HANDLER_BURST", "0", "Requests to route.rs handlers a visitor may send at once. 0, the default, is no limit."),
     ("COLDFORGE_HANDLER_PER_SECOND", "1.0", "Handler requests per second a visitor gets back."),
+    ("COLDFORGE_PREFETCH", "moderate", "How early the browser fetches the page behind a link: off, conservative, moderate or eager."),
+    ("COLDFORGE_PAGE_TRANSITIONS", "false", "Cross-fade from one page to the next."),
+    ("COLDFORGE_URL", "http://HOST:PORT", "The app's own address, which links in emails start with. Required in production with email."),
+    ("COLDFORGE_MAIL_FROM", "a local address", "Who emails are from. Required in production with email."),
+    ("COLDFORGE_SMTP_URL", "unset", "The server to send email through, as smtps://user:password@host. Only from the environment."),
     ("COLDFORGE_REDIS_URL", "unset", "With the redis feature: share the page cache, shared_cached values and revalidate_tag across instances."),
     ("COLDFORGE_REDIS_PREFIX", "cf:", "What every Redis key starts with, so apps can share one Redis."),
     ("COLDFORGE_PRERENDER", "unset", "A folder: render the static pages into it as HTML files, with every embedded file, then exit."),
@@ -60,7 +74,7 @@ const TAILWIND: &str = "@import \"tailwindcss\";";
 const TAILWIND_PATH: &str = "[styles]
 tailwind = \"tools/tailwindcss\"";
 
-const NEW_DB: &str = "coldforge new my-app --db sqlite";
+const NEW_DB: &str = "coldforge new my-app --db sqlite   # or --db postgres";
 
 const MIGRATION: &str = "-- Each file runs once, in name order, at startup.
 CREATE TABLE notes (
@@ -225,6 +239,10 @@ fn page() -> View {
             <Code file="src/lib.rs" code={STATE} />
 
             <h2 id="database">"A database"</h2>
+            <p>
+                "The settings above also cover " <a href={Route::DocsLinks}>"how early links are fetched"</a>
+                " and " <a href={format!("{}#email", Route::DocsJobs)}>"sending email"</a> "."
+            </p>
             <p>
                 "For SQLite, let the generator write the setup. The project gets "
                 <code>"sqlx"</code> ", pinned to an exact version, a " <code>"migrations/"</code>

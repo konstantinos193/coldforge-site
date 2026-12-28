@@ -34,7 +34,7 @@ pub struct Page {
 }
 
 /// Every indexable page, in the order of the docs.
-pub const PAGES: [Page; 32] = [
+pub const PAGES: [Page; 37] = [
     Page {
         route: Route::Home,
         heading: "Coldforge",
@@ -57,6 +57,14 @@ pub const PAGES: [Page; 32] = [
         section: "Building your app",
         description: "Folders and files in app/ define the URLs. A build script turns them \
             into an Axum router and a typed Route enum with one variant per page.",
+    },
+    Page {
+        route: Route::DocsLinks,
+        heading: "Faster links",
+        title: "Prefetch links before the click, without JavaScript",
+        section: "Building your app",
+        description: "The browser fetches a link's page before the click, so it opens sooner. \
+            On by default, with no script on the page, and careful with sessions and forms.",
     },
     Page {
         route: Route::DocsRouteHandlers,
@@ -107,12 +115,36 @@ pub const PAGES: [Page; 32] = [
             a message for the next page, in an encrypted cookie the visitor cannot read.",
     },
     Page {
+        route: Route::DocsAccounts,
+        heading: "Accounts and guards",
+        title: "User accounts in Rust: sign up, sign in, reset a password",
+        section: "Building your app",
+        description: "One command writes sign-up, email confirmation, sign-in and password reset into your \
+            app, and a guard.rs file keeps a whole folder of pages private.",
+    },
+    Page {
+        route: Route::DocsJobs,
+        heading: "Jobs and email",
+        title: "Background jobs and email in Rust, without another server",
+        section: "Building your app",
+        description: "Run slow work after the page has answered, in SQLite or PostgreSQL: retried when it \
+            fails, on a schedule when you want, with emails written in view!.",
+    },
+    Page {
         route: Route::DocsStreaming,
         heading: "Streaming and caching",
         title: "Streaming with Await and loading.rs, and caching pages",
         section: "Building your app",
         description: "Stream slow parts with <Await>, show a loading.rs while a page renders, \
             keep pages and data in memory or Redis, and export the site as a folder of HTML.",
+    },
+    Page {
+        route: Route::DocsLive,
+        heading: "Live pages",
+        title: "Live updates from the server, without WebAssembly",
+        section: "Building your app",
+        description: "Wrap a list in <Live> and every open page updates when the data changes. Each visitor \
+            gets their own version, and you write no code for the browser.",
     },
     Page {
         route: Route::DocsTesting,
@@ -215,6 +247,14 @@ pub const PAGES: [Page; 32] = [
         section: "Project",
         description: "Release notes and news from Coldforge, the server-first Rust web \
             framework: what each version adds, with code, and how to upgrade.",
+    },
+    Page {
+        route: Route::BlogColdforge011,
+        heading: "Coldforge 0.1.1: accounts in one command",
+        title: "Coldforge 0.1.1: accounts, live pages, jobs and email in Rust",
+        section: "Release",
+        description: "coldforge new --auth writes sign-up, sign-in and password reset into your app. Also: \
+            live pages, background jobs, email, form rules and faster links.",
     },
     Page {
         route: Route::BlogColdforge010,

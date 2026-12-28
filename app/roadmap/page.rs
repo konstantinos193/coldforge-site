@@ -6,7 +6,7 @@ use coldforge::prelude::*;
 use crate::{GITHUB, Route};
 
 /// When this page last matched ROADMAP.md on `main`.
-const UPDATED: &str = "21 December 2026";
+const UPDATED: &str = "28 December 2026";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Status {
@@ -208,80 +208,83 @@ const MILESTONES: [Milestone; 15] = [
     Milestone {
         id: "M9",
         name: "Faster links",
-        status: Status::Planned,
-        summary: "The browser fetches the page behind a link before you click it, so it opens at once. No script of ours: a browser that cannot do it follows links as today.",
-        done: &[],
-        left: &[
+        status: Status::Done,
+        summary: "Pages open at once: the browser fetches them before the click, with no script of ours.",
+        done: &[
             "Pages fetched ahead by the browser itself.",
-            "Fetching ahead changes nothing: no message is used up and no session renewed.",
+            "Fetching ahead uses up no message and renews no session.",
             "No stale page after signing out or sending a form.",
             "A way to leave a link or a page out.",
             "Page transitions with CSS only.",
         ],
+        left: &[],
     },
     Milestone {
         id: "M10",
         name: "Forms, part two",
-        status: Status::Planned,
-        summary: "State a form's rules once, on the Rust struct. The browser checks them first and the server always checks them again, so the two never disagree.",
-        done: &[],
-        left: &[
-            "Rules on the struct: required, length, range, email and your own.",
+        status: Status::Done,
+        summary: "A form's rules are stated once, on the Rust struct. The browser checks them first and the server always checks them again, so the two never disagree.",
+        done: &[
+            "Rules on the struct: required, length, range, email, pattern and your own.",
             "The same rules as HTML attributes.",
             "Messages you can reword or translate.",
-            "Uploads written to disk as they arrive, with a limit per action.",
+            "Large uploads written to disk as they arrive, with a limit per action.",
         ],
+        left: &[],
     },
     Milestone {
         id: "M11",
         name: "Data, email and jobs",
-        status: Status::Planned,
+        status: Status::Done,
         summary: "Send an email or run slow work after the page has answered. Jobs live in your own database and survive a restart, with no extra server to run.",
-        done: &[],
-        left: &[
+        done: &[
             "coldforge new --db postgres, next to sqlite.",
             "Background jobs, typed and tried again when they fail.",
             "Jobs on a schedule, run once across servers.",
             "Emails written with view!, shown on a local page while you develop.",
         ],
+        left: &[],
     },
     Milestone {
         id: "M12",
         name: "Accounts",
-        status: Status::Planned,
+        status: Status::Done,
         summary: "Sign-up, sign-in, password reset and pages only signed-in people see, written into your project as code you can change.",
-        done: &[],
-        left: &[
+        done: &[
             "coldforge new --auth, working with JavaScript off.",
             "The signed-in user as an argument of any page or action.",
             "A guard for a whole folder of pages.",
             "Hashed passwords, and sign-in limits per account.",
             "Sign out everywhere.",
-            "After that: passkeys, and signing in with another provider.",
+        ],
+        left: &[
+            "Passkeys, and signing in with another provider.",
         ],
     },
     Milestone {
         id: "M13",
         name: "Live pages",
-        status: Status::Planned,
+        status: Status::Done,
         summary: "When someone changes the data, every open page showing it updates by itself, with no WebAssembly and no code in the action.",
-        done: &[],
-        left: &[
+        done: &[
             "A block that updates when its cache tag is dropped.",
             "Rendered for each visitor, so private data stays private.",
             "Works across servers with Redis.",
             "Limits on open streams per visitor.",
         ],
+        left: &[],
     },
     Milestone {
         id: "M14",
         name: "Dev loop, part two",
-        status: Status::Planned,
+        status: Status::InProgress,
         summary: "Less waiting: a code edit on the page in under a second, down from 1.6, and a coldforge command that installs without compiling.",
-        done: &[],
-        left: &[
+        done: &[
             "Ready-made coldforge binaries for Linux, Windows and macOS.",
-            "Faster linking and less generated code in every project.",
+            "New projects rebuild in about 2.8 seconds on Windows, down from 4.1 to 4.7, by leaving out debug information.",
+        ],
+        left: &[
+            "Less generated code in every project.",
             "An experiment with replacing Rust code in the running app.",
             "A shorter first build.",
         ],
@@ -289,7 +292,13 @@ const MILESTONES: [Milestone; 15] = [
 ];
 
 /// Versions on crates.io, newest first: version, date, what it brought, its notes.
-const RELEASES: [(&str, &str, &str, &str); 9] = [
+const RELEASES: [(&str, &str, &str, &str); 10] = [
+    (
+        "0.1.1",
+        "28 Dec",
+        "Accounts, live pages, jobs and email, form rules and faster links",
+        "/blog/coldforge-0-1-1",
+    ),
     ("0.1.0", "21 Dec", "An API that 0.1 releases keep, and 13 fixes", "/blog/coldforge-0-1-0"),
     ("0.0.9", "19 Dec", "npm components, markup hot reload and Redis", "/blog/coldforge-0-0-9"),
     ("0.0.7", "14 Dec", "loading.rs and static pages", "/blog/coldforge-0-0-7"),
@@ -307,7 +316,17 @@ const RELEASES: [(&str, &str, &str, &str); 9] = [
 ];
 
 /// Shipped work, newest first: date, what it is, a link to read more. Releases are in RELEASES.
-const SHIPPED: [(&str, &str, &str); 28] = [
+const SHIPPED: [(&str, &str, &str); 34] = [
+    ("28 Dec", "Accounts in one command, and guard.rs for private folders", "/docs/accounts"),
+    ("28 Dec", "Pages that update when the data changes, with <Live>", "/docs/live"),
+    ("28 Dec", "Background jobs in your own database, and email written with view!", "/docs/jobs"),
+    ("28 Dec", "Form rules on the struct, checked by the browser and the server", "/docs/actions#validation"),
+    ("28 Dec", "Pages fetched before the click", "/docs/links"),
+    (
+        "28 Dec",
+        "The 11 open issues fixed, #125 to #136",
+        "https://github.com/konstantinos193/coldforge/pull/137",
+    ),
     ("21 Dec", "An API that every 0.1 release keeps working", "/blog/coldforge-0-1-0#stable"),
     (
         "21 Dec",
@@ -405,14 +424,16 @@ const NOT_PLANNED: [&str; 6] = [
 ];
 
 /// What works today, each with the page that explains it.
-const TODAY: [(&str, &str, Route); 8] = [
+const TODAY: [(&str, &str, Route); 10] = [
     ("Pages from folders", "Layouts, dynamic URLs and links the compiler checks.", Route::DocsRouting),
     ("Forms without JavaScript", "Actions with typed input and CSRF protection always on.", Route::DocsActions),
-    ("Sign-in and uploads", "Encrypted sessions, flash messages and file uploads.", Route::DocsSessions),
+    ("Accounts", "Sign-up, sign-in and password reset, from one command.", Route::DocsAccounts),
+    ("Live pages", "A list that updates in every open browser.", Route::DocsLive),
+    ("Jobs and email", "Slow work after the answer, in your own database.", Route::DocsJobs),
     ("Islands in Rust", "Interactive parts of a page, the rest stays plain HTML.", Route::DocsIslands),
     ("Components from npm", "A chart or a date picker. Node builds it, the server never runs it.", Route::DocsNpm),
     ("Streaming and caching", "Slow parts stream in, pages are kept in memory or Redis.", Route::DocsStreaming),
-    ("SQLite and Tailwind", "From coldforge new, with no Node for Tailwind.", Route::DocsCli),
+    ("Databases and Tailwind", "SQLite or PostgreSQL from coldforge new, and Tailwind with no Node.", Route::DocsCli),
     ("One binary to deploy", "Every file inside, HTTPS, a config file and a Dockerfile.", Route::DocsDeploying),
 ];
 

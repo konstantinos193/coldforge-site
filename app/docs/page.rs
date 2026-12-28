@@ -22,6 +22,15 @@ const TOC: &[(&str, &str)] = &[
 
 const INSTALL: [Run; 1] = [("cargo install coldforge-cli", "")];
 
+/// Without compiling: one static file, from the GitHub release.
+const INSTALL_BINARY: &str = "# Linux: the finished command, into cargo's bin folder
+name=coldforge-x86_64-unknown-linux-musl
+curl -fsSL https://github.com/konstantinos193/coldforge/releases/latest/download/$name.tar.gz \\
+  | tar -xz --strip-components 1 -C ~/.cargo/bin $name/coldforge
+
+# Any system, with cargo-binstall
+cargo binstall coldforge-cli";
+
 const CREATE: [Run; 1] = [(
     "coldforge new my-app",
     "Created my-app. Next:
@@ -48,6 +57,16 @@ const FLAGS: &[(&str, &str, &str)] = &[
         "--db sqlite",
         "sqlx, a migrations/ folder and the connection pool in application state.",
         "Nothing",
+    ),
+    (
+        "--db postgres",
+        "The same, for a PostgreSQL server.",
+        "A server, named by DATABASE_URL",
+    ),
+    (
+        "--auth",
+        "Sign-up, sign-in and password reset pages, as files of your project.",
+        "Next to --db sqlite or --db postgres",
     ),
 ];
 
@@ -224,6 +243,12 @@ fn page() -> View {
                 {step("1", "install", "Install the CLI", view! {
                     <p>"The " <code>"coldforge"</code> " command creates, runs and builds projects."</p>
                     {terminal(&INSTALL)}
+                    <p>
+                        "That compiles it. Each " <a href={format!("{}/releases", crate::GITHUB)}>"release"</a>
+                        " also has it ready to run for Linux, Windows and macOS, on Intel and ARM (Windows: "
+                        "Intel only), with a " <code>".sha256"</code> " file next to each:"
+                    </p>
+                    <Code lang={Lang::Shell} file="Terminal" code={INSTALL_BINARY} />
                 })}
 
                 {step("2", "create", "Create a project", view! {

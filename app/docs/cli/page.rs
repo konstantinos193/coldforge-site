@@ -7,7 +7,7 @@ use crate::highlight::Lang;
 const TOC: &[(&str, &str)] = &[
     ("install", "Install"),
     ("new", "coldforge new"),
-    ("new-flags", "Islands, npm, SQLite, Tailwind"),
+    ("new-flags", "Flags for new"),
     ("dev", "coldforge dev"),
     ("build", "coldforge build"),
     ("start", "coldforge start"),
@@ -17,13 +17,26 @@ const TOC: &[(&str, &str)] = &[
 
 const INSTALL: [Run; 1] = [("cargo install coldforge-cli", "")];
 
+/// Without compiling: one static file, from the GitHub release.
+const INSTALL_BINARY: &str = "# Linux: the finished command, into cargo's bin folder
+name=coldforge-x86_64-unknown-linux-musl
+curl -fsSL https://github.com/konstantinos193/coldforge/releases/latest/download/$name.tar.gz \\
+  | tar -xz --strip-components 1 -C ~/.cargo/bin $name/coldforge
+
+# Any system, with cargo-binstall
+cargo binstall coldforge-cli";
+
 const NEW: &str = "coldforge new my-app
 
-# With a Rust island, an npm component, SQLite, or any mix:
+# With a Rust island, an npm component, a database, or any mix:
 coldforge new my-app --islands
 coldforge new my-app --js
 coldforge new my-app --db sqlite
+coldforge new my-app --db postgres
 coldforge new my-app --islands --js --db sqlite
+
+# With accounts: sign up, sign in, reset a password
+coldforge new my-app --db postgres --auth
 
 # Against a local checkout of Coldforge instead of crates.io:
 coldforge new my-app --coldforge-path ../coldforge/crates/coldforge
@@ -89,6 +102,12 @@ fn page() -> View {
 
             <h2 id="install">"Install"</h2>
             {terminal(&INSTALL)}
+            <p>
+                "That compiles it. Each " <a href={format!("{}/releases", crate::GITHUB)}>"release"</a>
+                " also has it ready to run for Linux, Windows and macOS, on Intel and ARM (Windows: "
+                "Intel only), with a " <code>".sha256"</code> " file next to each:"
+            </p>
+            <Code lang={Lang::Shell} file="Terminal" code={INSTALL_BINARY} />
 
             <h2 id="new">"coldforge new"</h2>
             <p>
@@ -105,10 +124,12 @@ fn page() -> View {
                 <code>"coldforge.toml"</code> " and a distroless " <code>"Dockerfile"</code> "."
             </p>
 
-            <h3 id="new-flags">"Islands, npm, SQLite and Tailwind"</h3>
+            <h3 id="new-flags">"Islands, npm, databases, accounts and Tailwind"</h3>
             <ul>
                 <li><code>"--islands"</code> " adds an " <code>"islands/"</code> " crate with a " <code>"Counter"</code> " that the home page renders, and sets up the build with the " <code>"build-islands"</code> " feature. The Dockerfile adds the wasm target. The command prints the " <code>"rustup target add wasm32-unknown-unknown"</code> " line to run once. See " <a href={Route::DocsIslands}>"Islands"</a> "."</li>
                 <li><code>"--db sqlite"</code> " adds " <code>"sqlx"</code> " (an exact version, with runtime-checked queries), a " <code>"migrations/"</code> " folder that runs at startup, the connection pool in " <code>"AppState"</code> ", a page that reads a table and an action that writes it. See " <a href={format!("{}#database", Route::DocsConfiguration)}>"Configuration"</a> "."</li>
+                <li><code>"--db postgres"</code> " gives the same project for a PostgreSQL server, named by " <code>"DATABASE_URL"</code> "."</li>
+                <li><code>"--auth"</code> ", next to either database, adds the pages, tables and emails for accounts. See " <a href={Route::DocsAccounts}>"Accounts and guards"</a> "."</li>
                 <li><code>"--js"</code> " adds a " <code>"package.json"</code> " (Preact and esbuild, at exact versions) and a " <code>"js/Hello.jsx"</code> " that the home page mounts with " <code>"<JsIsland>"</code> ". The command prints the " <code>"npm install"</code> " line to run once. Node is needed to build only: the Dockerfile runs " <code>"npm ci"</code> " in a stage of its own, so the final image has no Node. See " <a href={Route::DocsNpm}>"npm components"</a> "."</li>
                 <li>"The flags combine. With " <code>"--islands"</code> " and " <code>"--db sqlite"</code> " together, the notes page also shows the counter."</li>
                 <li>"Tailwind is not a flag. Put " <code>"@import \"tailwindcss\";"</code> " in a stylesheet under " <code>"styles/"</code> ", and Coldforge compiles it with Tailwind's standalone CLI, with no Node. See " <a href={format!("{}#styles", Route::DocsConfiguration)}>"Styles and Tailwind"</a> "."</li>

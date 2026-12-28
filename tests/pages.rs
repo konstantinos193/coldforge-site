@@ -16,7 +16,7 @@ async fn get(path: &str) -> (StatusCode, String) {
 }
 
 /// Every page, with a heading it must contain.
-const PAGES: [(Route, &str); 34] = [
+const PAGES: [(Route, &str); 39] = [
     (Route::Home, "in one Rust binary"),
     (Route::Home, "not affiliated with or endorsed by Vercel"),
     (
@@ -25,6 +25,10 @@ const PAGES: [(Route, &str); 34] = [
     ),
     (Route::Docs, "<h1>Installation</h1>"),
     (Route::DocsRouting, "<h1>Routing</h1>"),
+    (Route::DocsLinks, "<h1>Faster links</h1>"),
+    (Route::DocsAccounts, "<h1>Accounts and guards</h1>"),
+    (Route::DocsJobs, "<h1>Jobs and email</h1>"),
+    (Route::DocsLive, "<h1>Live pages</h1>"),
     (Route::DocsRouteHandlers, "<h1>Route handlers</h1>"),
     (Route::DocsComponents, "<h1>Components</h1>"),
     (Route::DocsIslands, "<h1>Islands</h1>"),
@@ -43,8 +47,12 @@ const PAGES: [(Route, &str); 34] = [
     (Route::CompareNextjs, "<h1>Coldforge vs Next.js</h1>"),
     (Route::CompareAxumVsActixWeb, "<h1>Axum vs Actix Web</h1>"),
     (Route::CompareLeptosVsDioxus, "<h1>Leptos vs Dioxus</h1>"),
-    (Route::Roadmap, "<h1>Roadmap: 9 of 15 milestones done. "),
+    (Route::Roadmap, "<h1>Roadmap: 14 of 15 milestones done. "),
     (Route::Blog, "<h1>Blog</h1>"),
+    (
+        Route::BlogColdforge011,
+        "<h1>Coldforge 0.1.1: accounts in one command</h1>",
+    ),
     (
         Route::BlogColdforge010,
         "<h1>Coldforge 0.1.0: an API you can build on</h1>",
@@ -134,7 +142,7 @@ async fn docs_pages_chain_from_installation_to_the_roadmap() {
         seen.push(path.clone());
     }
     assert_eq!(seen.last().unwrap(), &Route::Roadmap.href(), "{seen:?}");
-    assert_eq!(seen.len(), 15, "{seen:?}");
+    assert_eq!(seen.len(), 19, "{seen:?}");
 }
 
 #[tokio::test]
@@ -152,11 +160,11 @@ async fn roadmap_shows_every_milestone_and_the_latest_release() {
     }
     // The help-wanted issues (#17 to #22) are all done, so the list is gone.
     assert!(!html.contains("/coldforge/issues/"));
-    assert!(html.contains("<h1>Roadmap: 9 of 15 milestones done. <span>"));
-    assert!(html.contains("9 releases on crates.io in 18 days"));
-    assert!(html.contains(r#"<span class="forge-row-label">0.1.0  21 Dec</span>"#));
-    assert!(html.contains("Updated 21 December 2026"));
-    // Details open without JavaScript, and a milestone in progress would start open: none is.
+    assert!(html.contains("<h1>Roadmap: 14 of 15 milestones done. <span>"));
+    assert!(html.contains("10 releases on crates.io in 25 days"));
+    assert!(html.contains(r#"<span class="forge-row-label">0.1.1  28 Dec</span>"#));
+    assert!(html.contains("Updated 28 December 2026"));
+    // Details open without JavaScript, and the milestone in progress (M14) starts open.
     assert_eq!(
         html.matches(r#"<details class="milestone-more""#).count(),
         15
@@ -164,7 +172,7 @@ async fn roadmap_shows_every_milestone_and_the_latest_release() {
     assert_eq!(
         html.matches(r#"<details class="milestone-more" open>"#)
             .count(),
-        0
+        1
     );
 }
 
@@ -174,13 +182,13 @@ async fn roadmap_chart_has_a_column_per_day() {
     let (_, html) = get(&Route::Roadmap.href()).await;
     assert_eq!(
         html.matches(r#"<div class="rm-day"#).count(),
-        20,
-        "2 to 21 December"
+        27,
+        "2 to 28 December"
     );
     assert_eq!(
         html.matches(r#"<div class="rm-day release">"#).count(),
-        8,
-        "eight release days"
+        9,
+        "nine release days"
     );
     assert!(html.contains(r#"<span class="rm-day-version">0.0.6 0.0.7</span>"#));
 }
@@ -237,19 +245,21 @@ async fn assets_are_served() {
 async fn home_and_nav_lead_to_the_latest_post() {
     let (_, html) = get("/").await;
     assert!(
-        html.contains(r#"<a class="forge-link" href="/blog/coldforge-0-1-0">Release notes</a>"#),
+        html.contains(r#"<a class="forge-link" href="/blog/coldforge-0-1-1">Release notes</a>"#),
         "home announces the post"
     );
     assert!(html.contains(r#"<a class="" href="/blog">Blog</a>"#), "nav");
 
     let (_, html) = get("/blog").await;
     assert!(html.contains(r#"<a class="active" href="/blog">Blog</a>"#));
-    assert!(html.contains(r#"<a class="post-card" href="/blog/coldforge-0-1-0">"#));
-    assert!(html.contains(r#"<time datetime="2026-12-21">21 December 2026</time>"#));
-    assert!(html.contains("<strong>0.1.0</strong>"), "the post's tile");
+    assert!(html.contains(r#"<a class="post-card" href="/blog/coldforge-0-1-1">"#));
+    assert!(html.contains(r#"<time datetime="2026-12-28">28 December 2026</time>"#));
+    assert!(html.contains("<strong>0.1.1</strong>"), "the post's tile");
+    let new = html.find("/blog/coldforge-0-1-1").expect("0.1.1 is listed");
     let first = html.find("/blog/coldforge-0-1-0").expect("0.1.0 is listed");
     let latest = html.find("/blog/coldforge-0-0-9").expect("0.0.9 is listed");
-    assert!(first < latest, "0.1.0 first");
+    assert!(new < first, "0.1.1 first");
+    assert!(first < latest, "0.1.0 before 0.0.9");
     let newest = html.find("/blog/coldforge-0-0-7").expect("0.0.7 is listed");
     assert!(latest < newest, "0.0.9 before 0.0.7");
     let before = html.find("/blog/coldforge-0-0-6").expect("0.0.6 is listed");

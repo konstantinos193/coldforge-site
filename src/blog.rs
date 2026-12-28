@@ -19,7 +19,13 @@ pub struct Post {
 }
 
 /// Every post, newest first.
-pub const POSTS: [Post; 9] = [
+pub const POSTS: [Post; 10] = [
+    Post {
+        route: Route::BlogColdforge011,
+        published: "2026-12-28",
+        date: "28 December 2026",
+        tile: "0.1.1",
+    },
     Post {
         route: Route::BlogColdforge010,
         published: "2026-12-21",
@@ -187,6 +193,10 @@ mod tests {
     #[test]
     fn rss_dates_name_the_month() {
         let date = |route| post(&route).map(Post::rfc822);
+        assert_eq!(
+            date(Route::BlogColdforge011).as_deref(),
+            Some("28 Dec 2026 00:00:00 GMT")
+        );
         assert_eq!(
             date(Route::BlogColdforge010).as_deref(),
             Some("21 Dec 2026 00:00:00 GMT")
